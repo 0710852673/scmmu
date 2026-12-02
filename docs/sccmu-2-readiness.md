@@ -2,38 +2,32 @@
 
 ## GitHub implementation in PR #13
 - Role permission policy with explicit mapping from the live portal roles (`administrator`, `tic`, `executive_board`, `section_head`, `member`); legacy `administrator` is not silently promoted to Super Admin.
-- Incident record contracts and metadata sanitization.
-- Release-letter template import/export validation, including printable-area bounds and package-size checks.
-- Atomic release-letter save through a service-role-only database function; letter and member rows are committed together. Migration `0007_release_letter_atomic_save.sql` is prepared, not applied.
-- Verified content-submission notifications: server-side ownership/pending-state checks, versioned idempotency claims, retryable delivery failures and recipient resolution. Migration `0008_content_submission_notification_guard.sql` is prepared, not applied. This new content-submission path sends portal notifications only, never email.
-- Annual leadership terms, assignment and handover validation.
-- Content revision numbering, comparison and active-staff restore guard.
-- Booking timestamp/status validation and notification eligibility.
-- Role-scoped report export with field allowlists and spreadsheet-formula neutralization.
+- Server-side permission administration for role definitions and assignments, with permission allowlists and protected Super Admin handling.
+- Release-letter PDF layout designer integrated into the existing admin route, with live A4 preview, bounded layout controls and browser-local presets/import-export.
+- Atomic release-letter save through a service-role-only database function; letter and member rows are committed together. Migration `0007_release_letter_atomic_save.sql` passed disposable PostgreSQL validation and remains unapplied to production.
+- Verified content-submission notifications: server-side ownership/pending-state checks, versioned idempotency claims, retryable delivery failures and recipient resolution. Migration `0008_content_submission_notification_guard.sql` passed disposable PostgreSQL validation. This new content-submission path sends portal notifications only, never email.
+- Annual leadership terms, assignments and handover records connected to authenticated server functions and an admin screen.
+- Content revision history with server-side listing, comparison and guarded restore-to-draft UI.
+- Operational incident register connected to authenticated server functions and an admin screen.
+- Role-scoped report exports with field allowlists and spreadsheet-formula neutralization, connected to an admin export screen.
+- Booking timestamp/status validation and notification eligibility contracts.
 - AI coordination request boundaries; outbound actions remain blocked pending human approval.
 - Diagnostics redaction for sensitive metadata keys and identifier-like values.
 
-## Reliability fixes in this batch
-- Rejects invalid calendar dates, duplicate/invalid leadership identifiers and invalid term boundaries.
-- Rejects malformed booking timestamps and invalid booking/notification states.
-- Rejects mismatched revision entity chains and inactive restore actors.
-- Rejects malformed release-letter templates and fields outside printable bounds.
-- Release-letter save validates date, event/body lengths, student count, duplicate students and member fields before invoking the atomic database function.
-- Prevents CSV formula injection and restricts report fields to explicit per-report allowlists.
-- Redacts email, phone and IP-like values from otherwise innocuous diagnostic metadata and messages.
+## Reliability and validation
+- Disposable PostgreSQL CI validates migrations 0007–0011, including atomic letter/member save and rollback, notification claim ownership/idempotency/retry, revision triggers, leadership records and incident records.
+- Latest PR CI run #215 passed: 60 unit tests across 13 test files, disposable PostgreSQL migration validation, lint step (non-blocking baseline) and production build.
+- The lint command remains non-blocking because the repository-wide baseline reports thousands of existing issues; a green workflow does not mean the lint baseline is clean.
+- The migration fixtures use a disposable PostgreSQL service in GitHub Actions only. No production database was used.
 
-## Still required before calling the website complete
-- Wire the new fine-grained policy into all authenticated server functions and existing admin routes; current legacy staff guards remain in place and the new helper is not yet a global production authorization boundary.
-- Run the atomic-save migration and full release-letter workflow tests against an isolated disposable PostgreSQL/Supabase database before deployment; production remains untouched.
-- Persist revision history and leadership terms through reviewed migrations and authenticated server functions.
-- Connect incident records to the existing error capture/dashboard; finish report filters and booking UI.
-- Connect the AI provider abstraction to the existing AI gateway with server-derived identity/context and audit records. No outbound actions.
-- Finish diagnostics/incidents, revision history, leadership history, report filtering and booking UI server wiring.
-- Complete a full typecheck and role-by-role preview journeys after the eventual authorized Lovable sync.
+## Remaining limitations before production rollout
+- The new authorization policy is connected to the new permission-management and feature server functions, but it is not yet a universal authorization boundary for every legacy server function. Complete a route-by-route authorization review before production rollout.
+- Review role-by-role journeys in the actual portal preview after the separately authorized Lovable sync.
+- Confirm operational ownership, retention policy and escalation process for incidents and content revisions before enabling these workflows for all members.
+- Confirm booking UI integration and the AI provider gateway/audit integration separately; no outbound actions are enabled.
 
-## Validation and safety
-- CI now runs bun run test before lint/build. The first run exposed incorrect relative imports in the combined contract test; those paths have been corrected. CI run #133 on the integrated branch passed all 60 unit tests across 13 test files and the production build. The lint command remains non-blocking and reports the repository-wide baseline (4,274 lint problems); it is not represented as passing.
-- Production Supabase remains untouched; migrations are preparation-only.
-- No user accounts or real roles changed; no integrations or messages enabled.
-- No Lovable sync, publish or deployment performed.
-- Attendance and Google Drive remain out of scope.
+## Safety boundary
+- Production Supabase remains untouched. Migrations 0007–0011 have only been tested against disposable CI PostgreSQL and have not been applied to production.
+- No user accounts or real roles changed; no emails or external integrations enabled.
+- No Lovable sync, merge to `main`, publish or deployment performed.
+- Attendance and Google Drive backup/recovery remain deferred.
