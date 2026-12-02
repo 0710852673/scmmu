@@ -6,6 +6,7 @@ import {
   requireSuperAdmin,
 } from "@/lib/security/authorization.server";
 import { canManageMemberAccount } from "@/lib/security/authorization";
+import { recordActivity } from "@/lib/audit.server";
 
 type MemberRole = "member" | "section_head" | "executive_board" | "tic" | "administrator";
 type BoardCategory = "tic" | "executive" | "section_head" | "member";
@@ -196,6 +197,11 @@ export const adminCreateMember = createServerFn({ method: "POST" })
       if (numberingError) throw new Error(`Member-number update failed: ${numberingError.message}`);
       const { data: pr, error: profileReadError } = await supabaseAdmin.from("profiles").select("admission_number").eq("id", uid).maybeSingle();
       if (profileReadError) throw new Error(`Member-number lookup failed: ${profileReadError.message}`);
+      await recordActivity(supabaseAdmin, context.userId, {
+        action: "member.created", entity: "member", entity_id: uid,
+        summary: `Created member account for ${data.full_name}`,
+        meta: { role: data.role, admission_number: pr?.admission_number ?? null },
+      });
       return { id: uid, ok: true, admission_number: pr?.admission_number ?? null };
     } catch (cause) {
       // The profile is created by the auth trigger and cascades when this user is removed.
@@ -250,6 +256,17 @@ export const adminUpdateMember = createServerFn({ method: "POST" })
       show_on_site: data.show_on_site,
     });
 
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "member.updated", entity: "member", entity_id: data.user_id,
+      summary: "Updated member account",
+      meta: {
+        changed_fields: Object.keys(patch),
+        role_changed: Boolean(data.role),
+        new_role: data.role ?? null,
+        email_changed: Boolean(data.patch.email),
+        password_changed: Boolean(data.new_password),
+      },
+    });
     return { ok: true };
   });
 
@@ -272,6 +289,10 @@ export const adminDeleteMember = createServerFn({ method: "POST" })
       const { error } = await supabaseAdmin.from("profiles").delete().eq("id", data.user_id);
       if (error) throw new Error(`Member record deletion failed: ${error.message}`);
     }
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "member.deleted", entity: "member", entity_id: data.user_id,
+      summary: "Deleted member account",
+    });
     return { ok: true };
   });
 
