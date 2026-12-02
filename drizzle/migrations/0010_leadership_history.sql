@@ -1,7 +1,7 @@
 -- Historical leadership terms and assignments, independent of the current public board presentation.
 CREATE TABLE IF NOT EXISTS public.leadership_terms (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  academic_year text NOT NULL CHECK (academic_year ~ '^[0-9]{4}),
+  academic_year text NOT NULL CHECK (length(academic_year) = 4 AND academic_year ~ '^[0-9][0-9][0-9][0-9]'),
   starts_on date NOT NULL,
   ends_on date,
   status text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','active','closed')),
