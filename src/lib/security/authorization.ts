@@ -13,7 +13,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "release_letters.read", "release_letters.write", "reports.export",
     "incidents.read", "incidents.write", "content.review", "content.restore", "assistant.use",
   ],
-  head: ["members.read", "board.read", "release_letters.read", "content.review", "assistant.use"],
+  head: ["members.read", "board.read", "release_letters.read", "release_letters.write", "content.review", "assistant.use"],
   tic: ["members.read", "board.read", "release_letters.read", "release_letters.write", "incidents.read", "content.review"],
   member: ["members.read", "board.read", "release_letters.read"],
 };
