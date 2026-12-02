@@ -96,4 +96,29 @@ BEGIN
   IF (SELECT count(*) FROM public.operational_incidents WHERE title='CI incident') <> 1 THEN
     RAISE EXCEPTION 'incident migration validation failed';
   END IF;
+  IF NOT has_table_privilege('service_role','public.telegram_message_drafts','INSERT') THEN
+    RAISE EXCEPTION 'service_role cannot create Telegram drafts';
+  END IF;
+  IF has_table_privilege('authenticated','public.telegram_message_drafts','SELECT')
+     OR has_table_privilege('authenticated','public.telegram_message_drafts','INSERT')
+     OR has_table_privilege('authenticated','public.telegram_message_drafts','UPDATE') THEN
+    RAISE EXCEPTION 'authenticated unexpectedly has direct Telegram draft access';
+  END IF;
+  INSERT INTO public.telegram_message_drafts(message,created_by)
+  VALUES ('Approved message fixture',v_creator);
+  IF (SELECT count(*) FROM public.telegram_message_drafts WHERE status='pending') <> 1 THEN
+    RAISE EXCEPTION 'Telegram draft did not default to pending approval';
+  END IF;
+  UPDATE public.telegram_message_drafts SET status='sending',reviewed_by=v_creator,reviewed_at=now()
+  WHERE message='Approved message fixture' AND status='pending';
+  IF (SELECT count(*) FROM public.telegram_message_drafts WHERE status='sending') <> 1 THEN
+    RAISE EXCEPTION 'Telegram approval claim transition failed';
+  END IF;
+  BEGIN
+    INSERT INTO public.telegram_message_drafts(message,created_by)
+    VALUES ('   ',v_creator);
+    RAISE EXCEPTION 'empty Telegram message should fail';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
 END $sccmu_test$;
