@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { fillDocumentXml, type LetterStudent } from "@/lib/letter-doc";
 import { requirePortalPermission, requireLegacyAdministrator } from "@/lib/security/authorization.server";
 
-const STAFF_ROLES = ["administrator", "tic", "section_head", "executive_board"];
+const STAFF_ROLES = ["administrator", "super_admin", "tic", "section_head", "executive_board"];
 
 async function assertStaff(context: any, permission: "release_letters.read" | "release_letters.write" = "release_letters.read") {
   const access = await requirePortalPermission(context, permission);
