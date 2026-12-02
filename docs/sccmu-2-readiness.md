@@ -36,7 +36,7 @@
 
 ## Security follow-up (2 December 2026)
 - AI caption generation now requires the server-resolved `assistant.use` permission; browser authentication alone is insufficient.
-- Member administration now reserves administrator account creation, editing and deletion for the single Super Admin. The Super Admin account itself is protected from deletion and role changes.
+- Member administration and the separate onboarding flow now reserve administrator account creation, editing and deletion for the single Super Admin. The Super Admin account itself is protected from deletion and role changes.
 - The database `app_role` enum does not contain a `super_admin` value. The owner identity is therefore resolved from the server-only `SCCMU_SUPER_ADMIN_USER_ID` environment variable. Set this to the authorised owner's Supabase Auth user UUID in the server environment before enabling Super Admin-only actions. Do not place it in client-side variables or commit its value.
 - Until that server variable is configured, Super Admin-only actions fail closed. Existing administrator accounts do not gain Super Admin status automatically.
 - Booking status emails now verify that the requested notification status matches the persisted booking status.
