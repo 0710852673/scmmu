@@ -151,6 +151,10 @@ Email: ${supportEmail}<br/>${wa}
 </div>`;
       await sendMail({ to: prof.email, subject: "Welcome to SCC Media Unit | Your Account Details", html: wrapHtml("Welcome to SCC Media Unit", body) });
       await supabaseAdmin.from("member_onboarding").update({ email_status: "accepted", email_sent_at: new Date().toISOString() }).eq("user_id", data.user_id);
+      await recordActivity(supabaseAdmin, context.userId, {
+        action: "member.welcome_email_sent", entity: "member", entity_id: data.user_id,
+        summary: "Sent member onboarding welcome email",
+      });
       return { ok: true };
     } catch (e: any) {
       const msg = String(e?.message ?? "Send failed").slice(0, 200);
@@ -173,5 +177,9 @@ export const completeFirstLogin = createServerFn({ method: "POST" })
       password: data.password, app_metadata: { must_change_password: false },
     });
     if (error) throw new Error("Password could not be updated. Please try again.");
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "member.first_login_completed", entity: "member", entity_id: context.userId,
+      summary: "Member completed first-login password setup",
+    });
     return { ok: true };
   });
