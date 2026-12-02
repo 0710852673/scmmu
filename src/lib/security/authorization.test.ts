@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canManageRole, hasPermission, isSingleSuperAdminInvariant, requirePermission } from "./authorization";
+import { canManageRole, hasPermission, isSingleSuperAdminInvariant, normalizeAuthorizationRole, requirePermission } from "./authorization";
 
 describe("authorization policy", () => {
   const root = { userId: "root", role: "super_admin" as const };
@@ -11,6 +11,17 @@ describe("authorization policy", () => {
     expect(hasPermission({ ...admin, isActive: false }, "members.read")).toBe(false);
     expect(hasPermission({ ...admin, userId: " " }, "members.read")).toBe(false);
     expect(() => requirePermission(member, "content.restore")).toThrow("FORBIDDEN");
+  });
+
+  it("maps the existing portal role names without promoting administrators to Super Admin", () => {
+    expect(normalizeAuthorizationRole("administrator")).toBe("admin");
+    expect(normalizeAuthorizationRole("executive_board")).toBe("head");
+    expect(normalizeAuthorizationRole("section_head")).toBe("head");
+    expect(normalizeAuthorizationRole("tic")).toBe("tic");
+    expect(normalizeAuthorizationRole("unknown")).toBeNull();
+    expect(hasPermission({ userId: "legacy-admin", role: "administrator" }, "reports.export")).toBe(true);
+    expect(hasPermission({ userId: "legacy-admin", role: "administrator" }, "incidents.write")).toBe(true);
+    expect(isSingleSuperAdminInvariant([{ userId: "legacy-admin", role: "administrator" }])).toBe(false);
   });
 
   it("keeps Super Admin creation and role management exclusive", () => {
