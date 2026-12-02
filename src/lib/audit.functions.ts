@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requirePortalPermission, requireLegacyAdministrator } from "@/lib/security/authorization.server";
 
 async function assertStaff(ctx: { supabase: any; userId: string }) {
-  await requirePortalPermission(ctx, "members.read");
+  await requirePortalPermission(ctx, "incidents.read");
 }
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
