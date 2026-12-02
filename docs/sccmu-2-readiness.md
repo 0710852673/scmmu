@@ -24,7 +24,9 @@
 - The new authorization policy is connected to the new permission-management and feature server functions, but it is not yet a universal authorization boundary for every legacy server function. Complete a route-by-route authorization review before production rollout.
 - Review role-by-role journeys in the actual portal preview after the separately authorized Lovable sync.
 - Confirm operational ownership, retention policy and escalation process for incidents and content revisions before enabling these workflows for all members.
-- Confirm booking UI integration and the AI provider gateway/audit integration separately; no outbound actions are enabled.
+- Booking operations still need dedicated server functions and role-scoped UI wiring; current coverage screens use authenticated Supabase client queries governed by RLS.
+- The read-only AI assistant endpoint now uses the Lovable AI gateway and server-resolved permissions. It can answer procedures and summarize upcoming events, pending content titles, or a limited coverage overview. It does not execute actions or access private contact/member fields.
+- Telegram integration is not implemented. Any future outbound message must be a draft plus explicit human approval.
 
 ## Safety boundary
 - Production Supabase remains untouched. Migrations 0007–0011 have only been tested against disposable CI PostgreSQL and have not been applied to production.
@@ -39,3 +41,6 @@
 - Until that server variable is configured, Super Admin-only actions fail closed. Existing administrator accounts do not gain Super Admin status automatically.
 - Booking status emails now verify that the requested notification status matches the persisted booking status.
 - These follow-up commits have not yet received a confirmed CI result; rerun and inspect the full CI workflow before merging or syncing.
+
+- The AI assistant records actor, role, topic and prompt length in the activity log; it does not store prompt text.
+- AI context is limited to the selected topic and an explicit field allowlist. Live data summaries are read-only.
