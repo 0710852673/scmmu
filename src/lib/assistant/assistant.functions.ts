@@ -120,7 +120,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
 
 
 /** Read-only daily operations briefing. Designed for the admin command center and later scheduled delivery. */
-export const generateSccmuDailyBriefing = createServerFn({ method: "GET" })
+export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireLegacyAdministrator(context);
