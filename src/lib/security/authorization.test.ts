@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canManageRole, hasPermission, isSingleSuperAdminInvariant, normalizeAuthorizationRole, requirePermission } from "./authorization";
+import { canManageMemberAccount, canManageRole, hasPermission, isSingleSuperAdminInvariant, normalizeAuthorizationRole, requirePermission } from "./authorization";
 
 describe("authorization policy", () => {
   const root = { userId: "root", role: "super_admin" as const };
@@ -30,6 +30,13 @@ describe("authorization policy", () => {
     expect(hasPermission({ userId: "head", role: "head" }, "assistant.use")).toBe(true);
     expect(hasPermission({ userId: "tic", role: "tic" }, "assistant.use")).toBe(false);
     expect(hasPermission(member, "assistant.use")).toBe(false);
+  });
+
+  it("protects administrator accounts and the single Super Admin account", () => {
+    expect(canManageMemberAccount(false, false, false)).toBe(true);
+    expect(canManageMemberAccount(false, true, false)).toBe(false);
+    expect(canManageMemberAccount(true, true, false)).toBe(true);
+    expect(canManageMemberAccount(true, false, true)).toBe(false);
   });
 
   it("keeps Super Admin creation and role management exclusive", () => {
