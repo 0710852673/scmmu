@@ -5,7 +5,7 @@ import { PortalPage, Stat, Empty, Card, SectionTitle, RoleBadge } from "@/compon
 import {
   ClipboardCheck, Calendar, Trophy, Award, Megaphone, Users,
   BookmarkCheck, Mail, FolderKanban, Settings, ArrowUpRight, ExternalLink,
-  Wallet,
+  Wallet, History, ShieldAlert, FileSpreadsheet, UsersRound,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/")({
@@ -149,6 +149,12 @@ function Dashboard() {
             <QuickLink to="/portal/admin/bookings" icon={BookmarkCheck} label="Bookings" sub="Approve coverage" />
             <QuickLink to="/portal/admin/messages" icon={Mail} label="Messages" sub="Reply & clear" />
             <QuickLink to="/portal/announcements" icon={Megaphone} label="Announcements" sub="Post updates" />
+          </div>
+          <div className="mt-3 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {isAdmin && <QuickLink to="/portal/admin/revisions" icon={History} label="Revision history" sub="Compare & restore content" />}
+            {isAdmin && <QuickLink to="/portal/admin/leadership-history" icon={UsersRound} label="Leadership history" sub="Terms & handovers" />}
+            {isAdmin && <QuickLink to="/portal/admin/reports" icon={FileSpreadsheet} label="Data exports" sub="Generate controlled reports" />}
+            <QuickLink to="/portal/admin/incidents" icon={ShieldAlert} label="Incident register" sub="Review operational issues" />}
           </div>
         </section>
       )}
