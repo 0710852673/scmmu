@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { generateText } from "ai";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requirePortalPermission } from "@/lib/security/authorization.server";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 
 const CaptionInput = z.object({
@@ -12,7 +13,8 @@ const CaptionInput = z.object({
 export const draftGalleryCaption = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => CaptionInput.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await requirePortalPermission(context, "assistant.use");
     const key = process.env.LOVABLE_API_KEY;
     if (!key) return { ok: false, error: "AI not configured" as const };
     const gateway = createLovableAiGatewayProvider(key);
