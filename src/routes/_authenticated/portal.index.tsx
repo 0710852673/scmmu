@@ -154,7 +154,7 @@ function Dashboard() {
             {isAdmin && <QuickLink to="/portal/admin/revisions" icon={History} label="Revision history" sub="Compare & restore content" />}
             {isAdmin && <QuickLink to="/portal/admin/leadership-history" icon={UsersRound} label="Leadership history" sub="Terms & handovers" />}
             {isAdmin && <QuickLink to="/portal/admin/reports" icon={FileSpreadsheet} label="Data exports" sub="Generate controlled reports" />}
-            <QuickLink to="/portal/admin/incidents" icon={ShieldAlert} label="Incident register" sub="Review operational issues" />}
+            <QuickLink to="/portal/admin/incidents" icon={ShieldAlert} label="Incident register" sub="Review operational issues" />
           </div>
         </section>
       )}
