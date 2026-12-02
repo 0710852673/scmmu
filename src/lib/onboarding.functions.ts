@@ -1,11 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireLegacyAdministrator, requireSuperAdmin } from "@/lib/security/authorization.server";
 
 const PORTAL_URL = "https://sccmu.lovable.app/auth";
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
-  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "administrator" });
-  if (!data) throw new Error("Forbidden: administrator only");
+  await requireLegacyAdministrator(ctx);
 }
 
 function tempPassword() {
@@ -40,6 +40,7 @@ export const onboardCreateMember = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    if (data.role === "administrator") await requireSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: existing } = await supabaseAdmin.from("profiles").select("id").ilike("email", data.email).maybeSingle();
