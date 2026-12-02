@@ -51,3 +51,14 @@ export function canManageRole(actor: AuthorizationSubject | null | undefined, ta
   return Boolean(actor && actor.isActive !== false && actor.userId.trim() &&
     normalizeAuthorizationRole(actor.role) === "super_admin" && targetRole !== "super_admin");
 }
+
+
+/** Account-management guard: only the configured Super Admin may manage admins; nobody deletes the owner. */
+export function canManageMemberAccount(
+  actorIsSuperAdmin: boolean,
+  targetIsAdministrator: boolean,
+  targetIsSuperAdmin: boolean,
+): boolean {
+  if (targetIsSuperAdmin) return false;
+  return !targetIsAdministrator || actorIsSuperAdmin;
+}
