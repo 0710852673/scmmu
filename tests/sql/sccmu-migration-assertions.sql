@@ -1,4 +1,4 @@
--- Behavioral assertions for migrations 0007 and 0008. Runs only on disposable CI PostgreSQL.
+-- Behavioral assertions for SCCMU migrations 0007–0011. Runs only on disposable CI PostgreSQL.
 DO $$
 DECLARE
   v_creator uuid := '10000000-0000-4000-8000-000000000001';
