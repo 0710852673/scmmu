@@ -5,6 +5,7 @@ import {
   requireLegacyAdministrator,
   requireSuperAdmin,
 } from "@/lib/security/authorization.server";
+import { canManageMemberAccount } from "@/lib/security/authorization";
 
 type MemberRole = "member" | "section_head" | "executive_board" | "tic" | "administrator";
 type BoardCategory = "tic" | "executive" | "section_head" | "member";
@@ -65,15 +66,15 @@ async function assertCanManageTarget(
   targetUserId: string,
 ) {
   const access = await getPortalAuthorization(ctx);
-  if (targetUserId === process.env.SCCMU_SUPER_ADMIN_USER_ID?.trim()) {
-    throw new Error("The Super Admin account is protected.");
-  }
+  const targetIsSuperAdmin = targetUserId === process.env.SCCMU_SUPER_ADMIN_USER_ID?.trim();
   const { data: targetRoles, error } = await admin
     .from("user_roles").select("role").eq("user_id", targetUserId);
   if (error) throw new Error("Could not verify the target member's role.");
   const targetIsAdministrator = (targetRoles ?? []).some((row: { role: string }) => row.role === "administrator");
-  if (targetIsAdministrator && !access.isSuperAdmin) {
-    throw new Error("Only Super Admin can manage administrator accounts.");
+  if (!canManageMemberAccount(access.isSuperAdmin, targetIsAdministrator, targetIsSuperAdmin)) {
+    throw new Error(targetIsSuperAdmin
+      ? "The Super Admin account is protected."
+      : "Only Super Admin can manage administrator accounts.");
   }
   return access;
 }
