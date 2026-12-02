@@ -18,7 +18,8 @@ export function authorizeAssistantRequest(request: AssistantRequest): AssistantD
     return { allowed: false, reason: "INVALID_CONTEXT" };
   }
   if (prompt.length > MAX_PROMPT_LENGTH) return { allowed: false, reason: "ROLE_NOT_ALLOWED" };
-  const normalizedRole = normalizeAuthorizationRole(context.role);\n  if (context.containsPrivateMemberData && normalizedRole !== "super_admin" && normalizedRole !== "admin") {
+  const normalizedRole = normalizeAuthorizationRole(context.role);
+  if (context.containsPrivateMemberData && normalizedRole !== "super_admin" && normalizedRole !== "admin") {
     return { allowed: false, reason: "PRIVATE_DATA_BLOCKED" };
   }
   if (request.requestedAction && request.requestedAction !== "none") return { allowed: false, reason: "ACTION_REQUIRES_APPROVAL" };
