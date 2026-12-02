@@ -100,7 +100,7 @@ export const restoreTrashItem = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { table: TrashTable; id: string; title?: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStaff(context);
+    await requirePortalPermission(context, "content.restore");
     if (!(data.table in TRASHABLE)) throw new Error("Unknown item type");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { recordActivity } = await import("@/lib/audit.server");
