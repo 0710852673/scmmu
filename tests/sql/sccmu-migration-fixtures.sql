@@ -32,7 +32,9 @@ CREATE TABLE public.release_letter_members (
 );
 CREATE SEQUENCE public.release_letter_ref_seq START 1;
 CREATE OR REPLACE FUNCTION public.next_release_letter_ref()
-RETURNS text LANGUAGE sql AS $ SELECT 'SCCMU-TEST-' || nextval('public.release_letter_ref_seq')::text $;
+RETURNS text LANGUAGE sql AS $function$
+  SELECT 'SCCMU-TEST-' || nextval('public.release_letter_ref_seq')::text
+$function$;
 
 CREATE TABLE public.projects (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
