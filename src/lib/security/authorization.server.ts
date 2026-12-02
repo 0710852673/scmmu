@@ -58,12 +58,22 @@ export async function getPortalAuthorization(context: PortalContext): Promise<Po
     }
   }
 
+  // The database app_role enum intentionally has no super_admin value. Keep the
+  // single owner identity in a server-only environment variable instead of a
+  // client-editable role row. The legacy role mapping remains unchanged.
+  const configuredOwnerId = process.env.SCCMU_SUPER_ADMIN_USER_ID?.trim();
+  const isSuperAdmin = normalizedRoles.includes("super_admin") ||
+    Boolean(configuredOwnerId && configuredOwnerId === context.userId);
+  const effectiveRoles = isSuperAdmin && !normalizedRoles.includes("super_admin")
+    ? [...normalizedRoles, "super_admin" as const]
+    : normalizedRoles;
+
   return {
     userId: context.userId,
     roles,
-    normalizedRoles,
+    normalizedRoles: effectiveRoles,
     customPermissions: [...customPermissions],
-    isSuperAdmin: normalizedRoles.includes("super_admin"),
+    isSuperAdmin,
   };
 }
 
@@ -86,5 +96,13 @@ export async function requireLegacyAdministrator(context: PortalContext): Promis
   if (!access.roles.includes("administrator") && !access.isSuperAdmin) {
     throw new Error("FORBIDDEN");
   }
+  return access;
+}
+
+
+/** Require the one server-configured owner account. Fails closed until configured. */
+export async function requireSuperAdmin(context: PortalContext): Promise<PortalAuthorization> {
+  const access = await getPortalAuthorization(context);
+  if (!access.isSuperAdmin) throw new Error("FORBIDDEN");
   return access;
 }
