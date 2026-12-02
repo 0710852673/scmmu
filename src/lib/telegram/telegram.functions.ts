@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { generateText } from "ai";
+import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   requireLegacyAdministrator,
@@ -15,6 +17,50 @@ const ReviewInput = z.object({
   decision: z.enum(["approve", "reject"]),
   note: z.string().trim().max(500).optional(),
 });
+
+
+const AiDraftInput = z.object({
+  instruction: z.string().trim().min(1).max(1200),
+  facts: z.string().trim().max(1800).optional().default(""),
+});
+
+/** AI may prepare a draft, but it remains pending until a human administrator approves it. */
+export const generateTelegramMessageDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => AiDraftInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requirePortalPermission(context, "assistant.use");
+    const key = process.env.LOVABLE_API_KEY;
+    if (!key) return { ok: false as const, error: "AI service is not configured." };
+    const gateway = createLovableAiGatewayProvider(key);
+    const { text } = await generateText({
+      model: gateway("google/gemini-2.5-flash"),
+      system: [
+        "Prepare one concise Telegram announcement for the Sivali Central College Media Unit (SCCMU).",
+        "Use only the facts supplied by the user. Do not invent dates, venues, decisions, names or approvals.",
+        "If key facts are missing, make the draft clearly conditional or ask for clarification in the draft notes.",
+        "Plain text only, no HTML. Do not send the message or claim it has been approved.",
+        "Return only the proposed message, no explanation.",
+      ].join(" "),
+      prompt: `Instruction: ${data.instruction}\nFacts supplied: ${data.facts || "None"}`,
+      maxOutputTokens: 500,
+    });
+    const message = text.trim().slice(0, 4096);
+    if (!message) return { ok: false as const, error: "AI did not produce a usable draft." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await (supabaseAdmin as any).from("telegram_message_drafts")
+      .insert({ message, created_by: context.userId, status: "pending" })
+      .select("id,status,created_at").single();
+    if (error || !row) throw new Error("Could not save the AI-generated Telegram draft.");
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "telegram.draft_ai_created",
+      entity: "telegram_message_draft",
+      entity_id: row.id,
+      summary: "Generated a Telegram message draft for human review",
+      meta: { instruction_length: data.instruction.length, facts_length: data.facts.length },
+    });
+    return { ok: true as const, id: row.id, status: row.status, message };
+  });
 
 export const createTelegramMessageDraft = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
