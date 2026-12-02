@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireLegacyAdministrator, requireSuperAdmin } from "@/lib/security/authorization.server";
+import { recordActivity } from "@/lib/audit.server";
 
 const PORTAL_URL = "https://sccmu.lovable.app/auth";
 
@@ -69,6 +70,11 @@ export const onboardCreateMember = createServerFn({ method: "POST" })
     await supabaseAdmin.from("member_onboarding").insert({ user_id: uid, created_by: context.userId });
     await supabaseAdmin.rpc("renumber_member_numbers" as any);
     const { data: prof } = await supabaseAdmin.from("profiles").select("admission_number").eq("id", uid).maybeSingle();
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "member.onboarded", entity: "member", entity_id: uid,
+      summary: `Created member account through onboarding for ${data.full_name}`,
+      meta: { role: data.role, admission_number: prof?.admission_number ?? null },
+    });
     // Password is returned once to the admin's screen and never stored.
     return { user_id: uid, role: data.role, email: data.email, full_name: data.full_name, mu: prof?.admission_number ?? null, temp_password: password };
   });
