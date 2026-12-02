@@ -5,6 +5,7 @@
 - Incident record contracts and metadata sanitization.
 - Release-letter template import/export validation, including printable-area bounds and package-size checks.
 - Atomic release-letter save through a service-role-only database function; letter and member rows are committed together. Migration `0007_release_letter_atomic_save.sql` is prepared, not applied.
+- Verified content-submission notifications: server-side ownership/pending-state checks, versioned idempotency claims, retryable delivery failures and recipient resolution. Migration `0008_content_submission_notification_guard.sql` is prepared, not applied. This new content-submission path sends portal notifications only, never email.
 - Annual leadership terms, assignment and handover validation.
 - Content revision numbering, comparison and active-staff restore guard.
 - Booking timestamp/status validation and notification eligibility.
