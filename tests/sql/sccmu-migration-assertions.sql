@@ -96,4 +96,4 @@ BEGIN
   IF (SELECT count(*) FROM public.operational_incidents WHERE title='CI incident') <> 1 THEN
     RAISE EXCEPTION 'incident migration validation failed';
   END IF;
-END $;
+END $sccmu_test$;
