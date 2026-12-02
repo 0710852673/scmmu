@@ -53,6 +53,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f drizzle/migrations/0009_content_revision_history.sql
           psql -v ON_ERROR_STOP=1 -f drizzle/migrations/0010_leadership_history.sql
           psql -v ON_ERROR_STOP=1 -f drizzle/migrations/0011_operational_incidents.sql
+          psql -v ON_ERROR_STOP=1 -f drizzle/migrations/0012_telegram_message_approvals.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/sccmu-migration-assertions.sql
       - name: Lint (existing repository-wide baseline is not clean)
         run: bun run lint
