@@ -1,4 +1,6 @@
-export type AssistantRole = "super_admin" | "admin" | "head" | "tic" | "member";
+import { normalizeAuthorizationRole, type LegacyAppRole, type Role } from "../security/authorization";
+
+export type AssistantRole = Role | LegacyAppRole;
 export type AssistantIntent = "summarize" | "draft" | "recommend" | "lookup";
 export type AssistantContext = { role: AssistantRole; requestId: string; allowedTopics: readonly string[]; containsPrivateMemberData?: boolean };
 export type AssistantRequest = { intent: AssistantIntent; prompt: string; context: AssistantContext; requestedAction?: "none" | "prepare_telegram_draft" };
@@ -12,11 +14,11 @@ export function authorizeAssistantRequest(request: AssistantRequest): AssistantD
   const context = request.context;
   if (!context?.requestId?.trim() || !Array.isArray(context.allowedTopics) ||
       context.allowedTopics.length > 20 || !context.allowedTopics.every((topic) => typeof topic === "string" && topic.trim().length <= 80) ||
-      !["super_admin", "admin", "head", "tic", "member"].includes(context.role)) {
+      !normalizeAuthorizationRole(context.role)) {
     return { allowed: false, reason: "INVALID_CONTEXT" };
   }
   if (prompt.length > MAX_PROMPT_LENGTH) return { allowed: false, reason: "ROLE_NOT_ALLOWED" };
-  if (context.containsPrivateMemberData && context.role !== "super_admin" && context.role !== "admin") {
+  const normalizedRole = normalizeAuthorizationRole(context.role);\n  if (context.containsPrivateMemberData && normalizedRole !== "super_admin" && normalizedRole !== "admin") {
     return { allowed: false, reason: "PRIVATE_DATA_BLOCKED" };
   }
   if (request.requestedAction && request.requestedAction !== "none") return { allowed: false, reason: "ACTION_REQUIRES_APPROVAL" };
