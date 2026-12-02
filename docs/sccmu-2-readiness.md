@@ -26,7 +26,9 @@
 - Confirm operational ownership, retention policy and escalation process for incidents and content revisions before enabling these workflows for all members.
 - Booking operations still need dedicated server functions and role-scoped UI wiring; current coverage screens use authenticated Supabase client queries governed by RLS.
 - The read-only AI assistant endpoint now uses the Lovable AI gateway and server-resolved permissions. It can answer procedures and summarize upcoming events, pending content titles, or a limited coverage overview. It does not execute actions or access private contact/member fields.
-- Telegram integration is not implemented. Any future outbound message must be a draft plus explicit human approval.
+- Telegram backend now supports draft creation, admin review, compare-and-set approval and delivery to one server-configured chat. The target chat cannot be supplied by the browser. No message is sent without an explicit approval action.
+- Telegram delivery requires server-only `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` variables. Neither value is committed. Until configured, approval returns a configuration error and sends nothing.
+- A message that Telegram accepts but whose final database status update fails remains in `sending` for manual reconciliation; it is deliberately not auto-retried because that could duplicate a message.
 
 ## Safety boundary
 - Production Supabase remains untouched. Migrations 0007–0011 have only been tested against disposable CI PostgreSQL and have not been applied to production.
