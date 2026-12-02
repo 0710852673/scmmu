@@ -38,7 +38,8 @@ export function normalizeAuthorizationRole(role: string): Role | null {
 export type AuthorizationSubject = { userId: string; role: Role | LegacyAppRole; isActive?: boolean };
 export function hasPermission(subject: AuthorizationSubject | null | undefined, permission: Permission): boolean {
   if (!subject || !subject.userId.trim() || subject.isActive === false) return false;
-  const role = normalizeAuthorizationRole(subject.role);\n  return role ? ROLE_PERMISSIONS[role].includes(permission) : false;
+  const role = normalizeAuthorizationRole(subject.role);
+  return role ? ROLE_PERMISSIONS[role].includes(permission) : false;
 }
 export function requirePermission(subject: AuthorizationSubject | null | undefined, permission: Permission): void {
   if (!hasPermission(subject, permission)) throw new Error("FORBIDDEN");
