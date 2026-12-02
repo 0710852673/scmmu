@@ -1,14 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { fillDocumentXml, type LetterStudent } from "@/lib/letter-doc";
+import { requirePortalPermission, requireLegacyAdministrator } from "@/lib/security/authorization.server";
 
 const STAFF_ROLES = ["administrator", "tic", "section_head", "executive_board"];
 
-async function assertStaff(context: any) {
-  const { data } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
-  const roles = (data ?? []).map((r: { role: string }) => r.role);
-  if (!roles.some((r: string) => STAFF_ROLES.includes(r))) throw new Error("Not authorised");
-  return roles as string[];
+async function assertStaff(context: any, permission: "release_letters.read" | "release_letters.write" = "release_letters.read") {
+  const access = await requirePortalPermission(context, permission);
+  if (!access.roles.some((role) => STAFF_ROLES.includes(role))) throw new Error("Not authorised");
+  return access.roles;
 }
 
 export type LetterRecord = {
@@ -115,8 +115,7 @@ export const setActiveTemplate = createServerFn({ method: "POST" })
     return i;
   })
   .handler(async ({ context, data }) => {
-    const roles = await assertStaff(context);
-    if (!roles.includes("administrator")) throw new Error("Only administrators can change the master template");
+    await requireLegacyAdministrator(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await activateTemplate(supabaseAdmin, data.id);
     return { ok: true };
@@ -127,8 +126,7 @@ export const uploadLetterTemplate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { name: string; base64: string; letterhead_image_url?: string | null }) => i)
   .handler(async ({ context, data }) => {
-    const roles = await assertStaff(context);
-    if (!roles.includes("administrator")) throw new Error("Only administrators can replace the master template");
+    await requireLegacyAdministrator(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { validateDocx } = await import("@/lib/docx-validate");
     const name = String(data.name ?? "").trim();
@@ -204,7 +202,7 @@ export const saveReleaseLetter = createServerFn({ method: "POST" })
     }) => i,
   )
   .handler(async ({ context, data }) => {
-    await assertStaff(context);
+    await assertStaff(context, "release_letters.write");
 
     if (!data || typeof data !== "object") throw new Error("Invalid release letter");
     if (typeof data.letter_date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.letter_date)) {
@@ -283,7 +281,7 @@ export const deleteReleaseLetter = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { id: string }) => i)
   .handler(async ({ context, data }) => {
-    await assertStaff(context);
+    await assertStaff(context, "release_letters.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("release_letters").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -294,7 +292,7 @@ export const archiveReleaseLetter = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { id: string; archived: boolean }) => i)
   .handler(async ({ context, data }) => {
-    await assertStaff(context);
+    await assertStaff(context, "release_letters.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: updated, error } = await supabaseAdmin
       .from("release_letters")
@@ -313,7 +311,7 @@ export const generateReleaseLetterDocx = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { id: string }) => i)
   .handler(async ({ context, data }) => {
-    await assertStaff(context);
+    await assertStaff(context, "release_letters.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { unzipSync, zipSync, strFromU8, strToU8 } = await import("fflate");
 
