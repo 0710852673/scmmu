@@ -81,6 +81,7 @@ function setup(options: {
 
   return {
     calls,
+    mailModule,
     invoke: (name: string, data: any) => exports[name]({ data }),
   };
 }
@@ -130,7 +131,7 @@ describe("content-submission notification authorization", () => {
             recipient_user_ids: ["reviewer-1"],
             recipient_roles: [],
             deliver_portal: true,
-            deliver_email: false,
+            deliver_email: true,
             priority: "normal",
           }],
           error: null,
@@ -153,6 +154,7 @@ describe("content-submission notification authorization", () => {
       call.type === "rpc" && call.name === "finish_content_submission_notification",
     );
     expect(finish?.args).toMatchObject({ p_succeeded: true, p_claim_token: "claim-1" });
+    expect(app.mailModule.sendMail).not.toHaveBeenCalled();
   });
 
   it("does not dispatch when the database refuses a duplicate or invalid claim", async () => {
