@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { exportTemplateConfig, importTemplateConfig, validateReleaseLetterTemplate } from "./template-contracts";
-import { validateLeadershipHistory } from "../leadership/history-contracts";
-import { createRevision, compareRevisionKeys, canRestoreRevision } from "../content/revision-contracts";
-import { shouldNotifyBooking, validateBooking } from "../services/booking-contracts";
+import { exportTemplateConfig, importTemplateConfig, validateReleaseLetterTemplate } from "./release-letters/template-contracts";
+import { validateLeadershipHistory } from "./leadership/history-contracts";
+import { createRevision, compareRevisionKeys, canRestoreRevision } from "./content/revision-contracts";
+import { shouldNotifyBooking, validateBooking } from "./services/booking-contracts";
 
 describe("SCCMU 2.0 vertical contracts", () => {
   it("rejects unsafe release-letter templates and round-trips safe packages", () => {
