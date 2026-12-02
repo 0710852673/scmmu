@@ -65,7 +65,7 @@ export async function getPortalAuthorization(context: PortalContext): Promise<Po
   const isSuperAdmin = normalizedRoles.includes("super_admin") ||
     Boolean(configuredOwnerId && configuredOwnerId === context.userId);
   const effectiveRoles = isSuperAdmin && !normalizedRoles.includes("super_admin")
-    ? [...normalizedRoles, "super_admin" as const]
+    ? ["super_admin" as const, ...normalizedRoles]
     : normalizedRoles;
 
   return {
