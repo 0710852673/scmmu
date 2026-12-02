@@ -64,6 +64,27 @@
       "when": 1794702600000,
       "tag": "0008_content_submission_notification_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794704400000,
+      "tag": "0009_content_revision_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794706200000,
+      "tag": "0010_leadership_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794708000000,
+      "tag": "0011_operational_incidents",
+      "breakpoints": true
     }
   ]
 }
