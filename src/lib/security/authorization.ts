@@ -14,7 +14,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "incidents.read", "incidents.write", "content.review", "content.restore", "assistant.use",
   ],
   head: ["members.read", "board.read", "release_letters.read", "content.review", "assistant.use"],
-  tic: ["members.read", "board.read", "release_letters.read", "incidents.read", "content.review"],
+  tic: ["members.read", "board.read", "release_letters.read", "release_letters.write", "incidents.read", "content.review"],
   member: ["members.read", "board.read", "release_letters.read"],
 };
 /** Roles currently stored by the live SCCMU portal. Keep administrator distinct from Super Admin. */
