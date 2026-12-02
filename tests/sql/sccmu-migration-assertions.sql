@@ -68,4 +68,32 @@ BEGIN
   IF has_table_privilege('authenticated','public.content_submission_notification_events','SELECT') THEN
     RAISE EXCEPTION 'authenticated unexpectedly has access to notification event table';
   END IF;
-END $$;
+  INSERT INTO public.projects (id,title,submitted_by,review_status,updated_at)
+  VALUES ('20000000-0000-4000-8000-000000000002','Revision Seed',v_creator,'pending',now());
+  UPDATE public.projects SET title = 'Revision Updated'
+  WHERE id = '20000000-0000-4000-8000-000000000002';
+  IF (SELECT count(*) FROM public.content_revisions WHERE entity_type='projects' AND entity_id='20000000-0000-4000-8000-000000000002') <> 2 THEN
+    RAISE EXCEPTION 'content revision trigger did not capture insert and update';
+  END IF;
+  IF (SELECT snapshot->>'title' FROM public.content_revisions WHERE entity_id='20000000-0000-4000-8000-000000000002' ORDER BY version DESC LIMIT 1) <> 'Revision Updated' THEN
+    RAISE EXCEPTION 'revision snapshot did not capture allowlisted title';
+  END IF;
+
+  INSERT INTO public.leadership_terms(academic_year,starts_on,ends_on,status,created_by)
+  VALUES ('2027','2027-01-01','2027-12-31','active',v_creator);
+  IF (SELECT count(*) FROM public.leadership_terms WHERE academic_year='2027') <> 1 THEN
+    RAISE EXCEPTION 'leadership term migration validation failed';
+  END IF;
+  INSERT INTO public.leadership_assignments(term_id,member_id,position,starts_on,created_by)
+  SELECT id,'10000000-0000-4000-8000-000000000001','Director','2027-01-01',v_creator
+  FROM public.leadership_terms WHERE academic_year='2027';
+  IF (SELECT count(*) FROM public.leadership_assignments) <> 1 THEN
+    RAISE EXCEPTION 'leadership assignment migration validation failed';
+  END IF;
+
+  INSERT INTO public.operational_incidents(title,description,severity,created_by)
+  VALUES ('CI incident','Isolated test incident','low',v_creator);
+  IF (SELECT count(*) FROM public.operational_incidents WHERE title='CI incident') <> 1 THEN
+    RAISE EXCEPTION 'incident migration validation failed';
+  END IF;
+END $;
