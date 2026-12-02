@@ -44,3 +44,6 @@ CREATE TABLE public.projects (
 );
 CREATE TABLE public.gallery_items (LIKE public.projects INCLUDING ALL);
 CREATE TABLE public.announcements (LIKE public.projects INCLUDING ALL);
+
+CREATE TABLE public.profiles (id uuid PRIMARY KEY, full_name text);
+INSERT INTO public.profiles(id,full_name) VALUES ('10000000-0000-4000-8000-000000000001','CI Admin');
