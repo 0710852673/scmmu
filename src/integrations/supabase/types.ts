@@ -27,6 +27,7 @@ export type Database = {
           points_threshold: number | null
           tier: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -62,11 +63,12 @@ export type Database = {
           entity: string
           entity_id: string | null
           id: string
-          meta: Json
+          meta: NonNullable<Json>
           new_value: Json | null
           old_value: Json | null
           summary: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -75,7 +77,7 @@ export type Database = {
           entity: string
           entity_id?: string | null
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           new_value?: Json | null
           old_value?: Json | null
           summary: string
@@ -88,7 +90,7 @@ export type Database = {
           entity?: string
           entity_id?: string | null
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           new_value?: Json | null
           old_value?: Json | null
           summary?: string
@@ -112,6 +114,7 @@ export type Database = {
           submitted_by: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body: string
@@ -155,6 +158,7 @@ export type Database = {
           recorded_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attended_on: string
           created_at?: string
@@ -191,6 +195,7 @@ export type Database = {
           note: string | null
           to_status: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           changed_by?: string | null
@@ -233,7 +238,7 @@ export type Database = {
           event_type: string | null
           id: string
           kind: Database["public"]["Enums"]["booking_kind"]
-          media_links: Json
+          media_links: NonNullable<Json>
           notes: string | null
           organization: string
           priority: string
@@ -244,6 +249,7 @@ export type Database = {
           venue: string | null
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           assigned_divisions?: string[]
           audience_size?: number | null
@@ -257,7 +263,7 @@ export type Database = {
           event_type?: string | null
           id?: string
           kind: Database["public"]["Enums"]["booking_kind"]
-          media_links?: Json
+          media_links?: NonNullable<Json>
           notes?: string | null
           organization: string
           priority?: string
@@ -281,7 +287,7 @@ export type Database = {
           event_type?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["booking_kind"]
-          media_links?: Json
+          media_links?: NonNullable<Json>
           notes?: string | null
           organization?: string
           priority?: string
@@ -305,6 +311,7 @@ export type Database = {
           subject: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -342,6 +349,7 @@ export type Database = {
           status: Database["public"]["Enums"]["contribution_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           division?: Database["public"]["Enums"]["division_slug"] | null
@@ -399,6 +407,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_by?: string | null
           booking_id: string
@@ -441,6 +450,7 @@ export type Database = {
           responsibilities: string | null
           slug: Database["public"]["Enums"]["division_slug"]
         }
+        ComputedFields: never
         Insert: {
           cover_image?: string | null
           created_at?: string
@@ -469,6 +479,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body_html: string
           key: string
@@ -498,6 +509,7 @@ export type Database = {
           status: Database["public"]["Enums"]["event_participation_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           division?: Database["public"]["Enums"]["division_slug"] | null
@@ -550,6 +562,7 @@ export type Database = {
           name: string
           slug: string | null
         }
+        ComputedFields: never
         Insert: {
           album_url?: string | null
           category?: string | null
@@ -605,6 +618,7 @@ export type Database = {
           section: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           bio?: string | null
@@ -673,6 +687,7 @@ export type Database = {
           title: string | null
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category: Database["public"]["Enums"]["gallery_category"]
           created_at?: string
@@ -743,6 +758,7 @@ export type Database = {
           updated_at: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -768,7 +784,7 @@ export type Database = {
       live_streams: {
         Row: {
           created_at: string
-          credits: Json
+          credits: NonNullable<Json>
           description: string | null
           display_order: number
           facebook_url: string | null
@@ -781,9 +797,10 @@ export type Database = {
           updated_at: string
           youtube_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          credits?: Json
+          credits?: NonNullable<Json>
           description?: string | null
           display_order?: number
           facebook_url?: string | null
@@ -798,7 +815,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          credits?: Json
+          credits?: NonNullable<Json>
           description?: string | null
           display_order?: number
           facebook_url?: string | null
@@ -823,6 +840,7 @@ export type Database = {
           success: boolean
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -860,6 +878,7 @@ export type Database = {
           updated_at: string
           uploader_id: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           caption_writer_id?: string | null
@@ -919,6 +938,7 @@ export type Database = {
           season: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           achievement_id: string
           awarded_at?: string
@@ -959,6 +979,7 @@ export type Database = {
           last_value: number
           prefix: string
         }
+        ComputedFields: never
         Insert: {
           last_value?: number
           prefix: string
@@ -980,6 +1001,7 @@ export type Database = {
           email_status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1011,6 +1033,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_by?: string | null
           division: Database["public"]["Enums"]["division_slug"]
@@ -1048,6 +1071,7 @@ export type Database = {
           reviewed_by: string | null
           status: Database["public"]["Enums"]["event_participation_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1073,7 +1097,7 @@ export type Database = {
       notification_rules: {
         Row: {
           active: boolean
-          conditions: Json
+          conditions: NonNullable<Json>
           created_at: string
           deliver_email: boolean
           deliver_portal: boolean
@@ -1086,9 +1110,10 @@ export type Database = {
           trigger_key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
-          conditions?: Json
+          conditions?: NonNullable<Json>
           created_at?: string
           deliver_email?: boolean
           deliver_portal?: boolean
@@ -1103,7 +1128,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
-          conditions?: Json
+          conditions?: NonNullable<Json>
           created_at?: string
           deliver_email?: boolean
           deliver_portal?: boolean
@@ -1130,6 +1155,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -1165,6 +1191,7 @@ export type Database = {
           permissions: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1194,6 +1221,7 @@ export type Database = {
           points: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           kind: string
           label: string
@@ -1218,6 +1246,7 @@ export type Database = {
           points: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contribution_id?: string | null
           created_at?: string
@@ -1273,6 +1302,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           admission_number?: string | null
@@ -1334,6 +1364,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cover_image?: string | null
           created_at?: string
@@ -1386,6 +1417,7 @@ export type Database = {
           member_user_id: string | null
           position: number
         }
+        ComputedFields: never
         Insert: {
           class_name?: string
           created_at?: string
@@ -1431,6 +1463,7 @@ export type Database = {
           template_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -1482,6 +1515,7 @@ export type Database = {
           key: string
           label: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1505,8 +1539,8 @@ export type Database = {
           about_eyebrow: string
           about_history: string
           about_intro: string
-          about_milestones: Json
-          about_timeline: Json
+          about_milestones: NonNullable<Json>
+          about_timeline: NonNullable<Json>
           about_title: string
           address_line: string
           contact_intro: string
@@ -1535,12 +1569,13 @@ export type Database = {
           whatsapp_url: string
           youtube_url: string
         }
+        ComputedFields: never
         Insert: {
           about_eyebrow?: string
           about_history?: string
           about_intro?: string
-          about_milestones?: Json
-          about_timeline?: Json
+          about_milestones?: NonNullable<Json>
+          about_timeline?: NonNullable<Json>
           about_title?: string
           address_line?: string
           contact_intro?: string
@@ -1573,8 +1608,8 @@ export type Database = {
           about_eyebrow?: string
           about_history?: string
           about_intro?: string
-          about_milestones?: Json
-          about_timeline?: Json
+          about_milestones?: NonNullable<Json>
+          about_timeline?: NonNullable<Json>
           about_title?: string
           address_line?: string
           contact_intro?: string
@@ -1617,6 +1652,7 @@ export type Database = {
           updated_at: string
           videos_produced: number
         }
+        ComputedFields: never
         Insert: {
           active_members?: number
           events_covered?: number
@@ -1649,6 +1685,7 @@ export type Database = {
           role_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_by?: string | null
           created_at?: string
@@ -1681,6 +1718,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           division?: Database["public"]["Enums"]["division_slug"] | null
@@ -1714,8 +1752,11 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
-      next_mu_number: { Args: never; Returns: string }
-      next_release_letter_ref: { Args: never; Returns: string }
+      next_mu_number: { Args: Record<PropertyKey, never>; Returns: string }
+      next_release_letter_ref: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       save_release_letter_with_members: {
         Args: {
           p_body: string
@@ -1728,7 +1769,10 @@ export type Database = {
         }
         Returns: Json
       }
-      renumber_member_numbers: { Args: never; Returns: undefined }
+      renumber_member_numbers: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       take_member_id: { Args: { _prefix: string }; Returns: string }
     }
     Enums: {
