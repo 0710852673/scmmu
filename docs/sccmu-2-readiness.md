@@ -31,7 +31,7 @@
 - Complete a full typecheck and role-by-role preview journeys after the eventual authorized Lovable sync.
 
 ## Validation and safety
-- CI now runs bun run test before lint/build. The first run exposed incorrect relative imports in the combined contract test; those paths have been corrected. The PDF-designer commit passed unit tests and production build. A fresh CI run is in progress after integrating atomic release-letter save and role mapping.
+- CI now runs bun run test before lint/build. The first run exposed incorrect relative imports in the combined contract test; those paths have been corrected. CI run #114 on the integrated branch passed all 49 unit tests and the production build. The lint command remains non-blocking and reports the pre-existing repository-wide baseline (4,183 lint problems); it is not represented as passing.
 - Production Supabase remains untouched; migrations are preparation-only.
 - No user accounts or real roles changed; no integrations or messages enabled.
 - No Lovable sync, publish or deployment performed.
