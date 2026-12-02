@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      telegram_message_drafts: {
+        Row: {
+          created_at: string
+          created_by: string
+          delivery_error: string | null
+          delivery_started_at: string | null
+          id: string
+          message: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sent_at: string | null
+          status: string
+          telegram_message_id: number | null
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          delivery_error?: string | null
+          delivery_started_at?: string | null
+          id?: string
+          message: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sent_at?: string | null
+          status?: string
+          telegram_message_id?: number | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          delivery_error?: string | null
+          delivery_started_at?: string | null
+          id?: string
+          message?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sent_at?: string | null
+          status?: string
+          telegram_message_id?: number | null
+        }
+        Relationships: []
+      }
       achievements: {
         Row: {
           code: string
