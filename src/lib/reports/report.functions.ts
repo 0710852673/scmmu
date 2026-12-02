@@ -51,13 +51,13 @@ export const exportPortalReport = createServerFn({ method: "POST" })
       }));
     } else if (data.kind === "points") {
       const [points, profiles] = await Promise.all([
-        admin.from("points_log").select("points,created_at,member_id").order("created_at", { ascending: false }).limit(2000),
+        admin.from("points_log").select("points,created_at,user_id").order("created_at", { ascending: false }).limit(2000),
         admin.from("profiles").select("id,full_name"),
       ]);
       if (points.error || profiles.error) throw new Error("Could not load points report.");
       const nameById = new Map((profiles.data ?? []).map((p: any) => [p.id, p.full_name]));
       rows = (points.data ?? []).map((p: any) => ({
-        memberName: nameById.get(p.member_id) ?? "", total: p.points ?? 0,
+        memberName: nameById.get(p.user_id) ?? "", total: p.points ?? 0,
         period: p.created_at ? String(p.created_at).slice(0, 10) : "",
       }));
     } else if (data.kind === "release_letters") {
