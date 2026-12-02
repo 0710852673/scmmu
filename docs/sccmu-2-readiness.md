@@ -28,7 +28,7 @@
 - Run full tests, typecheck, lint and production build; perform role-by-role preview journeys after Lovable sync.
 
 ## Validation and safety
-- PR #13 GitHub Actions CI must pass on the latest commit before merge or sync.
+- CI now runs bun run test before lint/build. The first run exposed incorrect relative imports in the combined contract test; those paths have been corrected. A fresh run on the corrected commit is required before merge or sync.
 - Production Supabase remains untouched; migrations are preparation-only.
 - No user accounts or real roles changed; no integrations or messages enabled.
 - No Lovable sync, publish or deployment performed.
