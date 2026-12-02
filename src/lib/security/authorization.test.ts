@@ -24,6 +24,14 @@ describe("authorization policy", () => {
     expect(isSingleSuperAdminInvariant([{ userId: "legacy-admin", role: "administrator" }])).toBe(false);
   });
 
+  it("restricts AI assistant access to explicitly authorized staff roles", () => {
+    expect(hasPermission(root, "assistant.use")).toBe(true);
+    expect(hasPermission(admin, "assistant.use")).toBe(true);
+    expect(hasPermission({ userId: "head", role: "head" }, "assistant.use")).toBe(true);
+    expect(hasPermission({ userId: "tic", role: "tic" }, "assistant.use")).toBe(false);
+    expect(hasPermission(member, "assistant.use")).toBe(false);
+  });
+
   it("keeps Super Admin creation and role management exclusive", () => {
     expect(canManageRole(root, "admin")).toBe(true);
     expect(canManageRole(root, "super_admin")).toBe(false);
