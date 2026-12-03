@@ -49,6 +49,8 @@ import { Route as AuthenticatedPortalAdminEmailTemplatesRouteImport } from './ro
 import { Route as AuthenticatedPortalAdminEventsRouteImport } from './routes/_authenticated/portal.admin.events'
 import { Route as AuthenticatedPortalAdminGalleryRouteImport } from './routes/_authenticated/portal.admin.gallery'
 import { Route as AuthenticatedPortalAdminHealthRouteImport } from './routes/_authenticated/portal.admin.health'
+import { Route as AuthenticatedPortalAdminIncidentsRouteImport } from './routes/_authenticated/portal.admin.incidents'
+import { Route as AuthenticatedPortalAdminLeadershipHistoryRouteImport } from './routes/_authenticated/portal.admin.leadership-history'
 import { Route as AuthenticatedPortalAdminMembersRouteImport } from './routes/_authenticated/portal.admin.members'
 import { Route as AuthenticatedPortalAdminMessagesRouteImport } from './routes/_authenticated/portal.admin.messages'
 import { Route as AuthenticatedPortalAdminNotificationRulesRouteImport } from './routes/_authenticated/portal.admin.notification-rules'
@@ -58,7 +60,9 @@ import { Route as AuthenticatedPortalAdminPermissionsRouteImport } from './route
 import { Route as AuthenticatedPortalAdminPointRulesRouteImport } from './routes/_authenticated/portal.admin.point-rules'
 import { Route as AuthenticatedPortalAdminProjectsRouteImport } from './routes/_authenticated/portal.admin.projects'
 import { Route as AuthenticatedPortalAdminReleaseLettersRouteImport } from './routes/_authenticated/portal.admin.release-letters'
+import { Route as AuthenticatedPortalAdminReportsRouteImport } from './routes/_authenticated/portal.admin.reports'
 import { Route as AuthenticatedPortalAdminReviewQueueRouteImport } from './routes/_authenticated/portal.admin.review-queue'
+import { Route as AuthenticatedPortalAdminRevisionsRouteImport } from './routes/_authenticated/portal.admin.revisions'
 import { Route as AuthenticatedPortalAdminServicesRouteImport } from './routes/_authenticated/portal.admin.services'
 import { Route as AuthenticatedPortalAdminSiteRouteImport } from './routes/_authenticated/portal.admin.site'
 import { Route as AuthenticatedPortalAdminStreamsRouteImport } from './routes/_authenticated/portal.admin.streams'
@@ -285,6 +289,18 @@ const AuthenticatedPortalAdminHealthRoute =
     path: '/portal/admin/health',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPortalAdminIncidentsRoute =
+  AuthenticatedPortalAdminIncidentsRouteImport.update({
+    id: '/portal/admin/incidents',
+    path: '/portal/admin/incidents',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPortalAdminLeadershipHistoryRoute =
+  AuthenticatedPortalAdminLeadershipHistoryRouteImport.update({
+    id: '/portal/admin/leadership-history',
+    path: '/portal/admin/leadership-history',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPortalAdminMembersRoute =
   AuthenticatedPortalAdminMembersRouteImport.update({
     id: '/portal/admin/members',
@@ -339,10 +355,22 @@ const AuthenticatedPortalAdminReleaseLettersRoute =
     path: '/portal/admin/release-letters',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPortalAdminReportsRoute =
+  AuthenticatedPortalAdminReportsRouteImport.update({
+    id: '/portal/admin/reports',
+    path: '/portal/admin/reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPortalAdminReviewQueueRoute =
   AuthenticatedPortalAdminReviewQueueRouteImport.update({
     id: '/portal/admin/review-queue',
     path: '/portal/admin/review-queue',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPortalAdminRevisionsRoute =
+  AuthenticatedPortalAdminRevisionsRouteImport.update({
+    id: '/portal/admin/revisions',
+    path: '/portal/admin/revisions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPortalAdminServicesRoute =
@@ -416,6 +444,8 @@ export interface FileRoutesByFullPath {
   '/portal/admin/events': typeof AuthenticatedPortalAdminEventsRoute
   '/portal/admin/gallery': typeof AuthenticatedPortalAdminGalleryRoute
   '/portal/admin/health': typeof AuthenticatedPortalAdminHealthRoute
+  '/portal/admin/incidents': typeof AuthenticatedPortalAdminIncidentsRoute
+  '/portal/admin/leadership-history': typeof AuthenticatedPortalAdminLeadershipHistoryRoute
   '/portal/admin/members': typeof AuthenticatedPortalAdminMembersRoute
   '/portal/admin/messages': typeof AuthenticatedPortalAdminMessagesRoute
   '/portal/admin/notification-rules': typeof AuthenticatedPortalAdminNotificationRulesRoute
@@ -425,7 +455,9 @@ export interface FileRoutesByFullPath {
   '/portal/admin/point-rules': typeof AuthenticatedPortalAdminPointRulesRoute
   '/portal/admin/projects': typeof AuthenticatedPortalAdminProjectsRoute
   '/portal/admin/release-letters': typeof AuthenticatedPortalAdminReleaseLettersRoute
+  '/portal/admin/reports': typeof AuthenticatedPortalAdminReportsRoute
   '/portal/admin/review-queue': typeof AuthenticatedPortalAdminReviewQueueRoute
+  '/portal/admin/revisions': typeof AuthenticatedPortalAdminRevisionsRoute
   '/portal/admin/services': typeof AuthenticatedPortalAdminServicesRoute
   '/portal/admin/site': typeof AuthenticatedPortalAdminSiteRoute
   '/portal/admin/streams': typeof AuthenticatedPortalAdminStreamsRoute
@@ -472,6 +504,8 @@ export interface FileRoutesByTo {
   '/portal/admin/events': typeof AuthenticatedPortalAdminEventsRoute
   '/portal/admin/gallery': typeof AuthenticatedPortalAdminGalleryRoute
   '/portal/admin/health': typeof AuthenticatedPortalAdminHealthRoute
+  '/portal/admin/incidents': typeof AuthenticatedPortalAdminIncidentsRoute
+  '/portal/admin/leadership-history': typeof AuthenticatedPortalAdminLeadershipHistoryRoute
   '/portal/admin/members': typeof AuthenticatedPortalAdminMembersRoute
   '/portal/admin/messages': typeof AuthenticatedPortalAdminMessagesRoute
   '/portal/admin/notification-rules': typeof AuthenticatedPortalAdminNotificationRulesRoute
@@ -481,7 +515,9 @@ export interface FileRoutesByTo {
   '/portal/admin/point-rules': typeof AuthenticatedPortalAdminPointRulesRoute
   '/portal/admin/projects': typeof AuthenticatedPortalAdminProjectsRoute
   '/portal/admin/release-letters': typeof AuthenticatedPortalAdminReleaseLettersRoute
+  '/portal/admin/reports': typeof AuthenticatedPortalAdminReportsRoute
   '/portal/admin/review-queue': typeof AuthenticatedPortalAdminReviewQueueRoute
+  '/portal/admin/revisions': typeof AuthenticatedPortalAdminRevisionsRoute
   '/portal/admin/services': typeof AuthenticatedPortalAdminServicesRoute
   '/portal/admin/site': typeof AuthenticatedPortalAdminSiteRoute
   '/portal/admin/streams': typeof AuthenticatedPortalAdminStreamsRoute
@@ -530,6 +566,8 @@ export interface FileRoutesById {
   '/_authenticated/portal/admin/events': typeof AuthenticatedPortalAdminEventsRoute
   '/_authenticated/portal/admin/gallery': typeof AuthenticatedPortalAdminGalleryRoute
   '/_authenticated/portal/admin/health': typeof AuthenticatedPortalAdminHealthRoute
+  '/_authenticated/portal/admin/incidents': typeof AuthenticatedPortalAdminIncidentsRoute
+  '/_authenticated/portal/admin/leadership-history': typeof AuthenticatedPortalAdminLeadershipHistoryRoute
   '/_authenticated/portal/admin/members': typeof AuthenticatedPortalAdminMembersRoute
   '/_authenticated/portal/admin/messages': typeof AuthenticatedPortalAdminMessagesRoute
   '/_authenticated/portal/admin/notification-rules': typeof AuthenticatedPortalAdminNotificationRulesRoute
@@ -539,7 +577,9 @@ export interface FileRoutesById {
   '/_authenticated/portal/admin/point-rules': typeof AuthenticatedPortalAdminPointRulesRoute
   '/_authenticated/portal/admin/projects': typeof AuthenticatedPortalAdminProjectsRoute
   '/_authenticated/portal/admin/release-letters': typeof AuthenticatedPortalAdminReleaseLettersRoute
+  '/_authenticated/portal/admin/reports': typeof AuthenticatedPortalAdminReportsRoute
   '/_authenticated/portal/admin/review-queue': typeof AuthenticatedPortalAdminReviewQueueRoute
+  '/_authenticated/portal/admin/revisions': typeof AuthenticatedPortalAdminRevisionsRoute
   '/_authenticated/portal/admin/services': typeof AuthenticatedPortalAdminServicesRoute
   '/_authenticated/portal/admin/site': typeof AuthenticatedPortalAdminSiteRoute
   '/_authenticated/portal/admin/streams': typeof AuthenticatedPortalAdminStreamsRoute
@@ -588,6 +628,8 @@ export interface FileRouteTypes {
     | '/portal/admin/events'
     | '/portal/admin/gallery'
     | '/portal/admin/health'
+    | '/portal/admin/incidents'
+    | '/portal/admin/leadership-history'
     | '/portal/admin/members'
     | '/portal/admin/messages'
     | '/portal/admin/notification-rules'
@@ -597,7 +639,9 @@ export interface FileRouteTypes {
     | '/portal/admin/point-rules'
     | '/portal/admin/projects'
     | '/portal/admin/release-letters'
+    | '/portal/admin/reports'
     | '/portal/admin/review-queue'
+    | '/portal/admin/revisions'
     | '/portal/admin/services'
     | '/portal/admin/site'
     | '/portal/admin/streams'
@@ -644,6 +688,8 @@ export interface FileRouteTypes {
     | '/portal/admin/events'
     | '/portal/admin/gallery'
     | '/portal/admin/health'
+    | '/portal/admin/incidents'
+    | '/portal/admin/leadership-history'
     | '/portal/admin/members'
     | '/portal/admin/messages'
     | '/portal/admin/notification-rules'
@@ -653,7 +699,9 @@ export interface FileRouteTypes {
     | '/portal/admin/point-rules'
     | '/portal/admin/projects'
     | '/portal/admin/release-letters'
+    | '/portal/admin/reports'
     | '/portal/admin/review-queue'
+    | '/portal/admin/revisions'
     | '/portal/admin/services'
     | '/portal/admin/site'
     | '/portal/admin/streams'
@@ -701,6 +749,8 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/admin/events'
     | '/_authenticated/portal/admin/gallery'
     | '/_authenticated/portal/admin/health'
+    | '/_authenticated/portal/admin/incidents'
+    | '/_authenticated/portal/admin/leadership-history'
     | '/_authenticated/portal/admin/members'
     | '/_authenticated/portal/admin/messages'
     | '/_authenticated/portal/admin/notification-rules'
@@ -710,7 +760,9 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/admin/point-rules'
     | '/_authenticated/portal/admin/projects'
     | '/_authenticated/portal/admin/release-letters'
+    | '/_authenticated/portal/admin/reports'
     | '/_authenticated/portal/admin/review-queue'
+    | '/_authenticated/portal/admin/revisions'
     | '/_authenticated/portal/admin/services'
     | '/_authenticated/portal/admin/site'
     | '/_authenticated/portal/admin/streams'
@@ -1022,6 +1074,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminHealthRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portal/admin/incidents': {
+      id: '/_authenticated/portal/admin/incidents'
+      path: '/portal/admin/incidents'
+      fullPath: '/portal/admin/incidents'
+      preLoaderRoute: typeof AuthenticatedPortalAdminIncidentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/portal/admin/leadership-history': {
+      id: '/_authenticated/portal/admin/leadership-history'
+      path: '/portal/admin/leadership-history'
+      fullPath: '/portal/admin/leadership-history'
+      preLoaderRoute: typeof AuthenticatedPortalAdminLeadershipHistoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/portal/admin/members': {
       id: '/_authenticated/portal/admin/members'
       path: '/portal/admin/members'
@@ -1085,11 +1151,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminReleaseLettersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portal/admin/reports': {
+      id: '/_authenticated/portal/admin/reports'
+      path: '/portal/admin/reports'
+      fullPath: '/portal/admin/reports'
+      preLoaderRoute: typeof AuthenticatedPortalAdminReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/portal/admin/review-queue': {
       id: '/_authenticated/portal/admin/review-queue'
       path: '/portal/admin/review-queue'
       fullPath: '/portal/admin/review-queue'
       preLoaderRoute: typeof AuthenticatedPortalAdminReviewQueueRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/portal/admin/revisions': {
+      id: '/_authenticated/portal/admin/revisions'
+      path: '/portal/admin/revisions'
+      fullPath: '/portal/admin/revisions'
+      preLoaderRoute: typeof AuthenticatedPortalAdminRevisionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/portal/admin/services': {
@@ -1152,6 +1232,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPortalAdminEventsRoute: typeof AuthenticatedPortalAdminEventsRoute
   AuthenticatedPortalAdminGalleryRoute: typeof AuthenticatedPortalAdminGalleryRoute
   AuthenticatedPortalAdminHealthRoute: typeof AuthenticatedPortalAdminHealthRoute
+  AuthenticatedPortalAdminIncidentsRoute: typeof AuthenticatedPortalAdminIncidentsRoute
+  AuthenticatedPortalAdminLeadershipHistoryRoute: typeof AuthenticatedPortalAdminLeadershipHistoryRoute
   AuthenticatedPortalAdminMembersRoute: typeof AuthenticatedPortalAdminMembersRoute
   AuthenticatedPortalAdminMessagesRoute: typeof AuthenticatedPortalAdminMessagesRoute
   AuthenticatedPortalAdminNotificationRulesRoute: typeof AuthenticatedPortalAdminNotificationRulesRoute
@@ -1161,7 +1243,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPortalAdminPointRulesRoute: typeof AuthenticatedPortalAdminPointRulesRoute
   AuthenticatedPortalAdminProjectsRoute: typeof AuthenticatedPortalAdminProjectsRoute
   AuthenticatedPortalAdminReleaseLettersRoute: typeof AuthenticatedPortalAdminReleaseLettersRoute
+  AuthenticatedPortalAdminReportsRoute: typeof AuthenticatedPortalAdminReportsRoute
   AuthenticatedPortalAdminReviewQueueRoute: typeof AuthenticatedPortalAdminReviewQueueRoute
+  AuthenticatedPortalAdminRevisionsRoute: typeof AuthenticatedPortalAdminRevisionsRoute
   AuthenticatedPortalAdminServicesRoute: typeof AuthenticatedPortalAdminServicesRoute
   AuthenticatedPortalAdminSiteRoute: typeof AuthenticatedPortalAdminSiteRoute
   AuthenticatedPortalAdminStreamsRoute: typeof AuthenticatedPortalAdminStreamsRoute
@@ -1193,6 +1277,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortalAdminEventsRoute: AuthenticatedPortalAdminEventsRoute,
   AuthenticatedPortalAdminGalleryRoute: AuthenticatedPortalAdminGalleryRoute,
   AuthenticatedPortalAdminHealthRoute: AuthenticatedPortalAdminHealthRoute,
+  AuthenticatedPortalAdminIncidentsRoute:
+    AuthenticatedPortalAdminIncidentsRoute,
+  AuthenticatedPortalAdminLeadershipHistoryRoute:
+    AuthenticatedPortalAdminLeadershipHistoryRoute,
   AuthenticatedPortalAdminMembersRoute: AuthenticatedPortalAdminMembersRoute,
   AuthenticatedPortalAdminMessagesRoute: AuthenticatedPortalAdminMessagesRoute,
   AuthenticatedPortalAdminNotificationRulesRoute:
@@ -1208,8 +1296,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortalAdminProjectsRoute: AuthenticatedPortalAdminProjectsRoute,
   AuthenticatedPortalAdminReleaseLettersRoute:
     AuthenticatedPortalAdminReleaseLettersRoute,
+  AuthenticatedPortalAdminReportsRoute: AuthenticatedPortalAdminReportsRoute,
   AuthenticatedPortalAdminReviewQueueRoute:
     AuthenticatedPortalAdminReviewQueueRoute,
+  AuthenticatedPortalAdminRevisionsRoute:
+    AuthenticatedPortalAdminRevisionsRoute,
   AuthenticatedPortalAdminServicesRoute: AuthenticatedPortalAdminServicesRoute,
   AuthenticatedPortalAdminSiteRoute: AuthenticatedPortalAdminSiteRoute,
   AuthenticatedPortalAdminStreamsRoute: AuthenticatedPortalAdminStreamsRoute,

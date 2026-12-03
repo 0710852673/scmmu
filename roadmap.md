@@ -21,6 +21,7 @@
 - [ ] Booking UI integration with the new contracts.
 - [ ] AI provider gateway, audit log, and Telegram bot configuration UI; no credentials or messages enabled.
 - [ ] Lovable sync and role-by-role preview journeys.
+- [ ] UI integration pass: role-matched module navigation, responsive release-letter designer, consistent module states and feedback.
 - [ ] Visual polish and responsive verification in the existing Lovable project.
 - [ ] Google Drive backup/recovery and attendance/fingerprint remain explicitly out of scope.
 

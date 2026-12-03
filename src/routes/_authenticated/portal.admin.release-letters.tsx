@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { PortalPage, Card, SectionTitle, Empty } from "@/components/portal/PortalUI";
 import { getPortalAccess } from "@/lib/access";
+import { canAccessPortalModule } from "@/lib/portal-modules";
 import {
   listReleaseLetters, saveReleaseLetter, deleteReleaseLetter, archiveReleaseLetter,
   generateReleaseLetterDocx, listLetterMemberOptions, listLetterTemplates,
@@ -19,19 +20,17 @@ import { DEFAULT_LETTER_BODY, validateLetter, type LetterStudent } from "@/lib/l
 import { releaseLetterPdfObjectUrl, downloadReleaseLetterPdf } from "@/lib/release-letter-pdf";
 import { DEFAULT_LETTER_PDF_LAYOUT, LETTER_PDF_LAYOUT_PRESETS_STORAGE_KEY, LETTER_PDF_LAYOUT_STORAGE_KEY, normalizeLetterPdfLayout, normalizeLetterPdfLayoutPreset, normalizeLetterPdfLayoutPresets, type LetterPdfLayout, type LetterPdfLayoutPreset } from "@/lib/letter-pdf-layout";
 
-const ALLOWED = ["administrator", "tic", "section_head", "executive_board"];
-
 export const Route = createFileRoute("/_authenticated/portal/admin/release-letters")({
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
-    if (!access.roles.some((r) => ALLOWED.includes(r))) throw redirect({ to: "/portal" });
+    if (!canAccessPortalModule(access.roles, "/portal/admin/release-letters")) throw redirect({ to: "/portal" });
     return { access };
   },
   head: () => ({ meta: [
-    { title: "Release Letters · SCCMU Portal" },
-    { name: "description", content: "Manage SCCMU official release letters and Word templates." },
-    { property: "og:title", content: "Release Letters · SCCMU Portal" },
-    { property: "og:description", content: "Manage SCCMU official release letters and Word templates." },
+    { title: "Release Letter Designer · SCCMU Portal" },
+    { name: "description", content: "Design, preview and manage SCCMU official release letters." },
+    { property: "og:title", content: "Release Letter Designer · SCCMU Portal" },
+    { property: "og:description", content: "Design, preview and manage SCCMU official release letters." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -163,8 +162,9 @@ function ReleaseLettersPage() {
 
   return (
     <PortalPage
-      title="Release Letters"
+      title="Release Letter Designer"
       eyebrow="Official correspondence"
+      description="Create, preview and manage official release letters while preserving the master Word document."
       action={
         mode === "history" ? (
           <button onClick={startNew} className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-background">
@@ -210,6 +210,8 @@ function ReleaseLettersPage() {
           {step === 2 && (
             <StudentStep
               members={members.data ?? []}
+              membersLoading={members.isLoading}
+              membersError={members.isError}
               students={draft.students}
               setStudents={(students) => setDraft({ ...draft, students })}
               onBack={() => setStep(1)}
@@ -240,6 +242,8 @@ function ReleaseLettersPage() {
             <SectionTitle sub="Every generated letter is kept with its students and reference number.">Letter history</SectionTitle>
             {letters.isLoading ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
+            ) : letters.isError ? (
+              <Empty>Could not load release letters. Check your connection and try again.</Empty>
             ) : !(letters.data ?? []).length ? (
               <Empty>No release letters yet. Create your first one.</Empty>
             ) : (
@@ -336,8 +340,10 @@ function Steps({ step }: { step: number }) {
   );
 }
 
-function StudentStep({ members, students, setStudents, onBack, onNext }: {
+function StudentStep({ members, membersLoading, membersError, students, setStudents, onBack, onNext }: {
   members: LetterMemberOption[];
+  membersLoading: boolean;
+  membersError: boolean;
   students: LetterStudent[];
   setStudents: (s: LetterStudent[]) => void;
   onBack: () => void; onNext: () => void;
@@ -373,8 +379,10 @@ function StudentStep({ members, students, setStudents, onBack, onNext }: {
             className={`${inputCls} pl-9`} />
         </div>
         <div className="mt-3 max-h-[380px] space-y-1.5 overflow-y-auto">
-          {!filtered.length ? <div className="p-4 text-sm text-muted-foreground">No members match that search.</div> : null}
-          {filtered.map((m) => (
+          {membersLoading ? <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading members…</div> : null}
+          {membersError ? <div className="p-4 text-sm text-muted-foreground">Could not load members. You can still add someone manually.</div> : null}
+          {!membersLoading && !membersError && !filtered.length ? <div className="p-4 text-sm text-muted-foreground">No members match that search.</div> : null}
+          {!membersError && filtered.map((m) => (
             <button key={m.id} onClick={() => add(m)} disabled={selectedIds.has(m.id)}
               className="flex w-full items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5 text-left text-sm hover:bg-muted disabled:opacity-40">
               <span className="min-w-0">
@@ -438,6 +446,7 @@ function PreviewStep({ draft, errors, onBack, onEditField, onGenerate, generatin
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [building, setBuilding] = useState(true);
+  const [previewError, setPreviewError] = useState(false);
   const [presets, setPresets] = useState<LetterPdfLayoutPreset[]>([]);
   const [presetName, setPresetName] = useState("");
   const [selectedPreset, setSelectedPreset] = useState("");
@@ -466,9 +475,15 @@ function PreviewStep({ draft, errors, onBack, onEditField, onGenerate, generatin
     let dead = false;
     let made: string | null = null;
     setBuilding(true);
+    setPreviewError(false);
     releaseLetterPdfObjectUrl({ letter_date: draft.letter_date, event_name: draft.event_name, body: draft.body, students: draft.students }, layout)
       .then((u) => { if (dead) { URL.revokeObjectURL(u); return; } made = u; setUrl(u); })
-      .catch(() => toast.error("Could not build the preview"))
+      .catch(() => {
+        if (!dead) {
+          setPreviewError(true);
+          toast.error("Could not build the preview");
+        }
+      })
       .finally(() => !dead && setBuilding(false));
     return () => { dead = true; if (made) URL.revokeObjectURL(made); };
   }, [draft.letter_date, draft.event_name, draft.body, JSON.stringify(draft.students), layout]);
@@ -589,9 +604,9 @@ function PreviewStep({ draft, errors, onBack, onEditField, onGenerate, generatin
           </div>
           <div className="mt-4 rounded-lg border border-border bg-background/60 p-3">
             <div className="text-[10px] font-bold uppercase tracking-[0.16em]">Saved layout presets</div>
-            <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
               <select value={selectedPreset} onChange={(event) => setSelectedPreset(event.target.value)}
-                disabled={!presets.length} className={inputCls}>
+                disabled={!presets.length} className={`${inputCls} sm:col-span-3`}>
                 <option value="">Choose a preset</option>
                 {presets.map((preset) => <option key={preset.name} value={preset.name}>{preset.name}</option>)}
               </select>
@@ -602,9 +617,9 @@ function PreviewStep({ draft, errors, onBack, onEditField, onGenerate, generatin
               <button type="button" onClick={removePreset} disabled={!selectedPreset}
                 className="rounded-full border border-border px-3 py-2 text-[10px] font-bold uppercase tracking-widest disabled:opacity-40">Delete</button>
             </div>
-            <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
               <input value={presetName} maxLength={40} onChange={(event) => setPresetName(event.target.value)}
-                placeholder="Name this layout" className={inputCls} />
+                placeholder="Name this layout" aria-label="Layout preset name" className={`${inputCls} sm:col-span-2`} />
               <button type="button" onClick={savePreset}
                 className="rounded-full border border-border px-3 py-2 text-[10px] font-bold uppercase tracking-widest">Save current</button>
               <label className="inline-flex cursor-pointer items-center justify-center rounded-full border border-border px-3 py-2 text-[10px] font-bold uppercase tracking-widest">
@@ -679,17 +694,21 @@ function PreviewStep({ draft, errors, onBack, onEditField, onGenerate, generatin
       </Card>
 
       <Card className="p-3 md:p-4">
-        <div className="mb-3 flex items-center justify-between px-1">
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Document preview</div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">A4 document preview</div>
           {url ? <a href={url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold underline">Open full size</a> : null}
         </div>
         <div className="overflow-hidden rounded-xl border border-border bg-muted/40">
-          {building || !url ? (
-            <div className="grid h-[420px] place-items-center text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Building preview…</span>
+          {building ? (
+            <div className="grid h-[420px] place-items-center px-4 text-center text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Building A4 preview…</span>
+            </div>
+          ) : previewError || !url ? (
+            <div className="grid h-[420px] place-items-center px-6 text-center text-sm text-muted-foreground">
+              The preview could not be built. Adjust a layout control to try again; your letter details are still here.
             </div>
           ) : (
-            <iframe title="Release letter preview" src={url} className="h-[520px] w-full md:h-[760px]" />
+            <iframe title="A4 release letter PDF preview" src={url} className="h-[480px] w-full sm:h-[620px] xl:h-[760px]" />
           )}
         </div>
         <p className="mt-2 px-1 text-[11px] text-muted-foreground">
@@ -711,9 +730,17 @@ function LayoutRange({ label, unit, value, min, max, step, onChange }: {
         <span className="font-medium">{label}</span>
         <span className="tabular-nums text-muted-foreground">{display} {unit}</span>
       </span>
-      <input type="range" min={min} max={max} step={step} value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="mt-2 w-full accent-brand" />
+      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-3">
+        <input type="range" min={min} max={max} step={step} value={value}
+          onChange={(event) => onChange(Number(event.target.value))}
+          className="w-full accent-brand" />
+        <span className="relative">
+          <input type="number" aria-label={`${label} in ${unit}`} min={min} max={max} step={step} value={value}
+            onChange={(event) => onChange(Number(event.target.value))}
+            className="w-full rounded-md border border-border bg-background py-1.5 pl-2 pr-7 text-right text-xs tabular-nums outline-none focus:border-foreground" />
+          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">{unit}</span>
+        </span>
+      </div>
     </label>
   );
 }
@@ -759,6 +786,9 @@ function TemplateCard() {
     <Card>
       <SectionTitle sub="Existing letters keep the template they were made with.">Master template</SectionTitle>
       <div className="space-y-2">
+        {templates.isLoading ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading templates…</div> : null}
+        {templates.isError ? <Empty>Could not load templates. Your existing master is unchanged.</Empty> : null}
+        {!templates.isLoading && !templates.isError && !(templates.data ?? []).length ? <Empty>No uploaded templates found.</Empty> : null}
         {(templates.data ?? []).map((t: any) => (
           <div key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5 text-sm">
             <span className="font-medium">{t.name}</span>

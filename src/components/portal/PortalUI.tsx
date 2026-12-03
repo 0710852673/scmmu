@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 
-export function PortalPage({ title, eyebrow, action, children }: {
-  title: string; eyebrow?: string; action?: ReactNode; children: ReactNode;
+export function PortalPage({ title, eyebrow, description, action, children }: {
+  title: string; eyebrow?: string; description?: ReactNode; action?: ReactNode; children: ReactNode;
 }) {
   return (
     <div className="min-h-screen">
@@ -13,6 +13,7 @@ export function PortalPage({ title, eyebrow, action, children }: {
               <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand mb-2">{eyebrow}</div>
             ) : null}
             <h1 className="font-display text-2xl md:text-4xl font-extrabold tracking-tight break-words">{title}</h1>
+            {description ? <div className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{description}</div> : null}
           </div>
           {action}
         </div>
@@ -80,9 +81,36 @@ export function SectionTitle({ children, sub }: { children: ReactNode; sub?: str
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-card/40 p-12 text-center text-sm text-muted-foreground">
+    <div className="rounded-2xl border border-dashed border-border bg-card/40 p-6 text-center text-sm text-muted-foreground sm:p-12">
       {children}
     </div>
+  );
+}
+
+export function FormField({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block min-w-0 text-xs font-semibold text-foreground">
+      <span>{label}</span>
+      {hint ? <span className="ml-1 font-normal text-muted-foreground">({hint})</span> : null}
+      <div className="mt-1.5">{children}</div>
+    </label>
+  );
+}
+
+export function StatusBadge({ children, tone = "muted" }: {
+  children: ReactNode;
+  tone?: "default" | "muted" | "brand" | "outline";
+}) {
+  const tones = {
+    default: "bg-foreground text-background",
+    muted: "bg-muted text-muted-foreground",
+    brand: "bg-brand/10 text-brand",
+    outline: "border border-border bg-background text-foreground",
+  };
+  return (
+    <span className={`inline-flex w-fit items-center rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${tones[tone]}`}>
+      {children}
+    </span>
   );
 }
 

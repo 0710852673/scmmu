@@ -7,12 +7,13 @@ import {
   Trophy, Megaphone, Users, BookmarkCheck, FolderKanban, Mail, ImagePlus,
   LogOut, Settings, Shield, ChevronRight, Menu, X, CheckSquare, MailPlus, KeyRound,
   Bell, Radio, Briefcase, BadgeCheck, History, Trash2, Activity,
-  Wallet,
+  Wallet, FileSpreadsheet, ShieldAlert, UsersRound,
 } from "lucide-react";
 import { ThemeToggle } from "@/lib/theme";
 import { getSiteSettings } from "@/lib/public-data.functions";
 import { LogoMark } from "@/components/site/Logo";
 import { getPortalAccess, hasAnyPermission } from "@/lib/access";
+import { canAccessPortalModule, type PortalModulePath } from "@/lib/portal-modules";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -53,7 +54,7 @@ const TIC_NAV: NavItem[] = [
   { to: "/portal/admin/verification", label: "Verify Contributions", icon: BadgeCheck },
   { to: "/portal/admin/bookings", label: "Coverage Bookings", icon: BookmarkCheck },
   { to: "/portal/admin/messages", label: "Messages", icon: Mail },
-  { to: "/portal/admin/release-letters", label: "Release Letters", icon: FileText },
+  { to: "/portal/admin/release-letters", label: "Release Letter Designer", icon: FileText },
   { to: "/portal/admin/health", label: "Health & Analytics", icon: Activity },
   { to: "/portal/announcements", label: "Announcements", icon: Megaphone },
   { to: "/portal/password", label: "Password", icon: KeyRound },
@@ -68,7 +69,7 @@ const HEAD_NAV: NavItem[] = [
   { to: "/portal/admin/gallery", label: "Gallery", icon: ImagePlus },
   { to: "/portal/admin/bookings", label: "Coverage Bookings", icon: BookmarkCheck },
   { to: "/portal/admin/messages", label: "Messages", icon: Mail },
-  { to: "/portal/admin/release-letters", label: "Release Letters", icon: FileText },
+  { to: "/portal/admin/release-letters", label: "Release Letter Designer", icon: FileText },
   { to: "/portal/admin/trash", label: "Bin", icon: Trash2 },
   { to: "/portal/announcements", label: "Announcements", icon: Megaphone },
 ];
@@ -94,11 +95,18 @@ const ADMIN_NAV: NavItem[] = [
   { to: "/portal/admin/awards", label: "Fair Awards", icon: Trophy },
   { to: "/portal/admin/verification", label: "Verify Contributions", icon: BadgeCheck },
   { to: "/portal/admin/email-templates", label: "Email Templates", icon: MailPlus },
-  { to: "/portal/admin/release-letters", label: "Release Letters", icon: FileText },
+  { to: "/portal/admin/release-letters", label: "Release Letter Designer", icon: FileText },
   { to: "/portal/admin/activity", label: "Activity Log", icon: History },
   { to: "/portal/admin/trash", label: "Bin", icon: Trash2 },
   { to: "/portal/admin/health", label: "Health & Analytics", icon: Activity },
   { to: "/portal/admin/site", label: "Site Settings", icon: Settings },
+];
+
+const MODULE_NAV: (NavItem & { to: PortalModulePath })[] = [
+  { to: "/portal/admin/leadership-history", label: "Leadership & Handover", icon: UsersRound },
+  { to: "/portal/admin/revisions", label: "Content Revision History", icon: History },
+  { to: "/portal/admin/incidents", label: "Incident Register", icon: ShieldAlert },
+  { to: "/portal/admin/reports", label: "Reports & Exports", icon: FileSpreadsheet },
 ];
 
 function PortalLayout() {
@@ -164,12 +172,25 @@ function PortalLayout() {
   } else {
     groups.push({ label: "MEMBER", items: MEMBER_NAV });
   }
+  const moduleItems = MODULE_NAV.filter((item) => canAccessPortalModule(roles, item.to));
+  if (moduleItems.length) groups.push({ label: "MANAGEMENT", items: moduleItems, accent: true });
+
   const customItems: NavItem[] = [];
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["gallery.create", "gallery.edit", "gallery.publish", "gallery.delete"])) customItems.push({ to: "/portal/admin/gallery", label: "Gallery workspace", icon: ImagePlus });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["projects.create", "projects.edit", "projects.publish", "projects.delete"])) customItems.push({ to: "/portal/admin/projects", label: "Projects workspace", icon: FolderKanban });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["announcements.create", "announcements.publish"])) customItems.push({ to: "/portal/announcements", label: "Announcements workspace", icon: Megaphone });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["content.review"])) customItems.push({ to: "/portal/admin/review-queue", label: "Review queue", icon: CheckSquare });
   if (customItems.length) groups.push({ label: "MY WORKSPACE", items: customItems, accent: true });
+
+  const seenLinks = new Set<string>();
+  const visibleGroups = groups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => {
+      if (!item.to || seenLinks.has(item.to)) return false;
+      seenLinks.add(item.to);
+      return true;
+    }),
+  })).filter((group) => group.items.length > 0);
 
   const sidebar = (
     <aside className="border-r border-border bg-card flex flex-col h-full w-[280px]">
@@ -182,7 +203,7 @@ function PortalLayout() {
       </Link>
 
       <nav className="flex-1 overflow-y-auto p-4 space-y-6 text-sm">
-        {groups.map((g) => (
+        {visibleGroups.map((g) => (
           <NavGroup key={g.label} label={g.label} items={g.items} currentPath={loc.pathname} accent={g.accent} />
         ))}
 

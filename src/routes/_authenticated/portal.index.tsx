@@ -4,11 +4,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { PortalPage, Stat, Empty, Card, SectionTitle, RoleBadge } from "@/components/portal/PortalUI";
 import {
   ClipboardCheck, Calendar, Trophy, Award, Megaphone, Users,
-  BookmarkCheck, Mail, FolderKanban, Settings, ArrowUpRight, ExternalLink,
+  BookmarkCheck, Mail, ArrowUpRight, ExternalLink,
   Wallet, History, ShieldAlert, FileSpreadsheet, UsersRound,
 } from "lucide-react";
+import { canAccessPortalModule } from "@/lib/portal-modules";
 
 export const Route = createFileRoute("/_authenticated/portal/")({
+  head: () => ({ meta: [
+    { title: "Member Dashboard · SCCMU Portal" },
+    { name: "description", content: "SCCMU member dashboard, notices and portal shortcuts." },
+    { property: "og:title", content: "Member Dashboard · SCCMU Portal" },
+    { property: "og:description", content: "SCCMU member dashboard, notices and portal shortcuts." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Dashboard,
 });
 
@@ -151,10 +160,10 @@ function Dashboard() {
             <QuickLink to="/portal/announcements" icon={Megaphone} label="Announcements" sub="Post updates" />
           </div>
           <div className="mt-3 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {isAdmin && <QuickLink to="/portal/admin/revisions" icon={History} label="Revision history" sub="Compare & restore content" />}
-            {isAdmin && <QuickLink to="/portal/admin/leadership-history" icon={UsersRound} label="Leadership history" sub="Terms & handovers" />}
-            {isAdmin && <QuickLink to="/portal/admin/reports" icon={FileSpreadsheet} label="Data exports" sub="Generate controlled reports" />}
-            <QuickLink to="/portal/admin/incidents" icon={ShieldAlert} label="Incident register" sub="Review operational issues" />
+            {canAccessPortalModule(roles, "/portal/admin/revisions") && <QuickLink to="/portal/admin/revisions" icon={History} label="Revision history" sub="Compare & restore content" />}
+            {canAccessPortalModule(roles, "/portal/admin/leadership-history") && <QuickLink to="/portal/admin/leadership-history" icon={UsersRound} label="Leadership & handover" sub="Terms & assignments" />}
+            {canAccessPortalModule(roles, "/portal/admin/reports") && <QuickLink to="/portal/admin/reports" icon={FileSpreadsheet} label="Reports & exports" sub="Generate controlled reports" />}
+            {canAccessPortalModule(roles, "/portal/admin/incidents") && <QuickLink to="/portal/admin/incidents" icon={ShieldAlert} label="Incident register" sub="Review operational issues" />}
           </div>
         </section>
       )}

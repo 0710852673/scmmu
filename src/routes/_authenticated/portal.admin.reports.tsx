@@ -3,13 +3,22 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { PortalPage, Card } from "@/components/portal/PortalUI";
 import { getPortalAccess } from "@/lib/access";
+import { canAccessPortalModule } from "@/lib/portal-modules";
 import { exportPortalReport } from "@/lib/reports/report.functions";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/reports")({
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
-    if (!access.roles.some((r) => ["administrator", "super_admin"].includes(r))) throw redirect({ to: "/portal" });
+    if (!canAccessPortalModule(access.roles, "/portal/admin/reports")) throw redirect({ to: "/portal" });
   },
+  head: () => ({ meta: [
+    { title: "Reports & Exports · SCCMU Portal" },
+    { name: "description", content: "Generate authorized SCCMU portal reports and data exports." },
+    { property: "og:title", content: "Reports & Exports · SCCMU Portal" },
+    { property: "og:description", content: "Generate authorized SCCMU portal reports and data exports." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ReportsPage,
 });
 
@@ -28,6 +37,7 @@ function ReportsPage() {
   const [message, setMessage] = useState("");
   const exportMutation = useMutation({
     mutationFn: () => exportPortalReport({ data: { kind, format, fields } }),
+    onMutate: () => setMessage(""),
     onSuccess: (result) => {
       const blob = new Blob([result.content], { type: result.mimeType });
       const url = URL.createObjectURL(blob);
@@ -44,7 +54,7 @@ function ReportsPage() {
     setMessage("");
   }
   return (
-    <PortalPage eyebrow="REPORTING" title="Data exports">
+    <PortalPage eyebrow="REPORTING" title="Reports & Exports" description="Download controlled snapshots of portal data. Choose only the fields needed for your task.">
       <Card className="max-w-3xl">
         <p className="text-sm text-muted-foreground">Generate role-checked CSV or JSON reports. Sensitive member contact and identity fields are excluded by design.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -71,7 +81,7 @@ function ReportsPage() {
           onClick={() => exportMutation.mutate()} className="mt-6 h-11 rounded-lg bg-foreground px-5 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-50">
           {exportMutation.isPending ? "Preparing export…" : "Generate export"}
         </button>
-        {message && <p className="mt-3 text-sm text-muted-foreground">{message}</p>}
+        {message && <p role={exportMutation.isError ? "alert" : "status"} className="mt-3 text-sm text-muted-foreground">{message}</p>}
       </Card>
     </PortalPage>
   );
