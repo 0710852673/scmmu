@@ -91,12 +91,22 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
 
 // ── NEW: member portfolio ─────────────────────────────────────────
 export const getMemberProfile = createServerFn({ method: "GET" })
-  .inputValidator((d: { id: string }) => d)
+  .inputValidator((d: { id: string }) => {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d?.id ?? "")) {
+      throw new Error("Invalid member ID");
+    }
+    return d;
+  })
   .handler(async ({ data }) => {
     const sb = publicClient();
-    // Profiles are no longer publicly readable; fetch only non-sensitive columns
-    // server-side (never email / whatsapp / class-level contact data).
+    // A public portfolio is available only when an administrator has explicitly
+    // enabled this member in featured_members. Never expose every profile by ID.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: featured, error: featuredError } = await supabaseAdmin
+      .from("featured_members").select("id").eq("member_user_id", data.id).eq("active", true).maybeSingle();
+    if (featuredError || !featured) return { profile: null };
+
+    // Fetch only portfolio fields; never email / WhatsApp / class-level contact data.
     const [{ data: prof }, { data: points }, { data: events }] = await Promise.all([
       supabaseAdmin.from("profiles").select("id,full_name,photo_url,admission_number,grade,primary_division,bio,join_date").eq("id", data.id).maybeSingle(),
       sb.from("points_log").select("kind,points,created_at,division").eq("user_id", data.id).order("created_at", { ascending: false }).limit(50),

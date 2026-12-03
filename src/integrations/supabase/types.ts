@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      telegram_message_drafts: {
+        Row: {
+          created_at: string
+          created_by: string
+          delivery_error: string | null
+          delivery_started_at: string | null
+          id: string
+          message: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sent_at: string | null
+          status: string
+          telegram_message_id: number | null
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          delivery_error?: string | null
+          delivery_started_at?: string | null
+          id?: string
+          message: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sent_at?: string | null
+          status?: string
+          telegram_message_id?: number | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          delivery_error?: string | null
+          delivery_started_at?: string | null
+          id?: string
+          message?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sent_at?: string | null
+          status?: string
+          telegram_message_id?: number | null
+        }
+        Relationships: []
+      }
       achievements: {
         Row: {
           code: string
@@ -1756,6 +1801,18 @@ export type Database = {
       next_release_letter_ref: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      save_release_letter_with_members: {
+        Args: {
+          p_body: string
+          p_created_by: string | null
+          p_event_name: string
+          p_letter_date: string
+          p_letter_id: string | null
+          p_students: Json
+          p_template_id: string | null
+        }
+        Returns: Json
       }
       renumber_member_numbers: {
         Args: Record<PropertyKey, never>

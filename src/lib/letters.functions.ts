@@ -1,14 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { fillDocumentXml, type LetterStudent } from "@/lib/letter-doc";
+import { requirePortalPermission, requireLegacyAdministrator } from "@/lib/security/authorization.server";
 
-const STAFF_ROLES = ["administrator", "tic", "section_head", "executive_board"];
+const STAFF_ROLES = ["administrator", "super_admin", "tic", "section_head", "executive_board"];
 
-async function assertStaff(context: any) {
-  const { data } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
-  const roles = (data ?? []).map((r: { role: string }) => r.role);
-  if (!roles.some((r: string) => STAFF_ROLES.includes(r))) throw new Error("Not authorised");
-  return roles as string[];
+async function assertStaff(context: any, permission: "release_letters.read" | "release_letters.write" = "release_letters.read") {
+  const access = await requirePortalPermission(context, permission);
+  if (!access.roles.some((role) => STAFF_ROLES.includes(role))) throw new Error("Not authorised");
+  return access.roles;
 }
 
 export type LetterRecord = {
@@ -115,8 +115,7 @@ export const setActiveTemplate = createServerFn({ method: "POST" })
     return i;
   })
   .handler(async ({ context, data }) => {
-    const roles = await assertStaff(context);
-    if (!roles.includes("administrator")) throw new Error("Only administrators can change the master template");
+    await requireLegacyAdministrator(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await activateTemplate(supabaseAdmin, data.id);
     return { ok: true };
@@ -127,8 +126,7 @@ export const uploadLetterTemplate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { name: string; base64: string; letterhead_image_url?: string | null }) => i)
   .handler(async ({ context, data }) => {
-    const roles = await assertStaff(context);
-    if (!roles.includes("administrator")) throw new Error("Only administrators can replace the master template");
+    await requireLegacyAdministrator(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { validateDocx } = await import("@/lib/docx-validate");
     const name = String(data.name ?? "").trim();
@@ -204,71 +202,86 @@ export const saveReleaseLetter = createServerFn({ method: "POST" })
     }) => i,
   )
   .handler(async ({ context, data }) => {
-    await assertStaff(context);
-    if (!data.event_name.trim()) throw new Error("Event name is required");
-    if (!data.students.length) throw new Error("At least one student is required");
-    for (const s of data.students) {
-      if (!s.full_name.trim() || !s.class_name.trim()) throw new Error("Every student needs a name and a class");
+    await assertStaff(context, "release_letters.write");
+
+    if (!data || typeof data !== "object") throw new Error("Invalid release letter");
+    if (typeof data.letter_date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.letter_date)) {
+      throw new Error("A valid letter date is required");
+    }
+    if (typeof data.event_name !== "string" || !data.event_name.trim()) {
+      throw new Error("Event name is required");
+    }
+    if (data.event_name.trim().length > 200) throw new Error("Event name must be 200 characters or fewer");
+    if (typeof data.body !== "string" || data.body.length > 10000) {
+      throw new Error("Letter body must be 10,000 characters or fewer");
+    }
+    if (!Array.isArray(data.students) || data.students.length < 1 || data.students.length > 100) {
+      throw new Error("Add between 1 and 100 students");
+    }
+
+    const students = data.students.map((student, index) => {
+      if (
+        !student ||
+        typeof student.full_name !== "string" ||
+        !student.full_name.trim() ||
+        student.full_name.trim().length > 200 ||
+        typeof student.class_name !== "string" ||
+        !student.class_name.trim() ||
+        student.class_name.trim().length > 80
+      ) {
+        throw new Error(`Student ${index + 1} needs a valid name and class`);
+      }
+      if (student.member_user_id != null && typeof student.member_user_id !== "string") {
+        throw new Error(`Student ${index + 1} has an invalid member reference`);
+      }
+      return {
+        member_user_id: student.member_user_id ?? null,
+        full_name: student.full_name.trim(),
+        class_name: student.class_name.trim(),
+      };
+    });
+
+    const seen = new Set<string>();
+    for (const student of students) {
+      const key = student.member_user_id ?? student.full_name.toLowerCase();
+      if (seen.has(key)) throw new Error(`${student.full_name} is listed more than once`);
+      seen.add(key);
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: template } = await supabaseAdmin
-      .from("letter_templates")
-      .select("id")
-      .eq("active", true)
-      .maybeSingle();
-
-    let letterId = data.id ?? null;
-    if (letterId) {
-      const { error } = await supabaseAdmin
-        .from("release_letters")
-        .update({
-          letter_date: data.letter_date,
-          event_name: data.event_name.trim(),
-          body: data.body,
-        })
-        .eq("id", letterId);
-      if (error) throw new Error(error.message);
-    } else {
-      const { data: ref, error: refErr } = await supabaseAdmin.rpc("next_release_letter_ref");
-      if (refErr) throw new Error(refErr.message);
-      const { data: row, error } = await supabaseAdmin
-        .from("release_letters")
-        .insert({
-          ref_no: ref as unknown as string,
-          letter_date: data.letter_date,
-          event_name: data.event_name.trim(),
-          body: data.body,
-          status: "draft",
-          template_id: template?.id ?? null,
-          created_by: context.userId,
-        })
+    let templateId: string | null = null;
+    if (!data.id) {
+      const { data: template, error: templateError } = await supabaseAdmin
+        .from("letter_templates")
         .select("id")
-        .single();
-      if (error) throw new Error(error.message);
-      letterId = row.id;
+        .eq("active", true)
+        .maybeSingle();
+      if (templateError) throw new Error(templateError.message);
+      templateId = template?.id ?? null;
     }
 
-    await supabaseAdmin.from("release_letter_members").delete().eq("letter_id", letterId);
-    await supabaseAdmin.from("release_letter_members").insert(
-      data.students.map((s, i) => ({
-        letter_id: letterId,
-        member_user_id: s.member_user_id ?? null,
-        full_name: s.full_name.trim(),
-        class_name: s.class_name.trim(),
-        position: i,
-      })),
-    );
-
-    const { data: saved } = await supabaseAdmin.from("release_letters").select("*").eq("id", letterId).single();
-    return saved;
+    // The database function replaces the letter and its student rows in one transaction.
+    const { data: saved, error } = await supabaseAdmin.rpc("save_release_letter_with_members", {
+      p_letter_id: data.id ?? null,
+      p_letter_date: data.letter_date,
+      p_event_name: data.event_name.trim(),
+      p_body: data.body,
+      p_students: students,
+      p_template_id: templateId,
+      p_created_by: context.userId,
+    });
+    if (error) throw new Error(error.message);
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+      throw new Error("The release letter was not saved");
+    }
+    return saved as unknown as Omit<LetterRecord, "students">;
   });
 
 export const deleteReleaseLetter = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { id: string }) => i)
   .handler(async ({ context, data }) => {
-    await assertStaff(context);
+    await assertStaff(context, "release_letters.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("release_letters").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -279,7 +292,7 @@ export const archiveReleaseLetter = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { id: string; archived: boolean }) => i)
   .handler(async ({ context, data }) => {
-    await assertStaff(context);
+    await assertStaff(context, "release_letters.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: updated, error } = await supabaseAdmin
       .from("release_letters")
@@ -298,7 +311,7 @@ export const generateReleaseLetterDocx = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { id: string }) => i)
   .handler(async ({ context, data }) => {
-    await assertStaff(context);
+    await assertStaff(context, "release_letters.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { unzipSync, zipSync, strFromU8, strToU8 } = await import("fflate");
 

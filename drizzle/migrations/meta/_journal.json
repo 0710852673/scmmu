@@ -50,6 +50,48 @@
       "when": 1794456790176,
       "tag": "0006_gallery_create_requires_review",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794700800000,
+      "tag": "0007_release_letter_atomic_save",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794702600000,
+      "tag": "0008_content_submission_notification_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794704400000,
+      "tag": "0009_content_revision_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794706200000,
+      "tag": "0010_leadership_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794708000000,
+      "tag": "0011_operational_incidents",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796227200000,
+      "tag": "0012_telegram_message_approvals",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  getPortalAuthorization,
+  requireLegacyAdministrator,
+  requireSuperAdmin,
+} from "@/lib/security/authorization.server";
+import { canManageMemberAccount } from "@/lib/security/authorization";
+import { recordActivity } from "@/lib/audit.server";
 
 type MemberRole = "member" | "section_head" | "executive_board" | "tic" | "administrator";
 type BoardCategory = "tic" | "executive" | "section_head" | "member";
@@ -42,13 +49,35 @@ type UpdateInput = {
 };
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
-  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "administrator" });
-  if (!data) throw new Error("Forbidden: administrator only");
+  await requireLegacyAdministrator(ctx);
 }
 
 async function assertStaff(ctx: { supabase: any; userId: string }) {
-  const { data } = await ctx.supabase.rpc("is_staff", { _user_id: ctx.userId });
-  if (!data) throw new Error("Forbidden: staff only");
+  const [{ data }, access] = await Promise.all([
+    ctx.supabase.rpc("is_staff", { _user_id: ctx.userId }),
+    getPortalAuthorization(ctx),
+  ]);
+  if (!data && !access.isSuperAdmin) throw new Error("Forbidden: staff only");
+}
+
+/** Prevent legacy administrators from granting or changing administrator access. */
+async function assertCanManageTarget(
+  ctx: { supabase: any; userId: string },
+  admin: any,
+  targetUserId: string,
+) {
+  const access = await getPortalAuthorization(ctx);
+  const targetIsSuperAdmin = targetUserId === process.env.SCCMU_SUPER_ADMIN_USER_ID?.trim();
+  const { data: targetRoles, error } = await admin
+    .from("user_roles").select("role").eq("user_id", targetUserId);
+  if (error) throw new Error("Could not verify the target member's role.");
+  const targetIsAdministrator = (targetRoles ?? []).some((row: { role: string }) => row.role === "administrator");
+  if (!canManageMemberAccount(access.isSuperAdmin, targetIsAdministrator, targetIsSuperAdmin)) {
+    throw new Error(targetIsSuperAdmin
+      ? "The Super Admin account is protected."
+      : "Only Super Admin can manage administrator accounts.");
+  }
+  return access;
 }
 
 /** Strip empty strings so we don't overwrite enum/date columns with '' (which errors). */
@@ -116,6 +145,7 @@ export const adminCreateMember = createServerFn({ method: "POST" })
   .inputValidator((d: CreateInput) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    if (data.role === "administrator") await requireSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
@@ -167,6 +197,11 @@ export const adminCreateMember = createServerFn({ method: "POST" })
       if (numberingError) throw new Error(`Member-number update failed: ${numberingError.message}`);
       const { data: pr, error: profileReadError } = await supabaseAdmin.from("profiles").select("admission_number").eq("id", uid).maybeSingle();
       if (profileReadError) throw new Error(`Member-number lookup failed: ${profileReadError.message}`);
+      await recordActivity(supabaseAdmin, context.userId, {
+        action: "member.created", entity: "member", entity_id: uid,
+        summary: `Created member account for ${data.full_name}`,
+        meta: { role: data.role, admission_number: pr?.admission_number ?? null },
+      });
       return { id: uid, ok: true, admission_number: pr?.admission_number ?? null };
     } catch (cause) {
       // The profile is created by the auth trigger and cascades when this user is removed.
@@ -185,6 +220,10 @@ export const adminUpdateMember = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const actor = await assertCanManageTarget(context, supabaseAdmin, data.user_id);
+    if (data.role === "administrator" && !actor.isSuperAdmin) {
+      throw new Error("Only Super Admin can grant administrator access.");
+    }
 
     const patch = clean(data.patch);
     if (Object.keys(patch).length > 0) {
@@ -217,6 +256,17 @@ export const adminUpdateMember = createServerFn({ method: "POST" })
       show_on_site: data.show_on_site,
     });
 
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "member.updated", entity: "member", entity_id: data.user_id,
+      summary: "Updated member account",
+      meta: {
+        changed_fields: Object.keys(patch),
+        role_changed: Boolean(data.role),
+        new_role: data.role ?? null,
+        email_changed: Boolean(data.patch.email),
+        password_changed: Boolean(data.new_password),
+      },
+    });
     return { ok: true };
   });
 
@@ -226,6 +276,7 @@ export const adminDeleteMember = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertCanManageTarget(context, supabaseAdmin, data.user_id);
     // Delete the auth user first: the profiles FK cascades related member data.
     // This prevents deleting the member record while leaving an active login behind.
     const { data: u, error: lookupError } = await supabaseAdmin.auth.admin.getUserById(data.user_id);
@@ -238,6 +289,10 @@ export const adminDeleteMember = createServerFn({ method: "POST" })
       const { error } = await supabaseAdmin.from("profiles").delete().eq("id", data.user_id);
       if (error) throw new Error(`Member record deletion failed: ${error.message}`);
     }
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "member.deleted", entity: "member", entity_id: data.user_id,
+      summary: "Deleted member account",
+    });
     return { ok: true };
   });
 

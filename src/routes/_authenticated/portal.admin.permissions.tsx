@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PortalPage } from "@/components/portal/PortalUI";
 import { PERMISSION_GROUPS, PERMISSION_LABEL } from "@/lib/permissions";
+import { savePermissionRole, deletePermissionRole, assignPermissionRole, unassignPermissionRole } from "@/lib/security/permissions.functions";
 import { Plus, Save, Trash2, ShieldCheck, UserPlus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/permissions")({
@@ -60,28 +61,42 @@ function PermissionsPage() {
       key, name: draft.name, description: draft.description ?? null,
       permissions: draft.permissions ?? [], active: draft.active ?? true,
     };
-    const { error } = draft.id
-      ? await supabase.from("permission_roles").update(payload as never).eq("id", draft.id)
-      : await supabase.from("permission_roles").insert(payload as never);
-    setMsg(error ? error.message : "Role saved.");
-    if (!error) { setDraft(null); rolesQ.refetch(); }
+    try {
+      await savePermissionRole({ data: { ...payload, id: draft.id } });
+      setMsg("Role saved.");
+      setDraft(null);
+      rolesQ.refetch();
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Could not save role.");
+    }
   }
 
   async function removeRole(id: string) {
-    await supabase.from("permission_roles").delete().eq("id", id);
-    rolesQ.refetch(); assignQ.refetch();
+    try {
+      await deletePermissionRole({ data: { id } });
+      rolesQ.refetch(); assignQ.refetch();
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Could not delete role.");
+    }
   }
 
   async function assign() {
     if (!assignRole || !assignUser) { setMsg("Pick a member and a role."); return; }
-    const { error } = await supabase.from("user_permission_roles")
-      .insert({ user_id: assignUser, role_id: assignRole, assigned_by: (await supabase.auth.getUser()).data.user?.id ?? null } as never);
-    setMsg(error ? error.message : "Role assigned.");
-    if (!error) { setAssignUser(""); assignQ.refetch(); }
+    try {
+      await assignPermissionRole({ data: { userId: assignUser, roleId: assignRole } });
+      setMsg("Role assigned.");
+      setAssignUser(""); assignQ.refetch();
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Could not assign role.");
+    }
   }
   async function unassign(id: string) {
-    await supabase.from("user_permission_roles").delete().eq("id", id);
-    assignQ.refetch();
+    try {
+      await unassignPermissionRole({ data: { assignmentId: id } });
+      assignQ.refetch();
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Could not remove assignment.");
+    }
   }
 
   return (

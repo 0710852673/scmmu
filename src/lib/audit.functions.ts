@@ -1,14 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requirePortalPermission, requireLegacyAdministrator } from "@/lib/security/authorization.server";
 
 async function assertStaff(ctx: { supabase: any; userId: string }) {
-  const { data } = await ctx.supabase.rpc("is_staff", { _user_id: ctx.userId });
-  if (!data) throw new Error("Forbidden: staff only");
+  await requirePortalPermission(ctx, "incidents.read");
 }
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
-  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "administrator" });
-  if (!data) throw new Error("Forbidden: administrator only");
+  await requireLegacyAdministrator(ctx);
 }
 
 export type ActivityRow = {
@@ -101,7 +100,7 @@ export const restoreTrashItem = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { table: TrashTable; id: string; title?: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStaff(context);
+    await requirePortalPermission(context, "content.restore");
     if (!(data.table in TRASHABLE)) throw new Error("Unknown item type");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { recordActivity } = await import("@/lib/audit.server");

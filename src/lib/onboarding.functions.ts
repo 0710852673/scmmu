@@ -1,11 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireLegacyAdministrator, requireSuperAdmin } from "@/lib/security/authorization.server";
+import { recordActivity } from "@/lib/audit.server";
 
 const PORTAL_URL = "https://sccmu.lovable.app/auth";
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
-  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "administrator" });
-  if (!data) throw new Error("Forbidden: administrator only");
+  await requireLegacyAdministrator(ctx);
 }
 
 function tempPassword() {
@@ -40,6 +41,7 @@ export const onboardCreateMember = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    if (data.role === "administrator") await requireSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: existing } = await supabaseAdmin.from("profiles").select("id").ilike("email", data.email).maybeSingle();
@@ -68,6 +70,11 @@ export const onboardCreateMember = createServerFn({ method: "POST" })
     await supabaseAdmin.from("member_onboarding").insert({ user_id: uid, created_by: context.userId });
     await supabaseAdmin.rpc("renumber_member_numbers" as any);
     const { data: prof } = await supabaseAdmin.from("profiles").select("admission_number").eq("id", uid).maybeSingle();
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "member.onboarded", entity: "member", entity_id: uid,
+      summary: `Created member account through onboarding for ${data.full_name}`,
+      meta: { role: data.role, admission_number: prof?.admission_number ?? null },
+    });
     // Password is returned once to the admin's screen and never stored.
     return { user_id: uid, role: data.role, email: data.email, full_name: data.full_name, mu: prof?.admission_number ?? null, temp_password: password };
   });
@@ -144,6 +151,10 @@ Email: ${supportEmail}<br/>${wa}
 </div>`;
       await sendMail({ to: prof.email, subject: "Welcome to SCC Media Unit | Your Account Details", html: wrapHtml("Welcome to SCC Media Unit", body) });
       await supabaseAdmin.from("member_onboarding").update({ email_status: "accepted", email_sent_at: new Date().toISOString() }).eq("user_id", data.user_id);
+      await recordActivity(supabaseAdmin, context.userId, {
+        action: "member.welcome_email_sent", entity: "member", entity_id: data.user_id,
+        summary: "Sent member onboarding welcome email",
+      });
       return { ok: true };
     } catch (e: any) {
       const msg = String(e?.message ?? "Send failed").slice(0, 200);
@@ -166,5 +177,9 @@ export const completeFirstLogin = createServerFn({ method: "POST" })
       password: data.password, app_metadata: { must_change_password: false },
     });
     if (error) throw new Error("Password could not be updated. Please try again.");
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "member.first_login_completed", entity: "member", entity_id: context.userId,
+      summary: "Member completed first-login password setup",
+    });
     return { ok: true };
   });

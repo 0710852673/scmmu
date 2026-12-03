@@ -42,11 +42,13 @@ function setup(results: Record<string, unknown>, storageErrors: Record<string, u
     return chain;
   };
   const exports: Record<string, (input: unknown) => Promise<unknown>> = {};
-  new Function("exports", "client", "createServerFn", "requireSupabaseAuth", "fillDocumentXml", "codec", compiled)(
+  new Function("exports", "client", "createServerFn", "requireSupabaseAuth", "fillDocumentXml", "codec", "requirePortalPermission", "requireLegacyAdministrator", compiled)(
     exports, client, builder, {}, () => "filled", {
       unzipSync: () => ({ "word/document.xml": new Uint8Array([1]) }),
       strFromU8: () => "xml", strToU8: () => new Uint8Array([1]), zipSync: () => new Uint8Array([1]),
     },
+    async () => ({ roles: ["administrator"] }),
+    async () => ({ roles: ["administrator"] }),
   );
   const context = { userId: "staff", supabase: { from: () => ({ select: () => ({ eq: async () => ({ data: [{ role: "administrator" }] }) }) }) } };
   return { calls, invoke: (name: string, data: unknown) => exports[name]({ context, data }) };

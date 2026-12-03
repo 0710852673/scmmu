@@ -250,6 +250,9 @@ export const notifyBookingStatus = createServerFn({ method: "POST" })
     if (!(await getCaller()).staff) return { ok: false, error: "forbidden" };
     const { data: b } = await supabaseAdmin.from("bookings").select("*").eq("id", data.bookingId).maybeSingle();
     if (!b) return { ok: false, error: "booking_not_found" };
+    // Only notify for the status actually persisted on the booking. This prevents
+    // a caller from requesting an unrelated template/status for an existing booking.
+    if (b.status !== data.status) return { ok: false, error: "booking_status_mismatch" };
     if (!b.email) return { ok: false, error: "requester_has_no_email" };
     const settings = await loadSettings(supabaseAdmin);
 

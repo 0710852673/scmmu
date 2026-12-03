@@ -21,6 +21,34 @@ export const TRIGGER_LABEL: Record<string, string> = Object.fromEntries(
 /** Triggers that may be fired by unauthenticated public forms. */
 export const PUBLIC_TRIGGERS = NOTIFICATION_TRIGGERS.filter((t) => t.scope === "public").map((t) => t.key) as string[];
 
+/**
+ * Role identifiers are deliberately kept separate from permission roles.
+ * The product has exactly one owner-controlled Super Admin; regular
+ * administrators must never be able to delegate that role.
+ */
+export const SUPER_ADMIN_ROLE = "super_admin" as const;
+export const ADMINISTRATOR_ROLE = "administrator" as const;
+export const NON_DELEGABLE_ROLES = [SUPER_ADMIN_ROLE] as const;
+
+export type ProtectedRole = (typeof NON_DELEGABLE_ROLES)[number];
+
+/** Returns false for blank, unknown, or owner-only roles that cannot be delegated. */
+export function isDelegatedRoleAssignable(role: string | null | undefined): boolean {
+  const normalized = String(role ?? "").trim().toLowerCase();
+  return normalized.length > 0 && normalized !== SUPER_ADMIN_ROLE;
+}
+
+/**
+ * Normalize custom permission keys before persistence or comparison.
+ * Unknown keys and duplicates are removed, output order is deterministic.
+ */
+export function normalizePermissionKeys(keys: readonly string[] | null | undefined): string[] {
+  return [...new Set((keys ?? [])
+    .map((key) => String(key).trim())
+    .filter((key) => ALL_PERMISSIONS.includes(key))
+  )].sort();
+}
+
 export const APP_ROLES = [
   { value: "administrator", label: "Administrator" },
   { value: "tic", label: "TIC" },
