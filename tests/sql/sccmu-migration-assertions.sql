@@ -1,4 +1,4 @@
--- Behavioral assertions for SCCMU migrations 0007–0011. Runs only on disposable CI PostgreSQL.
+-- Behavioral assertions for SCCMU migrations 0007–0012. Runs only on disposable CI PostgreSQL.
 DO $sccmu_test$
 DECLARE
   v_creator uuid := '10000000-0000-4000-8000-000000000001';
