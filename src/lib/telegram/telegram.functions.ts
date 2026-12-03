@@ -141,15 +141,23 @@ export const reviewTelegramMessageDraft = createServerFn({ method: "POST" })
     if (claimError || !claimed) throw new Error("Draft is no longer pending review.");
 
     try {
-      const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: claimed.message,
-          disable_web_page_preview: true,
-        }),
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15_000);
+      let response: Response;
+      try {
+        response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: claimed.message,
+            disable_web_page_preview: true,
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
       const result = await response.json().catch(() => null) as {
         ok?: boolean; result?: { message_id?: number };
       } | null;
@@ -184,9 +192,17 @@ export const reviewTelegramMessageDraft = createServerFn({ method: "POST" })
       });
       return { ok: true as const, status: "sent" as const };
     } catch {
+      // A timeout/network error is ambiguous: Telegram may have accepted the request.
+      // Keep the row claimed so it cannot be retried and duplicate a message.
       await admin.from("telegram_message_drafts")
-        .update({ status: "failed", delivery_error: "Telegram delivery request failed" })
+        .update({ delivery_error: "Delivery outcome unknown; verify Telegram before manual reconciliation" })
         .eq("id", data.id).eq("status", "sending");
-      return { ok: false as const, error: "Telegram delivery failed." };
+      await recordActivity(admin, context.userId, {
+        action: "telegram.delivery_unknown",
+        entity: "telegram_message_draft",
+        entity_id: data.id,
+        summary: "Telegram delivery outcome is unknown and requires manual reconciliation",
+      });
+      return { ok: false as const, error: "Delivery outcome is unknown. Check the Telegram destination before retrying." };
     }
   });
