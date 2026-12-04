@@ -15,6 +15,11 @@
 - [x] Permission-key normalization that rejects unknown keys, trims whitespace, removes duplicates, and sorts deterministically.
 - [x] Added focused Vitest coverage for the two authorization/data-integrity helpers.
 
+## Additional GitHub implementation in this run
+- [x] Privacy-safe diagnostic event normalization with severity/status defaults and sensitive metadata filtering.
+- [x] Provider-neutral coordination request contract with assistant/coordinator/operator modes, permission normalization, context filtering, and explicit operator confirmation gating.
+- [x] Focused Vitest coverage for diagnostic redaction and AI action safety boundaries.
+
 ## Still required before release
 - [ ] Universal route-by-route authorization review for legacy server functions.
 - [ ] Isolated-database migration validation remains required before any production activation.
