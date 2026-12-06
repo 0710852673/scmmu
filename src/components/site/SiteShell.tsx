@@ -5,7 +5,7 @@ import { LiveBadge } from "./LiveBadge";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
+    <div className="site-app-shell min-h-screen bg-background font-sans text-foreground">
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />
@@ -24,7 +24,7 @@ export function PageHeader({
   intro?: string;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-border bg-surface">
+    <section className="site-page-heading relative overflow-hidden border-b border-border bg-surface">
       <div className="absolute inset-0 hero-grid-bg opacity-50" />
       <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand/15 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-6 py-20 md:px-8 md:py-28">

@@ -24,7 +24,7 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="relative mt-24 overflow-hidden bg-[oklch(0.11_0.015_265)] text-white">
+    <footer className="site-footer relative mt-24 overflow-hidden bg-[oklch(0.11_0.015_265)] text-white">
       <div className="absolute inset-0 opacity-[0.06] hero-grid-bg" />
       <div className="absolute -top-32 -left-32 h-[420px] w-[420px] rounded-full bg-brand/20 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-6 py-20 md:px-8">
