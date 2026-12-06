@@ -6,9 +6,10 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Camera, Radio, Video, Calendar, MapPin, Image as ImageIcon, Tv, Users, Sparkles } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 
+import { Button } from "@/components/ui/button";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import {
-  getProjects, getSiteStats, getBoardMembers, getUpcomingEvents, getSiteSettings,
+  getGallery, getProjects, getSiteStats, getBoardMembers, getUpcomingEvents, getSiteSettings,
 } from "@/lib/public-data.functions";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 
@@ -34,8 +35,8 @@ function HomeError({ error: rawError, reset }: ErrorComponentProps) {
     <SiteShell>
       <div className="mx-auto max-w-2xl px-6 py-32 text-center">
         <h1 className="text-4xl font-bold">Something went wrong</h1>
-        <button onClick={() => { router.invalidate(); reset(); }}
-                className="mt-8 rounded-full brand-gradient px-6 py-3 text-sm font-semibold text-white">Try again</button>
+        <Button variant="brand" onClick={() => { router.invalidate(); reset(); }}
+                className="mt-8 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-foreground">Try again</Button>
       </div>
     </SiteShell>
   );
@@ -45,6 +46,7 @@ const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } };
 const stagger = { visible: { transition: { staggerChildren: 0.07 } } };
 
 function Home() {
+  const gallery = useQuery({ queryKey: ["gallery"], queryFn: () => getGallery() });
   const stats = useQuery({ queryKey: ["site-stats"], queryFn: () => getSiteStats() });
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
   const board = useQuery({ queryKey: ["board-members"], queryFn: () => getBoardMembers() });
@@ -55,6 +57,7 @@ function Home() {
   const featured = (projects.data?.data ?? []).filter((p) => p.is_featured).slice(0, 6);
   const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
   const upcoming = (events.data?.data ?? []).slice(0, 4);
+  const heroImage = projectsList.find((project) => project.cover_image)?.cover_image ?? gallery.data?.data?.[0]?.image_url;
   const heroTitle = settings.data?.hero_title ?? "Every frame of school life — told by students.";
   const heroSub = settings.data?.hero_subtitle ?? "Photography, video, live broadcast and storytelling for Sivali Central College.";
 
@@ -71,46 +74,33 @@ function Home() {
     <SiteShell>
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-border">
-        <div className="absolute inset-0 hero-grid-bg opacity-50" />
-        <motion.div className="absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full bg-brand/15 blur-3xl"
-          animate={{ scale: [1, 1.1, 1], opacity: [0.6, 0.9, 0.6] }} transition={{ duration: 8, repeat: Infinity }} />
-        <motion.div className="absolute -bottom-44 -left-44 h-[460px] w-[460px] rounded-full bg-amber/20 blur-3xl"
-          animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }} transition={{ duration: 10, repeat: Infinity, delay: 1 }} />
-
-        <div className="relative mx-auto max-w-7xl px-6 pt-20 pb-28 md:px-8 md:pt-28 md:pb-36">
-          <motion.div initial="hidden" animate="visible" variants={stagger} className="mx-auto max-w-4xl text-center">
+        {heroImage ? <><img src={heroImage} alt="SCCMU published production" className="absolute inset-0 h-full w-full object-cover" /><div className="absolute inset-0 bg-media/75" /></> : null}
+        <div className={`relative mx-auto max-w-7xl px-6 py-16 md:px-8 md:py-24 ${heroImage ? "text-media-foreground" : "text-foreground"}`}>
+          <motion.div initial="hidden" animate="visible" variants={stagger} className="max-w-4xl text-left">
             <motion.div variants={fadeUp} transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2.5 rounded-full border border-border bg-card/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/70 backdrop-blur">
+              className="inline-flex max-w-full items-center gap-2.5 text-xs font-semibold">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
               </span>
               OFFICIAL SITE OF SIVALI CENTRAL COLLEGE MEDIA UNIT
             </motion.div>
 
             <motion.h1 variants={fadeUp} transition={{ duration: 0.7 }}
-              className="mt-7 text-5xl font-extrabold leading-[1.04] tracking-tight md:text-7xl lg:text-[5.5rem] min-h-[1.04em]">
-              {settings.isLoading ? (
-                <span className="opacity-0">.</span>
-              ) : (
-                <>
-                  {heroTitle.split("—")[0]}
-                  {heroTitle.includes("—") && <><br className="hidden sm:block" /><span className="brand-text">—{heroTitle.split("—")[1]}</span></>}
-                </>
-              )}
+              className="mt-7 text-4xl font-extrabold leading-[1.12] md:text-6xl min-h-[1.04em]">
+              Sivali Central College<br className="hidden sm:block" /> Media Unit
             </motion.h1>
 
             <motion.p variants={fadeUp} transition={{ duration: 0.7 }}
-              className="mx-auto mt-7 max-w-2xl text-base leading-relaxed text-foreground/70 md:text-lg min-h-[1.5em]">
-              {settings.isLoading ? "" : heroSub}
+              className={`mt-7 max-w-2xl text-base leading-relaxed md:text-lg min-h-[1.5em] ${heroImage ? "text-media-foreground" : "text-muted-foreground"}`}>
+              {settings.isLoading ? "" : <>{heroTitle}<br />{heroSub}</>}
             </motion.p>
 
             <motion.div variants={fadeUp} transition={{ duration: 0.7 }}
-              className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              <Link to="/projects" className="group inline-flex items-center gap-2 rounded-full brand-gradient px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition-all hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5">
+              className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to="/projects" className="group inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/25 transition-all hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5">
                 See our work <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
-              <Link to="/book" className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-7 py-3.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors">
+              <Link to="/book" className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-7 py-3.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors">
                 Request coverage
               </Link>
             </motion.div>
@@ -131,7 +121,7 @@ function Home() {
             {liveStats.map((st, i) => (
               <motion.div key={st.label} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.5, delay: i * 0.06 }}
-                className="group rounded-2xl border border-border bg-card p-5 text-center transition-all hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg">
+                className="group rounded-lg border border-border bg-card p-5 text-center transition-all hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg">
                 <st.icon className="mx-auto mb-3 h-5 w-5 text-brand transition-transform group-hover:scale-110" />
                 <div className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
                   <AnimatedNumber value={st.value} suffix={st.suffix} />
@@ -157,23 +147,24 @@ function Home() {
         </motion.div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.isLoading ? <p role="status" className="py-8 text-muted-foreground">Loading productions…</p> : projects.isError || projects.data?.error ? <p role="alert" className="py-8 text-muted-foreground">Productions could not be loaded right now.</p> : projectsList.length === 0 ? <p className="col-span-full border-y border-border py-10 text-muted-foreground">No published productions yet.</p> : null}
           {projectsList.map((p, i) => (
             <motion.div key={p.id} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.55, delay: (i % 3) * 0.08 }}>
               <Link to="/projects/$slug" params={{ slug: p.slug }}
-                className="group block overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-foreground/5">
-                <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+                className="group block overflow-hidden rounded-lg border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-foreground/5">
+                <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                   {p.cover_image ? (
                     <img src={p.cover_image} alt={p.title} loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                   ) : (
                     <div className="grid h-full w-full place-items-center text-xs uppercase tracking-widest text-muted-foreground">{p.title}</div>
                   )}
-                  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-1/2 site-media-shade" />
                   {p.is_featured && (
-                    <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand">Featured</span>
+                    <span className="absolute left-4 top-4 rounded-full bg-card px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand">Featured</span>
                   )}
-                  <div className="absolute bottom-4 left-4 right-4 text-white">
+                  <div className="absolute bottom-4 left-4 right-4 text-media-foreground">
                     <h3 className="text-lg font-bold tracking-tight drop-shadow">{p.title}</h3>
                   </div>
                 </div>
@@ -205,19 +196,19 @@ function Home() {
           </motion.div>
 
           <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {board.isLoading ? <p role="status" className="py-8 text-muted-foreground">Loading leadership…</p> : board.isError || board.data?.error ? <p role="alert" className="py-8 text-muted-foreground">Leadership could not be loaded right now.</p> : !board.data?.data?.length ? <p className="col-span-full py-10 text-muted-foreground">No public board profiles available yet.</p> : null}
             {(board.data?.data ?? []).slice(0, 8).map((m, i) => (
               <motion.article key={m.id}
                 initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.5, delay: (i % 4) * 0.06 }}
-                className="group overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-xl hover:border-brand/30">
+                className="group overflow-hidden rounded-lg border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-xl hover:border-brand/30">
                 <div className="relative aspect-[4/5] overflow-hidden bg-muted">
-                  <img src={m.photo_url ?? ""} alt={m.full_name} loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                  <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                  {m.photo_url ? <img src={m.photo_url} alt={m.full_name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /> : <div className="grid h-full place-items-center text-3xl font-bold text-muted-foreground">{m.full_name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</div>}
+                  <div className="absolute inset-x-0 bottom-0 h-2/3 site-media-shade" />
+                  <div className="absolute bottom-0 left-0 right-0 p-4 text-media-foreground">
                     <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber">{m.section}</div>
                     <h3 className="mt-1 text-base font-bold leading-tight">{m.full_name}</h3>
-                    <p className="text-xs text-white/80">{m.role_title}</p>
+                    <p className="text-xs text-brand-foreground/80">{m.role_title}</p>
                   </div>
                 </div>
               </motion.article>
@@ -244,8 +235,8 @@ function Home() {
             return (
               <motion.article key={e.id} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.5, delay: (i % 2) * 0.08 }}
-                className="group flex items-stretch gap-5 rounded-2xl border border-border bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg">
-                <div className="flex w-20 shrink-0 flex-col items-center justify-center rounded-xl brand-gradient text-white">
+                className="group flex items-stretch gap-5 rounded-lg border border-border bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg">
+                <div className="flex w-20 shrink-0 flex-col items-center justify-center rounded-xl bg-brand text-brand-foreground">
                   <div className="text-[10px] font-bold uppercase tracking-[0.18em] opacity-90">{d.toLocaleDateString("en", { month: "short" })}</div>
                   <div className="font-display text-3xl font-extrabold leading-none">{d.getDate()}</div>
                   <div className="text-[10px] font-medium opacity-90">{d.getFullYear()}</div>
@@ -267,15 +258,15 @@ function Home() {
 
       {/* CTA */}
       <section className="relative overflow-hidden border-t border-border">
-        <div className="absolute inset-0 brand-gradient opacity-95" />
-        <div className="relative mx-auto max-w-5xl px-6 py-24 text-center text-white md:px-8">
+        <div className="absolute inset-0 bg-surface" />
+        <div className="relative mx-auto max-w-5xl px-6 py-16 text-center text-foreground md:px-8">
           <h2 className="text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">Got an event we should cover?</h2>
-          <p className="mx-auto mt-4 max-w-xl text-white/85">Tell us when, where and what — the unit takes it from there.</p>
+          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Tell us when, where and what — the unit takes it from there.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/book" className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-brand hover:bg-white/90 transition-colors">
+            <Link to="/book" className="inline-flex items-center gap-2 rounded-full bg-card px-7 py-3.5 text-sm font-semibold text-brand hover:bg-card/90 transition-colors">
               Book coverage <ArrowUpRight className="h-4 w-4" />
             </Link>
-            <Link to="/contact" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white hover:bg-white/10 transition-colors">
+            <Link to="/contact" className="inline-flex items-center gap-2 rounded-full border border-border px-7 py-3.5 text-sm font-semibold text-brand-foreground hover:bg-card/10 transition-colors">
               Contact the unit
             </Link>
           </div>

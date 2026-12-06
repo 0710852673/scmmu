@@ -24,20 +24,18 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="site-footer relative mt-24 overflow-hidden bg-[oklch(0.11_0.015_265)] text-white">
-      <div className="absolute inset-0 opacity-[0.06] hero-grid-bg" />
-      <div className="absolute -top-32 -left-32 h-[420px] w-[420px] rounded-full bg-brand/20 blur-3xl" />
+    <footer className="site-footer relative mt-24 overflow-hidden bg-media text-media-foreground">
       <div className="relative mx-auto max-w-7xl px-6 py-20 md:px-8">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <LogoFullWhite width={160} />
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/70">
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-media-muted">
               The student media unit of Sivali Central College — photography, video, live broadcast and storytelling for every event on the school calendar.
             </p>
             <div className="mt-6 flex items-center gap-2">
-              {socials.map((sc) => (
+              {socials.filter((social) => social.href && social.href !== "#").map((sc) => (
                 <a key={sc.label} href={sc.href} target="_blank" rel="noopener noreferrer" aria-label={sc.label}
-                   className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/80 transition-all hover:bg-white hover:text-[oklch(0.11_0.015_265)] hover:-translate-y-0.5">
+                   className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-media-foreground/20 text-media-muted transition-all hover:bg-media-foreground hover:text-media hover:-translate-y-0.5">
                   <sc.icon className="h-4 w-4" />
                 </a>
               ))}
@@ -46,43 +44,43 @@ export function SiteFooter() {
 
           <div className="md:col-span-3">
             <h5 className="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-amber">Explore</h5>
-            <ul className="space-y-3 text-sm text-white/75">
-              <li><Link to="/about" className="hover:text-white transition-colors">About</Link></li>
-              <li><Link to="/divisions" className="hover:text-white transition-colors">Divisions</Link></li>
-              <li><Link to="/projects" className="hover:text-white transition-colors">Projects</Link></li>
-              <li><Link to="/gallery" className="hover:text-white transition-colors">Gallery</Link></li>
-              <li><Link to="/leadership" className="hover:text-white transition-colors">Board</Link></li>
+            <ul className="space-y-3 text-sm text-media-muted">
+              <li><Link to="/about" className="hover:text-media-foreground transition-colors">About</Link></li>
+              <li><Link to="/divisions" className="hover:text-media-foreground transition-colors">Divisions</Link></li>
+              <li><Link to="/projects" className="hover:text-media-foreground transition-colors">Projects</Link></li>
+              <li><Link to="/gallery" className="hover:text-media-foreground transition-colors">Gallery</Link></li>
+              <li><Link to="/leadership" className="hover:text-media-foreground transition-colors">Board</Link></li>
             </ul>
           </div>
 
           <div className="md:col-span-4">
             <h5 className="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-amber">Contact</h5>
-            <ul className="space-y-4 text-sm text-white/80">
+            <ul className="space-y-4 text-sm text-media-muted">
               <li className="flex items-start gap-3">
                 <Phone className="mt-0.5 h-4 w-4 text-amber" />
-                <a href={s?.whatsapp_url ?? "#"} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                  {s?.whatsapp_number ?? "+94 70 5951050"} <span className="ml-1 text-[10px] uppercase tracking-widest text-white/40">WhatsApp</span>
+                <a href={s?.whatsapp_url ?? "#"} target="_blank" rel="noopener noreferrer" className="hover:text-media-foreground">
+                  {s?.whatsapp_number ?? "+94 70 5951050"} <span className="ml-1 text-[10px] uppercase tracking-widest text-media-muted">WhatsApp</span>
                 </a>
               </li>
               <li className="flex items-start gap-3">
                 <Mail className="mt-0.5 h-4 w-4 text-amber" />
-                <a href={`mailto:${s?.email_address ?? "mediaunit.scc@gmail.com"}`} className="hover:text-white break-all">
+                <a href={`mailto:${s?.email_address ?? "mediaunit.scc@gmail.com"}`} className="hover:text-media-foreground break-all">
                   {s?.email_address ?? "mediaunit.scc@gmail.com"}
                 </a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 text-amber" />
-                <span className="text-white/70">{s?.address_line ?? "Media Unit, Sivali Central College, Ratnapura"}</span>
+                <span className="text-media-muted">{s?.address_line ?? "Media Unit, Sivali Central College, Ratnapura"}</span>
               </li>
             </ul>
             <Link to="/book"
-                  className="mt-6 inline-flex items-center justify-center rounded-full brand-gradient px-5 py-2.5 text-sm font-semibold text-white hover:opacity-95">
+                  className="mt-6 inline-flex items-center justify-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-media-foreground hover:opacity-95">
               Book Coverage
             </Link>
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-[11px] uppercase tracking-[0.18em] text-white/40 md:flex-row md:items-center">
+        <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-media-foreground/20 pt-6 text-[11px] uppercase tracking-[0.18em] text-media-muted md:flex-row md:items-center">
           <span>© {new Date().getFullYear()} Sivali Central College Media Unit</span>
           <span>Built by students. For the school.</span>
         </div>

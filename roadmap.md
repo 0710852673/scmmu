@@ -27,3 +27,9 @@
 
 ## Safety boundary
 Migrations 0007–0011 are source-only and were validated in disposable CI PostgreSQL according to PR #13. They were not applied to production Supabase. No production data, user accounts, real roles, external integrations, deployment, or publish operations were changed.
+
+## Current visual polish pass
+- [ ] Review all non-attendance public and portal routes.
+- [ ] Refine shared surfaces, navigation, typography, controls, and media presentation.
+- [ ] Verify public desktop/mobile and authenticated portal; report access blockers.
+- [ ] Run available tests and inspect automatic build/type validation.

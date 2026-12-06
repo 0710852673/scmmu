@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 - Release-letter storage writes use unique object paths and checked row updates with best-effort compensation; template activation is explicitly nontransactional to avoid destroying earlier outputs or falsely reporting success.
+
+- Keep visual refinements in shared semantic tokens and public/portal UI primitives so legacy modules remain consistent without changing workflow authorization.

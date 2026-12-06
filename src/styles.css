@@ -37,6 +37,11 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-amber: var(--amber);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-media: var(--media);
+  --color-media-foreground: var(--media-foreground);
+  --color-media-muted: var(--media-muted);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -54,7 +59,12 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
+  --success: oklch(0.43 0.12 155);
+  --info: oklch(0.44 0.12 245);
+  --media: oklch(0.14 0.006 80);
+  --media-foreground: oklch(0.98 0.003 80);
+  --media-muted: oklch(0.78 0.008 80);
 
   /* Brand — taken from the logo */
   --brand: oklch(0.60 0.22 25);          /* logo red    #DC2626-ish */
@@ -96,6 +106,8 @@
 }
 
 .dark {
+  --success: oklch(0.77 0.13 155);
+  --info: oklch(0.76 0.11 245);
   --background: oklch(0.13 0.015 265);
   --foreground: oklch(0.97 0.003 80);
   --surface:    oklch(0.17 0.02 265);
@@ -138,7 +150,7 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
     font-weight: 700;
   }
 }
@@ -175,14 +187,12 @@
   background: color-mix(in oklab, var(--card) 84%, transparent);
   border-color: color-mix(in oklab, var(--border) 82%, transparent);
   backdrop-filter: blur(24px) saturate(145%);
-  -webkit-backdrop-filter: blur(24px) saturate(145%);
 }
 .portal-mobile-header,
 .portal-page-header {
   background: color-mix(in oklab, var(--card) 82%, transparent);
   border-color: color-mix(in oklab, var(--border) 82%, transparent);
   backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
 }
 .portal-nav-search {
   border: 1px solid var(--border);
@@ -210,7 +220,6 @@
   border-color: color-mix(in oklab, var(--border) 86%, transparent);
   background: color-mix(in oklab, var(--card) 82%, transparent);
   backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
   box-shadow: 0 10px 28px color-mix(in oklab, var(--foreground) 4%, transparent);
 }
 .portal-stat-card {
@@ -230,7 +239,6 @@
   background: color-mix(in oklab, var(--card) 82%, transparent);
   box-shadow: 0 8px 22px color-mix(in oklab, var(--foreground) 4%, transparent);
   backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
 }
 .portal-quick-link:hover {
   border-color: color-mix(in oklab, var(--brand) 42%, var(--border));
@@ -247,7 +255,6 @@
   .portal-sidebar {
     background: var(--card);
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 
@@ -264,7 +271,6 @@
   background: color-mix(in oklab, var(--background) 84%, transparent);
   border-color: color-mix(in oklab, var(--border) 82%, transparent);
   backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
 }
 .site-nav-link { transition: color .18s ease, background-color .18s ease, transform .18s ease; }
 .site-nav-link:hover { transform: translateY(-1px); }
@@ -274,7 +280,7 @@
     linear-gradient(120deg, color-mix(in oklab, var(--brand) 5%, var(--surface)), var(--surface));
 }
 .sccmu-control {
-  border-radius: .8rem;
+  border-radius: .5rem;
   border-color: color-mix(in oklab, var(--border) 88%, transparent);
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease, transform .18s ease;
 }
@@ -290,11 +296,10 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
   background: color-mix(in oklab, var(--card) 86%, transparent);
   box-shadow: 0 10px 30px color-mix(in oklab, var(--foreground) 4%, transparent);
   backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
 }
 .sccmu-table-wrap {
   max-width: 100%; overflow: auto; border: 1px solid var(--border);
-  border-radius: 1rem; background: color-mix(in oklab, var(--card) 88%, transparent);
+  border-radius: .5rem; background: color-mix(in oklab, var(--card) 88%, transparent);
 }
 .sccmu-table { border-collapse: separate; border-spacing: 0; }
 .sccmu-table thead { background: color-mix(in oklab, var(--muted) 76%, transparent); }
@@ -308,13 +313,11 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
 .sccmu-table tbody tr:hover { background: color-mix(in oklab, var(--brand) 4%, transparent); }
 .sccmu-overlay {
   background: color-mix(in oklab, oklch(0.08 0.01 260) 58%, transparent) !important;
-  backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
 }
 .sccmu-dialog, .sccmu-sheet {
   border-color: color-mix(in oklab, var(--border) 82%, transparent);
-  border-radius: 1.15rem; background: color-mix(in oklab, var(--card) 94%, transparent);
+  border-radius: .75rem; background: color-mix(in oklab, var(--card) 94%, transparent);
   box-shadow: 0 28px 90px color-mix(in oklab, oklch(0.05 0.01 260) 24%, transparent);
-  backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
 }
 .sccmu-badge { border-radius: 999px; letter-spacing: .035em; }
 .sccmu-tabs {
@@ -330,9 +333,9 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
 }
 ::selection { background: color-mix(in oklab, var(--brand) 22%, transparent); }
 @media (max-width: 640px) {
-  .sccmu-table-wrap { border-radius: .8rem; }
+  .sccmu-table-wrap { border-radius: .5rem; }
   .sccmu-table th, .sccmu-table td { padding: .72rem .8rem; }
-  .sccmu-dialog, .sccmu-sheet { border-radius: 1rem; }
+  .sccmu-dialog, .sccmu-sheet { border-radius: .5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-nav-link, .sccmu-control, .sccmu-table tbody tr { transition: none !important; }
@@ -344,7 +347,7 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
 :where(main, .site-app-shell) textarea,
 :where(main, .site-app-shell) select {
   border-color: color-mix(in oklab, var(--border) 90%, transparent);
-  border-radius: .8rem;
+  border-radius: .5rem;
   background-color: color-mix(in oklab, var(--card) 82%, transparent);
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
@@ -373,7 +376,42 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
 @media (max-width: 767px) {
   .portal-page-content { padding-left: 1rem; padding-right: 1rem; }
   .portal-page-header > div { align-items: flex-start; }
-  .portal-page-header h1 { font-size: clamp(1.55rem, 7vw, 2.25rem); line-height: 1.12; }
-  .site-page-heading h1 { font-size: clamp(2.25rem, 10vw, 4rem); line-height: 1.05; }
+  .portal-page-header h1 { font-size: 1.75rem; line-height: 1.12; }
+  .site-page-heading h1 { font-size: 2.5rem; line-height: 1.05; }
   .site-app-shell form { min-width: 0; }
+}
+
+/* Shared polish: readable labels, calm surfaces, stable responsive layouts. */
+:where(h1, h2, h3, h4, h5, h6, button, a, th, label, span) { letter-spacing: 0; }
+.site-app-shell { background: var(--background); }
+.site-page-heading { background: var(--surface); }
+.site-page-heading h1 { max-width: 20ch; overflow-wrap: anywhere; }
+.site-footer { background: var(--media); color: var(--media-foreground); }
+.site-footer a:hover { color: var(--media-foreground); }
+.site-media-shade { background: linear-gradient(to top, var(--media), transparent); }
+.site-editorial-card { border-radius: .5rem; box-shadow: none; }
+.site-editorial-card:hover { border-color: color-mix(in oklab, var(--brand) 35%, var(--border)); }
+.portal-nav-link { color: var(--foreground); min-height: 44px; }
+.portal-nav-link:not(.is-active) svg { color: var(--muted-foreground); }
+.portal-nav-link.is-active { background: color-mix(in oklab, var(--brand) 5%, var(--card)); box-shadow: inset 2px 0 0 var(--brand); }
+.portal-glass-card, .portal-stat-card, .portal-quick-link { border-radius: .5rem; }
+.portal-stat-card { background: color-mix(in oklab, var(--card) 88%, transparent); }
+.portal-page-header { position: relative; }
+.portal-page-header h1 { line-height: 1.2; }
+.portal-page-content { min-width: 0; }
+.portal-page-content :where(h1, h2, h3, p) { overflow-wrap: anywhere; }
+.portal-page-content :where(button) { white-space: normal; }
+.portal-page-content :where(.overflow-x-auto) { overscroll-behavior-x: contain; }
+.portal-page-content :where(th, td) { line-height: 1.5; }
+.sccmu-dialog { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.sccmu-sheet { border-radius: 0; }
+@media (max-width: 767px) {
+  .portal-mobile-header { min-height: 68px; }
+  .portal-sidebar { width: min(288px, calc(100vw - 3rem)); }
+  .portal-page-content :where(button, [role="button"]) { min-height: 44px; }
+  .site-page-heading > div { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

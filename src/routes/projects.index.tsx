@@ -27,9 +27,9 @@ function Projects() {
         {isLoading ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 3 }).map((_, index) => <div key={index} className="aspect-[4/3] animate-pulse rounded-2xl bg-muted" />)}</div>
         ) : isError || data?.error ? (
-          <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">Projects could not be loaded right now. Please refresh the page later.</div>
+          <div role="alert" className="border-y border-border py-10 text-center text-sm text-muted-foreground">Projects could not be loaded right now. Please refresh the page later.</div>
         ) : list.length === 0 ? (
-          <div className="mx-auto max-w-2xl rounded-3xl border border-dashed border-border bg-card px-8 py-14 text-center">
+          <div className="mx-auto max-w-2xl border-y border-border px-4 py-14 text-center">
             <Clapperboard className="mx-auto h-9 w-9 text-brand" />
             <h2 className="mt-5 font-display text-2xl font-bold">The next production will appear here.</h2>
             <p className="mt-3 leading-7 text-muted-foreground">SCCMU’s published projects are being organised for this archive. In the meantime, explore the visual gallery or visit the live and replay page.</p>
@@ -41,7 +41,7 @@ function Projects() {
         ) : (
           <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((project) => (
-              <Link key={project.id} to="/projects/$slug" params={{ slug: project.slug }} className="group overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-xl">
+              <Link key={project.id} to="/projects/$slug" params={{ slug: project.slug }} className="site-editorial-card group overflow-hidden border border-border bg-card transition-colors">
                 <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                   {project.cover_image ? <img src={project.cover_image} alt={project.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /> : <div className="grid h-full place-items-center px-5 text-center font-display text-lg font-bold text-muted-foreground">{project.title}</div>}
                 </div>

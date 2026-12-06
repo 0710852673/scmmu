@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { notifyBookingSubmitted } from "@/lib/email.functions";
 import { useQuery } from "@tanstack/react-query";
 import { getBookingServices } from "@/lib/public-data.functions";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/book")({
   head: () => ({
@@ -142,7 +143,7 @@ function Book() {
             : "For other schools and educational organisations."}
         </p>
 
-        <form ref={formRef} onSubmit={onSubmit} className="bg-card border border-foreground/10 p-8 space-y-5">
+        <form ref={formRef} onSubmit={onSubmit} className="space-y-5 border-t border-border pt-8">
           <Field name="event_name" label="Event Name" required />
           <Field name="organization" label={kind === "internal" ? "Department / Club" : "School / Organisation"} required />
           <div className="grid sm:grid-cols-2 gap-5">
@@ -186,7 +187,7 @@ function Book() {
           <Field name="audience_size" label="Audience Size" type="number" />
           <div>
             <label className="block text-[10px] font-bold uppercase tracking-widest text-foreground/60 mb-2">Notes</label>
-            <textarea name="notes" rows={4} className="w-full border border-foreground/20 bg-background p-3 text-sm focus:outline-none focus:border-foreground" />
+            <textarea id="booking-notes" aria-label="Notes" name="notes" rows={4} className="w-full border border-foreground/20 bg-background p-3 text-sm focus:outline-none focus:border-foreground" />
           </div>
 
           <button
@@ -202,7 +203,7 @@ function Book() {
             </div>
           )}
           {emailError && (
-            <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
               <div className="font-semibold">Failed to send confirmation email.</div>
               <div className="text-xs mt-1">Your request has been saved. {emailError}</div>
               <button type="button" onClick={retryEmail} className="mt-2 text-xs font-bold underline">Retry sending email</button>
@@ -219,8 +220,9 @@ function Field({
 }: { name: string; label: string; type?: string; required?: boolean; placeholder?: string }) {
   return (
     <div>
-      <label className="block text-[10px] font-bold uppercase tracking-widest text-foreground/60 mb-2">{label}</label>
+      <label htmlFor={`booking-${name}`} className="mb-2 block text-sm font-medium text-foreground">{label}</label>
       <input
+        id={`booking-${name}`}
         name={name}
         type={type}
         required={required}

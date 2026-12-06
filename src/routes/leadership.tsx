@@ -55,7 +55,8 @@ function Leadership() {
       <PageHeader eyebrow="THE UNIT" title="MEMBERS."
         intro={settings.data?.leadership_intro ?? "Teachers in charge, executive board, section heads, and every active member."} />
 
-      <div className="mx-auto max-w-7xl px-6 pb-24 md:px-8 space-y-20">
+      <div className="mx-auto max-w-7xl px-6 py-16 md:px-8 space-y-16">
+        {members.isLoading ? <p role="status" className="text-muted-foreground">Loading members…</p> : members.isError ? <p role="alert" className="text-muted-foreground">Members could not be loaded. Please try again later.</p> : list.length === 0 ? <p className="border-y border-border py-10 text-muted-foreground">No public member profiles available yet.</p> : null}
         {GROUPS.map((group) => {
           const items = list.filter((m) => m.board_category === group.key);
           if (items.length === 0) return null;
@@ -80,7 +81,7 @@ function Leadership() {
                         <img src={m.photo_url} alt={m.full_name} loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                       ) : (
-                        <div className="h-full w-full grid place-items-center brand-gradient text-white text-3xl font-display font-extrabold">
+                        <div className="h-full w-full grid place-items-center bg-muted text-muted-foreground text-3xl font-display font-extrabold">
                           {m.full_name.split(" ").map((s) => s[0]).join("").slice(0, 2)}
                         </div>
                       )}

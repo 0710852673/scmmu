@@ -14,6 +14,8 @@ import { getSiteSettings } from "@/lib/public-data.functions";
 import { LogoMark } from "@/components/site/Logo";
 import { getPortalAccess, hasAnyPermission } from "@/lib/access";
 import { canAccessPortalModule, type PortalModulePath } from "@/lib/portal-modules";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -157,10 +159,10 @@ function PortalLayout() {
   const isHead = !isTic && !isAdmin && roles?.some((r) => ["section_head", "executive_board"].includes(r));
   const tier = isAdmin ? "Administrator" : isTic ? "TIC" : isHead ? "Head / Board" : "Member";
   const tierColor =
-    isAdmin ? "from-brand to-amber" :
-    isTic ? "from-emerald-500 to-teal-600" :
-    isHead ? "from-blue-500 to-indigo-500" :
-    "from-foreground/80 to-foreground";
+    isAdmin ? "bg-brand/10 text-brand" :
+    isTic ? "bg-success/10 text-success" :
+    isHead ? "bg-info/10 text-info" :
+    "bg-muted text-foreground";
 
   const mediaflowUrl = settings.data?.mediaflow_url ?? "https://sccmu.cybertec.lk/";
 
@@ -230,15 +232,16 @@ function PortalLayout() {
         </div>
       </Link>
 
-      <nav className="flex-1 space-y-4 overflow-y-auto p-3 text-sm">
+      <nav aria-label="Portal navigation" className="flex-1 space-y-4 overflow-y-auto p-3 text-sm">
         <label className="portal-nav-search mx-1 flex items-center gap-2 rounded-xl px-3 py-2.5">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input value={navQuery} onChange={(event) => setNavQuery(event.target.value)} placeholder="Find a page…" aria-label="Find a portal page" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground" />
-          {navQuery && <button type="button" onClick={() => setNavQuery("")} aria-label="Clear navigation search" className="text-xs text-muted-foreground">Clear</button>}
+          {navQuery && <Button variant="ghost" size="icon" type="button" onClick={() => setNavQuery("")} aria-label="Clear navigation search"><X /></Button>}
         </label>
         {visibleGroups.map((g) => (
           <NavGroup key={g.label} label={g.label} items={g.items} currentPath={loc.pathname} accent={g.accent} searching={!!query} />
         ))}
+        {query && visibleGroups.length === 0 ? <p role="status" className="px-3 py-4 text-sm text-muted-foreground">No matching pages.</p> : null}
 
         <div>
           <div className="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">EXTERNAL</div>
@@ -257,60 +260,55 @@ function PortalLayout() {
 
       <div className="p-4 border-t border-border space-y-3">
         <div className="flex items-center gap-3 px-2">
-          <div className={`grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br ${tierColor} text-white text-xs font-bold shrink-0`}>
+          <div className={`grid h-9 w-9 place-items-center rounded-full ${tierColor} text-xs font-bold shrink-0`}>
             {(user.email ?? "?")[0].toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold truncate">{user.email}</div>
             <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{tier}</div>
           </div>
-          <Link to="/portal/notifications" aria-label="Notifications" className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-border">
+          <Link to="/portal/notifications" aria-label="Notifications" className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border">
             <Bell className="h-3.5 w-3.5" />
             {(unread.data ?? 0) > 0 && (
-              <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">{unread.data}</span>
+              <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-brand-foreground">{unread.data}</span>
             )}
           </Link>
           <ThemeToggle />
         </div>
-        <button onClick={signOut}
+        <Button variant="outline" onClick={signOut}
           className="w-full flex items-center justify-center gap-2 rounded-lg border border-border py-2 text-xs font-semibold hover:bg-foreground hover:text-background transition-colors">
           <LogOut className="h-3.5 w-3.5" /> Sign out
-        </button>
+        </Button>
       </div>
     </aside>
   );
 
   return (
     <div className="portal-app-shell min-h-screen md:grid md:grid-cols-[288px_1fr]">
-      <header className="portal-mobile-header md:hidden sticky top-0 z-40 flex items-center justify-between gap-3 border-b px-4 py-3">
+      <header className="portal-mobile-header md:hidden sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b px-4 py-3">
         <Link to="/" className="flex items-center gap-2">
           <LogoMark size={26} />
           <span className="font-display text-sm font-extrabold tracking-tight">SCCMU PORTAL</span>
         </Link>
-        <Link to="/portal/notifications" aria-label="Notifications" className="relative ml-auto mr-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border">
+        <Link to="/portal/notifications" aria-label="Notifications" className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border">
           <Bell className="h-4 w-4" />
           {(unread.data ?? 0) > 0 && (
-            <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">{unread.data}</span>
+            <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-brand-foreground">{unread.data}</span>
           )}
         </Link>
-        <button onClick={() => setMobileOpen(true)} aria-label="Open menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border">
+        <Button variant="outline" size="icon" onClick={() => setMobileOpen(true)} aria-label="Open menu">
           <Menu className="h-4 w-4" />
-        </button>
+        </Button>
       </header>
 
       <div className="hidden md:block sticky top-0 h-screen">{sidebar}</div>
 
-      {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
-          <div className="relative h-full">{sidebar}</div>
-          <button onClick={() => setMobileOpen(false)} aria-label="Close menu"
-            className="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-card border border-border">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent side="left" className="w-[min(336px,100vw)] max-w-none p-0 pr-12">
+          <SheetTitle className="sr-only">SCCMU portal navigation</SheetTitle>
+          {sidebar}
+        </SheetContent>
+      </Sheet>
 
       <main className="overflow-x-hidden min-w-0">
         <Outlet />
@@ -329,7 +327,7 @@ function NavGroup({ label, items, currentPath, accent, searching }: { label: str
 
   return (
     <section className="portal-nav-group">
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
@@ -337,14 +335,14 @@ function NavGroup({ label, items, currentPath, accent, searching }: { label: str
       >
         <span>{label}</span>
         <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-      </button>
+      </Button>
       {open && (
         <div className="mt-1 space-y-0.5">
           {items.map((item) => {
             if (!item.to) return null;
             const active = item.exact ? currentPath === item.to : currentPath.startsWith(item.to) && (item.to !== "/portal" || currentPath === "/portal");
             return (
-              <Link key={item.to} to={item.to}
+              <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined}
                 className={`portal-nav-link flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all ${
                   active ? "is-active" : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
                 }`}>
