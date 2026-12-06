@@ -247,8 +247,8 @@ function Dashboard() {
         )}
       </section>
 
-      {/* QUICK LINKS — hidden for TIC */}
-      {!isTic && (
+      {/* MEMBER QUICK LINKS */}
+      {!isStaff && (
         <section>
           <SectionTitle>Jump to</SectionTitle>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -262,7 +262,7 @@ function Dashboard() {
               <div className="text-xs text-muted-foreground mt-0.5">Open production board</div>
             </a>
             <a href="https://mediaunitfund.lovable.app" target="_blank" rel="noopener noreferrer"
-              className="group rounded-2xl border border-border bg-card p-5 hover:border-brand/40 hover:-translate-y-0.5 transition-all shadow-sm">
+              className="portal-quick-link group rounded-2xl border p-5 transition-all hover:-translate-y-0.5">
               <Wallet className="h-5 w-5 text-brand mb-3" />
               <div className="font-display font-bold">Finance</div>
               <div className="text-xs text-muted-foreground mt-0.5">Open media unit fund</div>
@@ -278,7 +278,7 @@ function QuickLink({ to, icon: Icon, label, sub }: { to: string; icon: React.Com
   return (
     <Link
       to={to}
-      className="group rounded-2xl border border-border bg-card p-5 hover:border-brand/40 hover:-translate-y-0.5 transition-all shadow-sm"
+      className="portal-quick-link group rounded-2xl border p-5 transition-all hover:-translate-y-0.5"
     >
       <div className="flex items-start justify-between">
         <Icon className="h-5 w-5 text-brand mb-3" />
