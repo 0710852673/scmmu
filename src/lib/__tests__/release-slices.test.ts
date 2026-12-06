@@ -12,7 +12,10 @@ describe("release slices", () => {
 
   it("does not expose unknown report kinds or bypass report permissions", () => {
     expect(getReportDefinition("secrets")).toBeNull();
-    expect(canExportReport("members", ["members.view"])).toBe(true);
+    expect(normalizePermissionKeys(["reports.export", "unknown.permission"])).toEqual(["reports.export"]);
+    for (const kind of ["members", "leadership", "points", "release_letters", "activity"]) {
+      expect(canExportReport(kind, ["reports.export"])).toBe(true);
+    }
     expect(canExportReport("members", [])).toBe(false);
   });
 
