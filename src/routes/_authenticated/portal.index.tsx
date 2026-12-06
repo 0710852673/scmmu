@@ -132,7 +132,7 @@ function Dashboard() {
       action={<RoleBadge role={tier} />}
     >
       {/* MEMBER STATS — hidden for TIC (not competing) */}
-      {!isTic && (
+      {!isStaff && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
           <Stat label="Total points" value={stats?.points ?? "—"} icon={Trophy} tone="brand" />
           <Stat label="Meetings attended" value={stats?.attendance ?? "—"} icon={ClipboardCheck} tone="info" />
@@ -141,30 +141,54 @@ function Dashboard() {
         </div>
       )}
 
-      {/* STAFF COMMAND CENTER — Admin, TIC, Head */}
+      {/* ROLE-AWARE OPERATIONS COMMAND CENTER */}
       {isStaff && staffStats && (
-        <section className="mb-10">
-          <SectionTitle sub="Live across the unit.">
-            {isAdmin ? "Administrator command center" : isTic ? "TIC command center" : "Board command center"}
-          </SectionTitle>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <section className="portal-command-center mb-10 space-y-5">
+          <div className="portal-command-banner flex flex-wrap items-end justify-between gap-4 rounded-2xl border p-5 md:p-7">
+            <div>
+              <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">SCCMU OPERATIONS</div>
+              <h2 className="font-display text-xl font-bold tracking-tight md:text-2xl">
+                {isAdmin ? "Administrator command center" : isTic ? "TIC operations" : "Board workspace"}
+              </h2>
+              <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">A clear view of the unit, with the work that needs attention first.</p>
+            </div>
+            <div className="rounded-xl border border-border/70 bg-background/45 px-4 py-2.5 text-right backdrop-blur">
+              <div className="text-[9px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Today</div>
+              <div className="mt-0.5 text-sm font-semibold">{new Date().toLocaleDateString("en-LK", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             <Stat label="Total members" value={staffStats.members} icon={Users} tone="brand" />
             <Stat label="Pending bookings" value={staffStats.pendingBookings} icon={BookmarkCheck} tone="info" />
             <Stat label="Unread messages" value={staffStats.unreadMessages} icon={Mail} />
             <Stat label="Events in calendar" value={staffStats.events} icon={Calendar} tone="success" />
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <QuickLink to="/portal/admin/members" icon={Users} label="Members" sub="View & manage" />
-            <QuickLink to="/portal/admin/bookings" icon={BookmarkCheck} label="Bookings" sub="Approve coverage" />
-            <QuickLink to="/portal/admin/messages" icon={Mail} label="Messages" sub="Reply & clear" />
-            <QuickLink to="/portal/announcements" icon={Megaphone} label="Announcements" sub="Post updates" />
+
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <QuickLink to="/portal/admin/bookings" icon={BookmarkCheck} label="Review bookings" sub="Approve incoming coverage" />
+            <QuickLink to="/portal/admin/messages" icon={Mail} label="Open messages" sub="Respond to enquiries" />
+            <QuickLink to="/portal/admin/members" icon={Users} label="Manage members" sub="Profiles and membership" />
+            <QuickLink to="/portal/announcements" icon={Megaphone} label="Publish update" sub="Share unit announcements" />
           </div>
-          <div className="mt-3 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {canAccessPortalModule(roles, "/portal/admin/revisions") && <QuickLink to="/portal/admin/revisions" icon={History} label="Revision history" sub="Compare & restore content" />}
-            {canAccessPortalModule(roles, "/portal/admin/leadership-history") && <QuickLink to="/portal/admin/leadership-history" icon={UsersRound} label="Leadership & handover" sub="Terms & assignments" />}
-            {canAccessPortalModule(roles, "/portal/admin/reports") && <QuickLink to="/portal/admin/reports" icon={FileSpreadsheet} label="Reports & exports" sub="Generate controlled reports" />}
-            {canAccessPortalModule(roles, "/portal/admin/incidents") && <QuickLink to="/portal/admin/incidents" icon={ShieldAlert} label="Incident register" sub="Review operational issues" />}
-          </div>
+
+          {(isAdmin || canAccessPortalModule(roles, "/portal/admin/revisions") || canAccessPortalModule(roles, "/portal/admin/leadership-history") || canAccessPortalModule(roles, "/portal/admin/reports") || canAccessPortalModule(roles, "/portal/admin/incidents")) && (
+            <div className="portal-glass-card rounded-2xl border p-4 md:p-5">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-sm font-bold">Management & oversight</h3>
+                  <p className="mt-0.5 text-xs text-muted-foreground">Records, governance and operational visibility</p>
+                </div>
+                <ShieldAlert className="h-4 w-4 text-brand" />
+              </div>
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+                {canAccessPortalModule(roles, "/portal/admin/revisions") && <QuickLink to="/portal/admin/revisions" icon={History} label="Revision history" sub="Review content changes" />}
+                {canAccessPortalModule(roles, "/portal/admin/leadership-history") && <QuickLink to="/portal/admin/leadership-history" icon={UsersRound} label="Leadership" sub="Terms and handovers" />}
+                {canAccessPortalModule(roles, "/portal/admin/reports") && <QuickLink to="/portal/admin/reports" icon={FileSpreadsheet} label="Reports" sub="Generate exports" />}
+                {canAccessPortalModule(roles, "/portal/admin/incidents") && <QuickLink to="/portal/admin/incidents" icon={ShieldAlert} label="Incidents" sub="Operational register" />}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
@@ -232,7 +256,7 @@ function Dashboard() {
             {!isAdmin && <QuickLink to="/portal/contributions" icon={ClipboardCheck} label="Send request" sub="Log contribution" />}
             {!isAdmin && <QuickLink to="/portal/rankings" icon={Trophy} label="Rankings" sub="See where you stand" />}
             <a href="https://sccmu.cybertec.lk/" target="_blank" rel="noopener noreferrer"
-              className="group rounded-2xl border border-border bg-card p-5 hover:border-brand/40 hover:-translate-y-0.5 transition-all shadow-sm">
+              className="portal-quick-link group rounded-2xl border p-5 transition-all hover:-translate-y-0.5">
               <ExternalLink className="h-5 w-5 text-brand mb-3" />
               <div className="font-display font-bold">MediaFlow</div>
               <div className="text-xs text-muted-foreground mt-0.5">Open production board</div>

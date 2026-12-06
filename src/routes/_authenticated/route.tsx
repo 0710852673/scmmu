@@ -7,7 +7,7 @@ import {
   Trophy, Megaphone, Users, BookmarkCheck, FolderKanban, Mail, ImagePlus,
   LogOut, Settings, Shield, ChevronRight, Menu, X, CheckSquare, MailPlus, KeyRound,
   Bell, Radio, Briefcase, BadgeCheck, History, Trash2, Activity,
-  Wallet, FileSpreadsheet, ShieldAlert, UsersRound,
+  Wallet, FileSpreadsheet, ShieldAlert, UsersRound, ChevronDown, Search,
 } from "lucide-react";
 import { ThemeToggle } from "@/lib/theme";
 import { getSiteSettings } from "@/lib/public-data.functions";
@@ -74,39 +74,53 @@ const HEAD_NAV: NavItem[] = [
   { to: "/portal/announcements", label: "Announcements", icon: Megaphone },
 ];
 
-const ADMIN_NAV: NavItem[] = [
-  { to: "/portal/admin/coverage", label: "Coverage Operations", icon: Briefcase },
-  { to: "/portal/admin/streams", label: "Live Streams", icon: Radio },
-  { to: "/portal/admin/members", label: "All Members", icon: Users },
-  { to: "/portal/admin/onboarding", label: "Member Onboarding", icon: MailPlus },
-  { to: "/portal/admin/board", label: "Board & Leadership", icon: Shield },
-  { to: "/portal/admin/projects", label: "Projects", icon: FolderKanban },
-  { to: "/portal/admin/events", label: "Events", icon: Calendar },
-  { to: "/portal/admin/gallery", label: "Gallery", icon: ImagePlus },
-  { to: "/portal/admin/divisions", label: "Divisions", icon: FolderKanban },
-  { to: "/portal/admin/bookings", label: "Bookings", icon: BookmarkCheck },
-  { to: "/portal/admin/messages", label: "Messages", icon: Mail },
-  { to: "/portal/admin/review-queue", label: "Review Queue", icon: CheckSquare },
-  { to: "/portal/admin/notification-rules", label: "Notification Rules", icon: Bell },
-  { to: "/portal/admin/services", label: "Services & Routing", icon: Bell },
-  { to: "/portal/admin/permissions", label: "Roles & Permissions", icon: Shield },
-  { to: "/portal/admin/point-rules", label: "Point Rules", icon: CheckSquare },
-  { to: "/portal/admin/performance", label: "Member Performance", icon: Trophy },
-  { to: "/portal/admin/awards", label: "Fair Awards", icon: Trophy },
-  { to: "/portal/admin/verification", label: "Verify Contributions", icon: BadgeCheck },
-  { to: "/portal/admin/email-templates", label: "Email Templates", icon: MailPlus },
-  { to: "/portal/admin/release-letters", label: "Release Letter Designer", icon: FileText },
-  { to: "/portal/admin/activity", label: "Activity Log", icon: History },
-  { to: "/portal/admin/trash", label: "Bin", icon: Trash2 },
-  { to: "/portal/admin/health", label: "Health & Analytics", icon: Activity },
-  { to: "/portal/admin/site", label: "Site Settings", icon: Settings },
-];
-
 const MODULE_NAV: (NavItem & { to: PortalModulePath })[] = [
   { to: "/portal/admin/leadership-history", label: "Leadership & Handover", icon: UsersRound },
   { to: "/portal/admin/revisions", label: "Content Revision History", icon: History },
   { to: "/portal/admin/incidents", label: "Incident Register", icon: ShieldAlert },
   { to: "/portal/admin/reports", label: "Reports & Exports", icon: FileSpreadsheet },
+];
+
+const ADMIN_NAV_GROUPS: { label: string; items: NavItem[] }[] = [
+  { label: "PEOPLE & LEADERSHIP", items: [
+    { to: "/portal/admin/members", label: "All Members", icon: Users },
+    { to: "/portal/admin/onboarding", label: "Member Onboarding", icon: MailPlus },
+    { to: "/portal/admin/board", label: "Board & Leadership", icon: Shield },
+    { to: "/portal/admin/divisions", label: "Divisions", icon: FolderKanban },
+    MODULE_NAV[0],
+  ] },
+  { label: "PRODUCTION & EVENTS", items: [
+    { to: "/portal/admin/coverage", label: "Coverage Operations", icon: Briefcase },
+    { to: "/portal/admin/streams", label: "Live Streams", icon: Radio },
+    { to: "/portal/admin/projects", label: "Projects", icon: FolderKanban },
+    { to: "/portal/admin/events", label: "Events", icon: Calendar },
+    { to: "/portal/admin/bookings", label: "Bookings", icon: BookmarkCheck },
+    { to: "/portal/admin/services", label: "Services & Routing", icon: Radio },
+  ] },
+  { label: "CONTENT & COMMUNICATION", items: [
+    { to: "/portal/admin/gallery", label: "Gallery", icon: ImagePlus },
+    { to: "/portal/admin/messages", label: "Messages", icon: Mail },
+    { to: "/portal/admin/review-queue", label: "Review Queue", icon: CheckSquare },
+    { to: "/portal/admin/notification-rules", label: "Notification Rules", icon: Bell },
+    { to: "/portal/admin/email-templates", label: "Email Templates", icon: MailPlus },
+    { to: "/portal/admin/release-letters", label: "Release Letter Designer", icon: FileText },
+    MODULE_NAV[1],
+  ] },
+  { label: "PERFORMANCE & RECOGNITION", items: [
+    { to: "/portal/admin/point-rules", label: "Point Rules", icon: CheckSquare },
+    { to: "/portal/admin/performance", label: "Member Performance", icon: Trophy },
+    { to: "/portal/admin/awards", label: "Fair Awards", icon: Trophy },
+    { to: "/portal/admin/verification", label: "Verify Contributions", icon: BadgeCheck },
+  ] },
+  { label: "GOVERNANCE & SYSTEM", items: [
+    { to: "/portal/admin/permissions", label: "Roles & Permissions", icon: Shield },
+    { to: "/portal/admin/activity", label: "Activity Log", icon: History },
+    { to: "/portal/admin/trash", label: "Bin", icon: Trash2 },
+    { to: "/portal/admin/health", label: "Health & Analytics", icon: Activity },
+    { to: "/portal/admin/site", label: "Site Settings", icon: Settings },
+    MODULE_NAV[2],
+    MODULE_NAV[3],
+  ] },
 ];
 
 function PortalLayout() {
@@ -160,20 +174,30 @@ function PortalLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => { setMobileOpen(false); }, [loc.pathname]);
 
+  const [navQuery, setNavQuery] = useState("");
   const groups: { label: string; items: NavItem[]; accent?: boolean }[] = [];
+  const moduleItems = MODULE_NAV.filter((item) => canAccessPortalModule(roles, item.to));
+
   if (isAdmin) {
-    groups.push({ label: "MEMBER", items: MEMBER_NAV });
-    groups.push({ label: "ADMINISTRATOR", items: ADMIN_NAV, accent: true });
+    groups.push({ label: "MY SCCMU", items: MEMBER_NAV });
+    ADMIN_NAV_GROUPS.forEach((group) => groups.push({
+      ...group,
+      accent: true,
+      items: group.items.filter((item) =>
+        !MODULE_NAV.some((module) => module.to === item.to) ||
+        moduleItems.some((module) => module.to === item.to)
+      ),
+    }));
   } else if (isTic) {
-    groups.push({ label: "TIC", items: TIC_NAV, accent: true });
+    groups.push({ label: "TIC WORKSPACE", items: TIC_NAV, accent: true });
   } else if (isHead) {
-    groups.push({ label: "MEMBER", items: MEMBER_NAV });
+    groups.push({ label: "MY SCCMU", items: MEMBER_NAV });
     groups.push({ label: "HEAD / BOARD", items: HEAD_NAV, accent: true });
   } else {
-    groups.push({ label: "MEMBER", items: MEMBER_NAV });
+    groups.push({ label: "MY SCCMU", items: MEMBER_NAV });
   }
-  const moduleItems = MODULE_NAV.filter((item) => canAccessPortalModule(roles, item.to));
-  if (moduleItems.length) groups.push({ label: "MANAGEMENT", items: moduleItems, accent: true });
+
+  if (!isAdmin && moduleItems.length) groups.push({ label: "MANAGEMENT", items: moduleItems, accent: true });
 
   const customItems: NavItem[] = [];
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["gallery.create", "gallery.edit", "gallery.publish", "gallery.delete"])) customItems.push({ to: "/portal/admin/gallery", label: "Gallery workspace", icon: ImagePlus });
@@ -183,17 +207,20 @@ function PortalLayout() {
   if (customItems.length) groups.push({ label: "MY WORKSPACE", items: customItems, accent: true });
 
   const seenLinks = new Set<string>();
+  const query = navQuery.trim().toLowerCase();
   const visibleGroups = groups.map((group) => ({
     ...group,
     items: group.items.filter((item) => {
       if (!item.to || seenLinks.has(item.to)) return false;
+      const matches = !query || group.label.toLowerCase().includes(query) || item.label.toLowerCase().includes(query);
+      if (!matches) return false;
       seenLinks.add(item.to);
       return true;
     }),
   })).filter((group) => group.items.length > 0);
 
   const sidebar = (
-    <aside className="border-r border-border bg-card flex flex-col h-full w-[280px]">
+    <aside className="portal-sidebar flex h-full w-[288px] flex-col border-r">
       <Link to="/" className="px-6 py-5 border-b border-border flex items-center gap-2.5">
         <LogoMark size={28} />
         <div>
@@ -202,9 +229,9 @@ function PortalLayout() {
         </div>
       </Link>
 
-      <nav className="flex-1 overflow-y-auto p-4 space-y-6 text-sm">
+      <nav className="flex-1 space-y-4 overflow-y-auto p-3 text-sm">\n        <label className="portal-nav-search mx-1 flex items-center gap-2 rounded-xl px-3 py-2.5">\n          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />\n          <input value={navQuery} onChange={(event) => setNavQuery(event.target.value)} placeholder="Find a page…" aria-label="Find a portal page" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground" />\n          {navQuery && <button type="button" onClick={() => setNavQuery("")} aria-label="Clear navigation search" className="text-xs text-muted-foreground">Clear</button>}\n        </label>
         {visibleGroups.map((g) => (
-          <NavGroup key={g.label} label={g.label} items={g.items} currentPath={loc.pathname} accent={g.accent} />
+          <NavGroup key={g.label} label={g.label} items={g.items} currentPath={loc.pathname} accent={g.accent} searching={!!query} />
         ))}
 
         <div>
@@ -248,8 +275,8 @@ function PortalLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-muted/30 md:grid md:grid-cols-[280px_1fr]">
-      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
+    <div className="portal-app-shell min-h-screen md:grid md:grid-cols-[288px_1fr]">
+      <header className="portal-mobile-header md:hidden sticky top-0 z-40 flex items-center justify-between gap-3 border-b px-4 py-3">
         <Link to="/" className="flex items-center gap-2">
           <LogoMark size={26} />
           <span className="font-display text-sm font-extrabold tracking-tight">SCCMU PORTAL</span>
@@ -286,25 +313,42 @@ function PortalLayout() {
   );
 }
 
-function NavGroup({ label, items, currentPath, accent }: { label: string; items: NavItem[]; currentPath: string; accent?: boolean }) {
+function NavGroup({ label, items, currentPath, accent, searching }: { label: string; items: NavItem[]; currentPath: string; accent?: boolean; searching?: boolean }) {
+  const hasActive = items.some((item) => item.to && (item.exact ? currentPath === item.to : currentPath.startsWith(item.to) && (item.to !== "/portal" || currentPath === "/portal")));
+  const [open, setOpen] = useState(hasActive || !!searching);
+
+  useEffect(() => {
+    if (hasActive || searching) setOpen(true);
+  }, [hasActive, currentPath, searching]);
+
   return (
-    <div>
-      <div className={`px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] ${accent ? "text-brand" : "text-muted-foreground"}`}>{label}</div>
-      <div className="space-y-0.5">
-        {items.map((item) => {
-          if (!item.to) return null;
-          const active = item.exact ? currentPath === item.to : currentPath.startsWith(item.to) && (item.to !== "/portal" || currentPath === "/portal");
-          return (
-            <Link key={item.to} to={item.to}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                active ? "bg-foreground text-background" : "hover:bg-muted text-foreground/80"
-              }`}>
-              <item.icon className="h-4 w-4" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </div>
+    <section className="portal-nav-group">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.16em] transition-colors hover:bg-muted/70 ${accent ? "text-brand" : "text-muted-foreground"}`}
+      >
+        <span>{label}</span>
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="mt-1 space-y-0.5">
+          {items.map((item) => {
+            if (!item.to) return null;
+            const active = item.exact ? currentPath === item.to : currentPath.startsWith(item.to) && (item.to !== "/portal" || currentPath === "/portal");
+            return (
+              <Link key={item.to} to={item.to}
+                className={`portal-nav-link flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all ${
+                  active ? "is-active" : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
+                }`}>
+                <item.icon className="h-4 w-4 shrink-0" />
+                <span className="min-w-0 truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
