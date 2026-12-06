@@ -268,9 +268,10 @@
     var(--background);
 }
 .site-header {
-  background: color-mix(in oklab, var(--background) 84%, transparent);
-  border-color: color-mix(in oklab, var(--border) 82%, transparent);
-  backdrop-filter: blur(22px) saturate(145%);
+  background: color-mix(in oklab, var(--background) 74%, transparent);
+  border-color: color-mix(in oklab, var(--border) 72%, transparent);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
 }
 .site-nav-link { transition: color .18s ease, background-color .18s ease, transform .18s ease; }
 .site-nav-link:hover { transform: translateY(-1px); }
@@ -383,8 +384,16 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
 
 /* Shared polish: readable labels, calm surfaces, stable responsive layouts. */
 :where(h1, h2, h3, h4, h5, h6, button, a, th, label, span) { letter-spacing: 0; }
-.site-app-shell { background: var(--background); }
-.site-page-heading { background: var(--surface); }
+.site-app-shell {
+  background:
+    radial-gradient(ellipse at 8% 0%, color-mix(in oklab, var(--brand) 4%, transparent), transparent 34rem),
+    radial-gradient(ellipse at 94% 12%, color-mix(in oklab, var(--amber) 4%, transparent), transparent 30rem),
+    var(--background);
+}
+.site-page-heading {
+  background:
+    linear-gradient(120deg, color-mix(in oklab, var(--brand) 4%, var(--surface)), var(--surface));
+}
 .site-page-heading h1 { max-width: 20ch; overflow-wrap: anywhere; }
 .site-footer { background: var(--media); color: var(--media-foreground); }
 .site-footer a:hover { color: var(--media-foreground); }
