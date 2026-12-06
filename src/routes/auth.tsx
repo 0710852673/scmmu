@@ -106,7 +106,7 @@ function Auth() {
   }
 
   return (
-    <div className="min-h-screen grid md:grid-cols-2 bg-background">
+    <div className="site-app-shell min-h-screen grid md:grid-cols-2 bg-background">
       <div className="relative hidden md:flex flex-col justify-between p-12 overflow-hidden brand-gradient text-white">
         <motion.div className="absolute -top-32 -right-32 h-[420px] w-[420px] rounded-full bg-white/10 blur-3xl"
           animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 8, repeat: Infinity }} />
@@ -131,7 +131,7 @@ function Auth() {
         <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight mb-2">Sign in</h2>
         <p className="text-muted-foreground text-sm mb-10">No public registration. Ask an administrator for an account.</p>
 
-        <form onSubmit={signIn} noValidate className="space-y-5 max-w-sm">
+        <form onSubmit={signIn} noValidate className="sccmu-surface w-full max-w-sm space-y-5 rounded-2xl border p-6 md:p-7">
           {error && (
             <div
               role="alert"
