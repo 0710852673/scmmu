@@ -494,3 +494,17 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
     padding-right: .875rem;
   }
 }
+
+
+/* Radix dialogs render in a body-level portal, outside .portal-page-content. */
+@media (max-width: 767px) {
+  body [role="dialog"] {
+    box-sizing: border-box;
+    width: min(calc(100vw - 1rem), 32rem);
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
