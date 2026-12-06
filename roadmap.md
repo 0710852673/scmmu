@@ -38,3 +38,12 @@
 
 ## Safety boundary
 Migrations 0007–0011 are source-only and were validated in disposable CI PostgreSQL according to PR #13. They were not applied to production Supabase. No production data, user accounts, real roles, external integrations, deployment, or publish operations were changed.
+
+
+## December 6 implementation batch
+- [x] Added reusable route authorization decision helper with fail-closed behavior and owner-role support (`src/lib/route-authorization.ts`).
+- [x] Added allowlisted report definitions and permission-gated export contract (`src/lib/report-contract.ts`).
+- [x] Added coordination audit event contract and operator-action execution guard (`src/lib/ai/coordination-audit.ts`).
+- [x] Added regression tests for route authorization, report permission checks, and AI confirmation gating (`src/lib/__tests__/release-slices.test.ts`).
+- [ ] Route-by-route wiring into legacy server functions still required; these helpers do not by themselves secure existing routes.
+- [ ] Report UI/export endpoints and AI provider persistence remain unconnected.
