@@ -1,53 +1,63 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, Clapperboard } from "lucide-react";
 import { SiteShell, PageHeader } from "@/components/site/SiteShell";
 import { getProjects } from "@/lib/public-data.functions";
 
 export const Route = createFileRoute("/projects/")({
   head: () => ({
     meta: [
-      { title: "Projects — SCCMU" },
-      { name: "description", content: "Major SCCMU productions — concerts, live broadcasts, sports coverage and more." },
-      { property: "og:title", content: "SCCMU Projects" },
-      { property: "og:description", content: "Featured SCCMU productions and the crews behind them." },
+      { title: "Projects & Productions — SCCMU" },
+      { name: "description", content: "Explore published photography, video and live broadcast productions by the Sivali Central College Media Unit." },
+      { property: "og:title", content: "SCCMU Projects & Productions" },
+      { property: "og:description", content: "Selected work from the student media team at Sivali Central College." },
     ],
   }),
   component: Projects,
 });
 
-const PLACEHOLDERS = [
-  { slug: "live-on-the-lake", title: "Live on the Lake", summary: "Multi-cam concert broadcast and festival coverage." },
-  { slug: "student-parliament-live", title: "Student Parliament Live", summary: "Live streaming of the annual legislative session." },
-  { slug: "sports-meet", title: "Annual Sports Meet", summary: "High-speed photography and live commentary." },
-  { slug: "prize-giving", title: "Prize Giving", summary: "Award ceremony coverage and live production." },
-];
-
 function Projects() {
-  const { data } = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
-  const real = data?.data ?? [];
-  const list = real.length > 0 ? real : PLACEHOLDERS.map((p, i) => ({
-    id: `${i}`, slug: p.slug, title: p.title, summary: p.summary, cover_image: null as string | null, event_date: null,
-  }));
+  const { data, isLoading, isError } = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
+  const list = data?.data ?? [];
 
   return (
     <SiteShell>
-      <PageHeader eyebrow="Productions" title="Projects." intro="Major SCCMU productions — by category and year." />
-      <section className="mx-auto max-w-7xl px-6 py-20">
-        <div className="grid gap-10 md:grid-cols-2">
-          {list.map((p) => (
-            <Link key={p.id} to="/projects/$slug" params={{ slug: p.slug }} className="group">
-              <div className="aspect-[4/3] bg-muted outline-1 -outline-offset-1 outline-foreground/5 grid place-items-center mb-6 overflow-hidden">
-                {p.cover_image ? (
-                  <img src={p.cover_image} alt={p.title} className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
-                ) : (
-                  <span className="font-serif italic text-foreground/30 text-2xl">{p.title}</span>
-                )}
-              </div>
-              <h3 className="font-serif text-3xl group-hover:text-accent transition-colors">{p.title}</h3>
-              <p className="mt-3 text-foreground/60">{p.summary}</p>
-            </Link>
-          ))}
-        </div>
+      <PageHeader eyebrow="Selected work" title="Projects & productions." intro="A record of the stories, events and broadcasts brought together by SCCMU. Each project is published here after it has been reviewed and approved." />
+      <section className="mx-auto max-w-7xl px-6 py-16 md:px-8 md:py-20">
+        {isLoading ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 3 }).map((_, index) => <div key={index} className="aspect-[4/3] animate-pulse rounded-2xl bg-muted" />)}</div>
+        ) : isError || data?.error ? (
+          <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">Projects could not be loaded right now. Please refresh the page later.</div>
+        ) : list.length === 0 ? (
+          <div className="mx-auto max-w-2xl rounded-3xl border border-dashed border-border bg-card px-8 py-14 text-center">
+            <Clapperboard className="mx-auto h-9 w-9 text-brand" />
+            <h2 className="mt-5 font-display text-2xl font-bold">The next production will appear here.</h2>
+            <p className="mt-3 leading-7 text-muted-foreground">SCCMU’s published projects are being organised for this archive. In the meantime, explore the visual gallery or visit the live and replay page.</p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link to="/gallery" className="inline-flex items-center gap-2 rounded-full brand-gradient px-5 py-3 text-sm font-semibold text-white">Explore gallery <ArrowUpRight className="h-4 w-4" /></Link>
+              <Link to="/live" className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold hover:bg-muted">Live & replays</Link>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((project) => (
+              <Link key={project.id} to="/projects/$slug" params={{ slug: project.slug }} className="group overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-xl">
+                <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                  {project.cover_image ? <img src={project.cover_image} alt={project.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /> : <div className="grid h-full place-items-center px-5 text-center font-display text-lg font-bold text-muted-foreground">{project.title}</div>}
+                </div>
+                <div className="p-6">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">SCCMU production</div>
+                  <h2 className="mt-2 font-display text-xl font-bold tracking-tight group-hover:text-brand">{project.title}</h2>
+                  {project.summary ? <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{project.summary}</p> : null}
+                  <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
+                    <span>{project.event_date ? new Date(project.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Production archive"}</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-foreground">View project <ArrowUpRight className="h-3.5 w-3.5" /></span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
     </SiteShell>
   );
