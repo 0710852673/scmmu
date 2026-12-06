@@ -3,7 +3,7 @@ export type Role = (typeof ROLES)[number];
 export const PERMISSIONS = [
   "members.read", "members.write", "board.read", "board.write",
   "release_letters.read", "release_letters.write", "reports.export",
-  "incidents.read", "incidents.write", "content.review", "content.restore", "assistant.use",
+  "incidents.read", "incidents.write", "coverage.manage", "content.review", "content.restore", "assistant.use",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
@@ -11,7 +11,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   admin: [
     "members.read", "members.write", "board.read", "board.write",
     "release_letters.read", "release_letters.write", "reports.export",
-    "incidents.read", "incidents.write", "content.review", "content.restore", "assistant.use",
+    "incidents.read", "incidents.write", "coverage.manage", "content.review", "content.restore", "assistant.use",
   ],
   head: ["members.read", "board.read", "release_letters.read", "release_letters.write", "incidents.read", "content.review", "assistant.use"],
   tic: ["members.read", "board.read", "release_letters.read", "release_letters.write", "incidents.read", "content.review"],
