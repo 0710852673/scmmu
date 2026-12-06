@@ -333,7 +333,7 @@ function NavGroup({ label, items, currentPath, accent, searching }: { label: str
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.16em] transition-colors hover:bg-muted/70 ${accent ? "text-brand" : "text-muted-foreground"}`}
+        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.16em] transition-colors hover:bg-muted/70 ${accent ? "font-semibold text-muted-foreground" : "text-muted-foreground"}`}
       >
         <span>{label}</span>
         <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
