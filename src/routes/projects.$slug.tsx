@@ -21,7 +21,7 @@ function ProjectDetail() {
   const { data, isLoading, isError } = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
   const project = (data?.data ?? []).find((item) => item.slug === slug);
 
-  if (data && !project) throw notFound();
+  if (data && !data.error && !project) throw notFound();
 
   return (
     <SiteShell>
