@@ -64,8 +64,8 @@ function FirstLogin() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-background px-5 py-12">
-      <section className="w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-sm md:p-8">
+    <main className="site-app-shell grid min-h-screen place-items-center bg-background px-5 py-12">
+      <section className="sccmu-surface w-full max-w-md rounded-2xl border p-6 md:p-8">
         <LogoMark size={36} />
         <p className="mt-6 inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-primary">First login</p>
         <h1 className="mt-3 font-display text-3xl font-extrabold">Welcome{name ? `, ${name.split(" ")[0]}` : ""}!</h1>
