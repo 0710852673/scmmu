@@ -6,7 +6,7 @@ export function PortalPage({ title, eyebrow, description, action, children }: {
 }) {
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border bg-card/60 backdrop-blur sticky top-0 z-10">
+      <header className="portal-page-header sticky top-0 z-20 border-b backdrop-blur-xl">
         <div className="px-5 py-5 md:px-8 md:py-6 flex items-end justify-between gap-4 flex-wrap">
           <div className="min-w-0">
             {eyebrow ? (
@@ -22,7 +22,7 @@ export function PortalPage({ title, eyebrow, description, action, children }: {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="p-5 md:p-8"
+        className="portal-page-content mx-auto max-w-[1680px] p-4 md:p-7 xl:p-8"
       >
         {children}
       </motion.div>
@@ -47,7 +47,7 @@ export function Stat({ label, value, sub, icon: Icon, tone = "default" }: {
     <motion.div
       whileHover={{ y: -2 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className={`relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm`}
+      className="portal-stat-card relative overflow-hidden rounded-2xl border p-4 shadow-sm md:p-5"
     >
       <div className={`absolute inset-0 bg-gradient-to-br ${tones[tone]} opacity-100`} />
       <div className="relative">
@@ -64,7 +64,7 @@ export function Stat({ label, value, sub, icon: Icon, tone = "default" }: {
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-border bg-card p-6 shadow-sm ${className}`}>
+    <div className={`portal-glass-card rounded-2xl border p-5 shadow-sm md:p-6 ${className}`}>
       {children}
     </div>
   );
