@@ -1,6 +1,7 @@
 import {
   hasPermission,
   normalizeAuthorizationRole,
+  PERMISSIONS,
   type AuthorizationSubject,
   type Permission,
   type Role,
@@ -23,6 +24,7 @@ const ROLE_PRIORITY: Record<Role, number> = {
   head: 2,
   member: 1,
 };
+const VALID_PERMISSIONS = new Set<string>(PERMISSIONS);
 
 /**
  * Resolve permissions from the authenticated database session.
@@ -36,9 +38,12 @@ export async function getPortalAuthorization(context: PortalContext): Promise<Po
   if (roleError) throw new Error("Could not verify portal role.");
 
   const roles = [...new Set((roleRows ?? []).map((row: { role: string }) => row.role))];
+  // A database role row must never grant the owner identity. Super Admin is
+  // derived exclusively from the server-only owner UUID.
   const normalizedRoles = [...new Set(roles
+    .filter((role) => role !== "super_admin")
     .map((role) => normalizeAuthorizationRole(role))
-    .filter((role): role is Role => role !== null))]
+    .filter((role): role is Role => role !== null && role !== "super_admin"))]
     .sort((a, b) => ROLE_PRIORITY[b] - ROLE_PRIORITY[a]);
 
   const { data: assignments, error: assignmentError } = await context.supabase
@@ -52,20 +57,18 @@ export async function getPortalAuthorization(context: PortalContext): Promise<Po
     const role = assignment.permission_roles as { active?: boolean; permissions?: string[] } | null;
     if (!role?.active || !Array.isArray(role.permissions)) continue;
     for (const permission of role.permissions) {
-      if (typeof permission === "string" && /^[a-z][a-z0-9_.]{1,63}$/i.test(permission)) {
+      // Custom roles may grant only known application permissions. They cannot
+      // invent new capability keys or bypass the server's permission catalog.
+      if (typeof permission === "string" && VALID_PERMISSIONS.has(permission)) {
         customPermissions.add(permission);
       }
     }
   }
 
-  // The database app_role enum intentionally has no super_admin value. Keep the
-  // single owner identity in a server-only environment variable instead of a
-  // client-editable role row. The legacy role mapping remains unchanged.
   const configuredOwnerId = process.env.SCCMU_SUPER_ADMIN_USER_ID?.trim();
-  const isSuperAdmin = normalizedRoles.includes("super_admin") ||
-    Boolean(configuredOwnerId && configuredOwnerId === context.userId);
-  const effectiveRoles = isSuperAdmin && !normalizedRoles.includes("super_admin")
-    ? ["super_admin" as const, ...normalizedRoles]
+  const isSuperAdmin = Boolean(configuredOwnerId && configuredOwnerId === context.userId);
+  const effectiveRoles: Role[] = isSuperAdmin
+    ? ["super_admin", ...normalizedRoles]
     : normalizedRoles;
 
   return {
@@ -98,7 +101,6 @@ export async function requireLegacyAdministrator(context: PortalContext): Promis
   }
   return access;
 }
-
 
 /** Require the one server-configured owner account. Fails closed until configured. */
 export async function requireSuperAdmin(context: PortalContext): Promise<PortalAuthorization> {
