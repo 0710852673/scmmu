@@ -82,7 +82,7 @@ export function SiteFooter() {
 
         <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-media-foreground/20 pt-6 text-[11px] uppercase tracking-[0.18em] text-media-muted md:flex-row md:items-center">
           <span>© {new Date().getFullYear()} Sivali Central College Media Unit</span>
-          <span>Built by students. For the school.</span>
+          <span>Designed &amp; developed by Shehara Geeneth</span>
         </div>
       </div>
     </footer>
