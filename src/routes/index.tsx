@@ -9,7 +9,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { Button } from "@/components/ui/button";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import {
-  getGallery, getProjects, getSiteStats, getBoardMembers, getUpcomingEvents, getSiteSettings,
+  getProjects, getSiteStats, getBoardMembers, getUpcomingEvents, getSiteSettings,
 } from "@/lib/public-data.functions";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 
@@ -46,7 +46,6 @@ const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } };
 const stagger = { visible: { transition: { staggerChildren: 0.07 } } };
 
 function Home() {
-  const gallery = useQuery({ queryKey: ["gallery"], queryFn: () => getGallery() });
   const stats = useQuery({ queryKey: ["site-stats"], queryFn: () => getSiteStats() });
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
   const board = useQuery({ queryKey: ["board-members"], queryFn: () => getBoardMembers() });
@@ -57,9 +56,9 @@ function Home() {
   const featured = (projects.data?.data ?? []).filter((p) => p.is_featured).slice(0, 6);
   const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
   const upcoming = (events.data?.data ?? []).slice(0, 4);
-  const heroImage = projectsList.find((project) => project.cover_image)?.cover_image ?? gallery.data?.data?.[0]?.image_url;
-  const heroTitle = settings.data?.hero_title ?? "Every frame of school life — told by students.";
-  const heroSub = settings.data?.hero_subtitle ?? "Photography, video, live broadcast and storytelling for Sivali Central College.";
+  const heroImage = "/images/sccmu-cinematic-hero.webp";
+  const heroTitle = settings.data?.hero_title ?? "Capturing moments. Creating impact.";
+  const heroSub = settings.data?.hero_subtitle ?? "SCCMU is the media force behind the events, stories and achievements of Sivali Central College.";
 
   const liveStats = s ? [
     { icon: Calendar, label: "Events covered", value: s.events_covered ?? 0, suffix: "+" },
@@ -72,40 +71,61 @@ function Home() {
 
   return (
     <SiteShell>
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-border">
-        {heroImage ? <><img src={heroImage} alt="SCCMU published production" className="absolute inset-0 h-full w-full object-cover" /><div className="absolute inset-0 bg-media/75" /></> : null}
-        <div className={`relative mx-auto max-w-7xl px-6 py-16 md:px-8 md:py-24 ${heroImage ? "text-media-foreground" : "text-foreground"}`}>
-          <motion.div initial="hidden" animate="visible" variants={stagger} className="max-w-4xl text-left">
-            <motion.div variants={fadeUp} transition={{ duration: 0.6 }}
-              className="inline-flex max-w-full items-center gap-2.5 text-xs font-semibold">
-              <span className="relative flex h-2 w-2">
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
-              </span>
-              OFFICIAL SITE OF SIVALI CENTRAL COLLEGE MEDIA UNIT
+      {/* CINEMATIC HERO */}
+      <section className="relative isolate min-h-[680px] overflow-hidden border-b border-border bg-[#090a0e] text-white md:min-h-[760px]">
+        <img
+          src={heroImage}
+          alt="A student camera operator filming a live school production"
+          fetchPriority="high"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[58%_center]"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(5,6,10,0.96)_0%,rgba(5,6,10,0.84)_34%,rgba(5,6,10,0.34)_68%,rgba(5,6,10,0.20)_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(5,6,10,0.78)_0%,transparent_42%)]" />
+        <div className="mx-auto flex min-h-[680px] max-w-7xl flex-col justify-center px-6 pb-28 pt-24 md:min-h-[760px] md:px-8 md:pb-36">
+          <motion.div initial="hidden" animate="visible" variants={stagger} className="max-w-2xl text-left">
+            <motion.div variants={fadeUp} transition={{ duration: 0.55 }}
+              className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/75">
+              <span className="h-px w-8 bg-brand" />
+              Sivali Central College · Media Unit
             </motion.div>
-
-            <motion.h1 variants={fadeUp} transition={{ duration: 0.7 }}
-              className="mt-7 text-4xl font-extrabold leading-[1.12] md:text-6xl min-h-[1.04em]">
-              Sivali Central College<br className="hidden sm:block" /> Media Unit
+            <motion.h1 variants={fadeUp} transition={{ duration: 0.65 }}
+              className="mt-7 max-w-[13ch] text-5xl font-extrabold leading-[1.02] tracking-tight md:text-7xl lg:text-[5.4rem]">
+              Capturing moments.<br />Creating <span className="text-brand">impact.</span>
             </motion.h1>
-
-            <motion.p variants={fadeUp} transition={{ duration: 0.7 }}
-              className={`mt-7 max-w-2xl text-base leading-relaxed md:text-lg min-h-[1.5em] ${heroImage ? "text-media-foreground" : "text-muted-foreground"}`}>
-              {settings.isLoading ? "" : <>{heroTitle}<br />{heroSub}</>}
+            <motion.p variants={fadeUp} transition={{ duration: 0.65 }}
+              className="mt-7 max-w-xl text-base leading-relaxed text-white/78 md:text-lg">
+              {settings.isLoading ? "The student media team behind the events, stories and achievements of Sivali Central College." : heroSub}
             </motion.p>
-
-            <motion.div variants={fadeUp} transition={{ duration: 0.7 }}
-              className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/projects" className="group inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/25 transition-all hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5">
-                See our work <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <motion.div variants={fadeUp} transition={{ duration: 0.65 }} className="mt-9 flex flex-wrap items-center gap-3">
+              <Link to="/projects" className="group inline-flex items-center gap-3 rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+                Explore productions <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <Link to="/book" className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-7 py-3.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors">
-                Request coverage
+              <Link to="/book" className="inline-flex items-center gap-3 rounded-full border border-white/30 bg-white/[0.07] px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-white/55 hover:bg-white/[0.12]">
+                Request coverage <Calendar className="h-4 w-4" />
               </Link>
             </motion.div>
-
           </motion.div>
+          <div className="absolute inset-x-6 bottom-8 mx-auto max-w-7xl md:inset-x-8">
+            <div className="mb-4 flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-white/55">
+              <span className="h-px flex-1 bg-white/15" />
+              What we do
+              <span className="h-px flex-1 bg-white/15" />
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+              {[
+                { icon: Radio, label: "Live Broadcasting" },
+                { icon: Camera, label: "Photography" },
+                { icon: Video, label: "Videography" },
+                { icon: Tv, label: "Audio & Lighting" },
+                { icon: Sparkles, label: "Creative Production" },
+              ].map((service) => (
+                <div key={service.label} className="flex items-center justify-center gap-2 border border-white/10 bg-black/20 px-3 py-3 text-center text-xs font-medium text-white/85 backdrop-blur-md sm:justify-start sm:px-4">
+                  <service.icon className="h-4 w-4 shrink-0 text-brand" />
+                  <span>{service.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
