@@ -415,3 +415,82 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Responsive layout safeguards: keep route content fluid and prevent child overflow. */
+.portal-app-shell,
+.portal-app-shell > main,
+.portal-page-content,
+.site-app-shell,
+.site-app-shell main {
+  min-width: 0;
+  max-width: 100%;
+}
+.portal-page-content {
+  width: 100%;
+}
+.portal-page-content > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.portal-page-content :where(.grid, .flex) {
+  min-width: 0;
+}
+.portal-page-content :where(input, textarea, select, button) {
+  max-width: 100%;
+}
+.portal-page-content :where(pre, code) {
+  overflow-wrap: anywhere;
+}
+.portal-page-content :where(img, video, iframe) {
+  max-width: 100%;
+}
+.portal-page-content :where(.overflow-x-auto, .sccmu-table-wrap) {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 1023px) {
+  .portal-page-header {
+    position: relative;
+  }
+  .portal-page-header > div {
+    min-width: 0;
+  }
+}
+@media (max-width: 767px) {
+  .portal-page-content {
+    padding: 1rem;
+  }
+  .portal-page-header > div {
+    padding: 1rem;
+  }
+  .portal-page-header h1 {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+  .portal-page-content :where(.flex.items-center.justify-between) {
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+  .portal-page-content :where(.sccmu-dialog, [role="dialog"]) {
+    width: calc(100vw - 1rem);
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .portal-page-content :where(button, [role="button"]) {
+    min-height: 2.75rem;
+  }
+}
+@media (max-width: 420px) {
+  .portal-mobile-header {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+  .portal-page-content {
+    padding-left: .875rem;
+    padding-right: .875rem;
+  }
+}
