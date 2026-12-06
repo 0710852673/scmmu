@@ -230,7 +230,12 @@ function PortalLayout() {
         </div>
       </Link>
 
-      <nav className="flex-1 space-y-4 overflow-y-auto p-3 text-sm">\n        <label className="portal-nav-search mx-1 flex items-center gap-2 rounded-xl px-3 py-2.5">\n          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />\n          <input value={navQuery} onChange={(event) => setNavQuery(event.target.value)} placeholder="Find a page…" aria-label="Find a portal page" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground" />\n          {navQuery && <button type="button" onClick={() => setNavQuery("")} aria-label="Clear navigation search" className="text-xs text-muted-foreground">Clear</button>}\n        </label>
+      <nav className="flex-1 space-y-4 overflow-y-auto p-3 text-sm">
+        <label className="portal-nav-search mx-1 flex items-center gap-2 rounded-xl px-3 py-2.5">
+          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <input value={navQuery} onChange={(event) => setNavQuery(event.target.value)} placeholder="Find a page…" aria-label="Find a portal page" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground" />
+          {navQuery && <button type="button" onClick={() => setNavQuery("")} aria-label="Clear navigation search" className="text-xs text-muted-foreground">Clear</button>}
+        </label>
         {visibleGroups.map((g) => (
           <NavGroup key={g.label} label={g.label} items={g.items} currentPath={loc.pathname} accent={g.accent} searching={!!query} />
         ))}
