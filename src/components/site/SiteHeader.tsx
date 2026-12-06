@@ -34,7 +34,7 @@ export function SiteHeader() {
       }`}
     >
       <a href="#site-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-3">Skip to content</a>
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3 md:px-8 xl:flex xl:justify-between">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3 md:px-8 lg:flex lg:justify-between">
         <Link to="/" className="flex items-center" aria-label="SCCMU home">
           <LogoWordmark />
         </Link>
