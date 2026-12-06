@@ -30,7 +30,7 @@ export function SiteHeader() {
   return (
     <header
       className={`site-header sticky top-0 z-50 w-full transition-all ${
-        scrolled ? "border-b border-border bg-background/85 backdrop-blur-xl" : "border-b border-transparent bg-background/50 backdrop-blur"
+        scrolled ? "border-b border-border/70" : "border-b border-white/10"
       }`}
     >
       <a href="#site-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-3">Skip to content</a>
@@ -39,7 +39,7 @@ export function SiteHeader() {
           <LogoWordmark />
         </Link>
 
-        <nav className="hidden items-center gap-1 xl:flex">
+        <nav className="hidden items-center gap-0.5 lg:flex">
           {nav.map((n) => (
             <Link
               key={n.to}
@@ -53,19 +53,19 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link to="/search" aria-label="Search" className="hidden xl:inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground/70 hover:bg-muted">
+          <Link to="/search" aria-label="Search" className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground/70 hover:bg-muted">
             <Search className="h-4 w-4" />
           </Link>
           <ThemeToggle />
           <Link
             to="/auth"
-            className="hidden xl:inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+            className="hidden lg:inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
           >
             Member Sign in
           </Link>
           <Link
             to="/book"
-            className="hidden xl:inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm shadow-brand/20 hover:opacity-95 transition-opacity"
+            className="hidden lg:inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm shadow-brand/20 hover:opacity-95 transition-opacity"
           >
             Book Coverage
           </Link>
@@ -74,7 +74,7 @@ export function SiteHeader() {
             onClick={() => setOpen((v) => !v)}
             aria-label="Open navigation"
             aria-expanded={open}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border xl:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border lg:hidden"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </Button>
