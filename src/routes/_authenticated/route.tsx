@@ -179,7 +179,8 @@ function PortalLayout() {
   const moduleItems = MODULE_NAV.filter((item) => canAccessPortalModule(roles, item.to));
 
   if (isAdmin) {
-    groups.push({ label: "MY SCCMU", items: MEMBER_NAV });
+    groups.push({ label: "OVERVIEW", items: [MEMBER_NAV[0]] });
+    groups.push({ label: "MY SCCMU", items: MEMBER_NAV.slice(1) });
     ADMIN_NAV_GROUPS.forEach((group) => groups.push({
       ...group,
       accent: true,
