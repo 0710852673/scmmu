@@ -96,6 +96,10 @@ export const PERMISSION_GROUPS: { group: string; items: { key: string; label: st
     ],
   },
   {
+    group: "Reports",
+    items: [{ key: "reports.export", label: "Export approved operational reports" }],
+  },
+  {
     group: "Review",
     items: [
       { key: "content.submit_review", label: "Submit content for review" },
