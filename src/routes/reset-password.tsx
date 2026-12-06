@@ -59,8 +59,8 @@ function ResetPassword() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-background px-5 py-12">
-      <section className="w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-sm md:p-8">
+    <main className="site-app-shell grid min-h-screen place-items-center bg-background px-5 py-12">
+      <section className="sccmu-surface w-full max-w-md rounded-2xl border p-6 md:p-8">
         <Link to="/" aria-label="SCCMU home"><LogoMark size={36} /></Link>
         <h1 className="mt-8 font-display text-3xl font-extrabold">Set a new password</h1>
         <p className="mt-2 text-sm text-muted-foreground">Choose a secure password for your member portal account.</p>
