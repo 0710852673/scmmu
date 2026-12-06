@@ -84,8 +84,8 @@ export function AdminEditor<T extends { id: string | number }>({
   const showForm = creating || editingId != null;
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      <div className="flex items-center justify-between">
+    <div className="w-full min-w-0 space-y-6">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-muted-foreground">{rows.length} {title.toLowerCase()}</div>
         {!showForm && canCreate && (
           <button onClick={startCreate}
@@ -119,9 +119,9 @@ export function AdminEditor<T extends { id: string | number }>({
       <div className="space-y-3">
         {rows.map((r) => (
           <div key={String(r.id)}
-            className="rounded-2xl border border-border bg-card p-4 flex items-center gap-4">
+            className="flex min-w-0 flex-col items-stretch gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:gap-4">
             <div className="flex-1 min-w-0">{renderRow(r)}</div>
-            <div className="flex gap-1.5 shrink-0">
+            <div className="flex shrink-0 justify-end gap-1.5 sm:justify-start">
               {canEdit && <button onClick={() => startEdit(r)}
                 className="rounded-full border border-border p-2 hover:bg-muted" title="Edit">
                 <Pencil className="h-3.5 w-3.5" />
