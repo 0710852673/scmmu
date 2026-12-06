@@ -333,3 +333,43 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   .site-nav-link, .sccmu-control, .sccmu-table tbody tr { transition: none !important; }
 }
+
+
+/* Consistent native fields used by legacy route forms and admin tools. */
+:where(main, .site-app-shell) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:where(main, .site-app-shell) textarea,
+:where(main, .site-app-shell) select {
+  border-color: color-mix(in oklab, var(--border) 90%, transparent);
+  border-radius: .8rem;
+  background-color: color-mix(in oklab, var(--card) 82%, transparent);
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+:where(main, .site-app-shell) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+:where(main, .site-app-shell) textarea:focus,
+:where(main, .site-app-shell) select:focus {
+  border-color: color-mix(in oklab, var(--brand) 58%, var(--border));
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 12%, transparent);
+}
+.portal-page-content {
+  width: 100%;
+}
+.portal-page-content > * { min-width: 0; }
+.portal-page-content :where(table) { max-width: 100%; }
+.portal-page-content :where(th) {
+  color: var(--muted-foreground);
+  font-size: .68rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.portal-page-content :where(td, th) { vertical-align: middle; }
+.portal-page-content :where(form) { min-width: 0; }
+.portal-page-content :where(input, textarea, select) { max-width: 100%; }
+@media (max-width: 767px) {
+  .portal-page-content { padding-left: 1rem; padding-right: 1rem; }
+  .portal-page-header > div { align-items: flex-start; }
+  .portal-page-header h1 { font-size: clamp(1.55rem, 7vw, 2.25rem); line-height: 1.12; }
+  .site-page-heading h1 { font-size: clamp(2.25rem, 10vw, 4rem); line-height: 1.05; }
+  .site-app-shell form { min-width: 0; }
+}
