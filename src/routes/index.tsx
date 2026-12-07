@@ -57,7 +57,7 @@ function Home() {
   const featured = (projects.data?.data ?? []).filter((p) => p.is_featured).slice(0, 6);
   const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
   const upcoming = (events.data?.data ?? []).slice(0, 4);
-  const heroImage = "/sccmu-cinematic-hero.webp";
+  const heroImage = gallery.data?.data?.find((item) => item.image_url && item.media_type !== "video")?.image_url ?? "/sccmu-cinematic-hero.webp";
   const heroTitle = settings.data?.hero_title ?? "Capturing moments. Creating impact.";
   const heroSub = settings.data?.hero_subtitle ?? "SCCMU is the media force behind the events, stories and achievements of Sivali Central College.";
 
