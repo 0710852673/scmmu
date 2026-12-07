@@ -7,7 +7,9 @@
 - [x] Operational incident register and privacy-safe diagnostics contracts.
 - [x] Role-scoped report exports with field allowlists and CSV formula-injection protection.
 - [x] Notification submission verification, idempotency, retryable claims, and portal-only content-submission delivery.
-- [x] AI Coordinator server functions and portal workspace, role-scoped topics, verified context summaries, administrator daily briefing, audit metadata, and read-only boundaries.
+- [x] AI Coordinator server functions and portal workspace, role-scoped summaries for events, pending content, incidents, leadership/handover, and coverage; section heads see only their own assignments.
+- [x] Administrator daily briefing includes leadership continuity indicators, returns only the generated summary and aggregate counts, and is not coupled to Telegram.
+- [x] AI usage attempts are audited with minimal metadata and bounded per-user request limits; response timestamps identify the verified context time.
 - [x] AI caption image input restricted to the configured HTTPS Supabase Storage origin.
 - [x] Booking status/delete server mutations with input validation, role checks, audit logging, UI integration, and persisted-status notification verification.
 - [x] Custom permission-role administration restricted to the server-configured Super Admin; creation, assignment, deletion, and removal are audited.
