@@ -7,7 +7,7 @@ import {
   Trophy, Megaphone, Users, BookmarkCheck, FolderKanban, Mail, ImagePlus,
   LogOut, Settings, Shield, ChevronRight, Menu, X, CheckSquare, MailPlus, KeyRound,
   Bell, Radio, Briefcase, BadgeCheck, History, Trash2, Activity,
-  Wallet, FileSpreadsheet, ShieldAlert, UsersRound, ChevronDown, Search,
+  Wallet, FileSpreadsheet, ShieldAlert, UsersRound, ChevronDown, Search, Bot,
 } from "lucide-react";
 import { ThemeToggle } from "@/lib/theme";
 import { getSiteSettings } from "@/lib/public-data.functions";
@@ -203,6 +203,11 @@ function PortalLayout() {
   if (!isAdmin && moduleItems.length) groups.push({ label: "MANAGEMENT", items: moduleItems, accent: true });
 
   const customItems: NavItem[] = [];
+  const assistantRoles = access.data?.roles ?? [];
+  const canUseAssistant =
+    assistantRoles.some((role) => ["administrator", "section_head", "executive_board", "super_admin"].includes(role)) ||
+    hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["assistant.use"]);
+  if (canUseAssistant) customItems.push({ to: "/portal/assistant", label: "AI Coordinator", icon: Bot });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["gallery.create", "gallery.edit", "gallery.publish", "gallery.delete"])) customItems.push({ to: "/portal/admin/gallery", label: "Gallery workspace", icon: ImagePlus });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["projects.create", "projects.edit", "projects.publish", "projects.delete"])) customItems.push({ to: "/portal/admin/projects", label: "Projects workspace", icon: FolderKanban });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["announcements.create", "announcements.publish"])) customItems.push({ to: "/portal/announcements", label: "Announcements workspace", icon: Megaphone });
