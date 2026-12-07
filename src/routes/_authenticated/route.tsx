@@ -17,6 +17,7 @@ import { canAccessPortalModule, type PortalModulePath } from "@/lib/portal-modul
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { getPermissionAdminAccess } from "@/lib/security/permissions.functions";
+import { getAssistantWorkspaceAccess } from "@/lib/assistant/assistant.functions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -146,6 +147,12 @@ function PortalLayout() {
     retry: false,
     staleTime: 5 * 60_000,
   });
+  const assistantWorkspaceAccess = useQuery({
+    queryKey: ["assistant-workspace-access", user.id],
+    queryFn: () => getAssistantWorkspaceAccess(),
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
 
   const unread = useQuery({
     queryKey: ["notifications-unread", user.id],
@@ -212,11 +219,9 @@ function PortalLayout() {
   if (permissionAdminAccess.data?.ok) {
     customItems.push({ to: "/portal/admin/permissions", label: "Roles & Permissions", icon: Shield });
   }
-  const assistantRoles = access.data?.roles ?? [];
-  const canUseAssistant =
-    assistantRoles.some((role) => ["administrator", "section_head", "executive_board", "super_admin"].includes(role)) ||
-    hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["assistant.use"]);
-  if (canUseAssistant) customItems.push({ to: "/portal/assistant", label: "AI Coordinator", icon: Bot });
+  if (assistantWorkspaceAccess.data?.allowed) {
+    customItems.push({ to: "/portal/assistant", label: "AI Coordinator", icon: Bot });
+  }
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["gallery.create", "gallery.edit", "gallery.publish", "gallery.delete"])) customItems.push({ to: "/portal/admin/gallery", label: "Gallery workspace", icon: ImagePlus });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["projects.create", "projects.edit", "projects.publish", "projects.delete"])) customItems.push({ to: "/portal/admin/projects", label: "Projects workspace", icon: FolderKanban });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["announcements.create", "announcements.publish"])) customItems.push({ to: "/portal/announcements", label: "Announcements workspace", icon: Megaphone });
