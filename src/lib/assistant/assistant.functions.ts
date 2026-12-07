@@ -282,6 +282,21 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
 
     const key = process.env.LOVABLE_API_KEY;
     if (!key) return { ok: false as const, error: "AI service is not configured.", counts, asOf: today, through };
+    const rateWindow = new Date(Date.now() - 60 * 60_000).toISOString();
+    const { count: recentBriefings, error: rateError } = await supabaseAdmin
+      .from("activity_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("actor_id", context.userId)
+      .eq("action", "assistant.daily_briefing_attempt")
+      .gte("created_at", rateWindow);
+    if (rateError || recentBriefings === null) throw new Error("Briefing usage limit could not be checked.");
+    if (recentBriefings >= 5) throw new Error("Daily briefing limit reached. Please try again later.");
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "assistant.daily_briefing_attempt",
+      entity: "assistant",
+      summary: "SCCMU daily briefing request started",
+      meta: { as_of: today },
+    });
     const gateway = createLovableAiGatewayProvider(key);
     const result = await generateText({
       model: gateway("google/gemini-2.5-flash"),
