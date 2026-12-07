@@ -8,12 +8,9 @@ import { askSccmuAssistant, generateSccmuDailyBriefing, getAssistantWorkspaceAcc
 
 export const Route = createFileRoute("/_authenticated/portal/assistant")({
   beforeLoad: async () => {
-    try {
-      const assistantAccess = await getAssistantWorkspaceAccess();
-      return { assistantAccess };
-    } catch {
-      throw redirect({ to: "/portal" });
-    }
+    const assistantAccess = await getAssistantWorkspaceAccess();
+    if (!assistantAccess.allowed) throw redirect({ to: "/portal" });
+    return { assistantAccess };
   },
   component: AssistantPage,
 });
