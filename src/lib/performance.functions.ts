@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireLegacyAdministrator, requirePortalPermission } from "@/lib/security/authorization.server";
+import { recordActivity } from "@/lib/audit.server";
 
 /* ───────────────────────── guards ───────────────────────── */
 
@@ -260,10 +261,16 @@ export const saveAward = createServerFn({ method: "POST" })
       criteria: data.criteria || null,
       points_threshold: data.points_threshold ?? null,
     };
-    const { error } = data.id
-      ? await supabaseAdmin.from("achievements").update(row).eq("id", data.id)
-      : await supabaseAdmin.from("achievements").insert(row);
-    if (error) throw new Error(error.message);
+    const { data: saved, error } = data.id
+      ? await supabaseAdmin.from("achievements").update(row).eq("id", data.id).select("id").single()
+      : await supabaseAdmin.from("achievements").insert(row).select("id").single();
+    if (error || !saved) throw new Error("Could not save achievement definition.");
+    await recordActivity(supabaseAdmin as any, context.userId, {
+      action: data.id ? "achievement.updated" : "achievement.created",
+      entity: "achievement",
+      entity_id: saved.id,
+      summary: data.id ? "Achievement definition updated" : "Achievement definition created",
+    });
     return { ok: true };
   });
 
@@ -274,8 +281,15 @@ export const deleteAward = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("member_achievements").delete().eq("achievement_id", data.id);
-    const { error } = await supabaseAdmin.from("achievements").delete().eq("id", data.id);
-    if (error) throw new Error(error.message);
+    const { data: deleted, error } = await supabaseAdmin.from("achievements").delete()
+      .eq("id", data.id).select("id").maybeSingle();
+    if (error || !deleted) throw new Error("Could not delete achievement definition.");
+    await recordActivity(supabaseAdmin as any, context.userId, {
+      action: "achievement.deleted",
+      entity: "achievement",
+      entity_id: deleted.id,
+      summary: "Achievement definition deleted",
+    });
     return { ok: true };
   });
 
@@ -294,14 +308,21 @@ export const grantAward = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await requirePortalPermission(context, "members.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("member_achievements").insert({
+    const { data: awarded, error } = await supabaseAdmin.from("member_achievements").insert({
       user_id: data.user_id,
       achievement_id: data.achievement_id,
       season: data.season || null,
       note: data.note || null,
       awarded_by: context.userId,
+    }).select("id").single();
+    if (error || !awarded) throw new Error("Could not grant award.");
+    await recordActivity(supabaseAdmin as any, context.userId, {
+      action: "award.granted",
+      entity: "member_achievement",
+      entity_id: awarded.id,
+      summary: "Member award granted",
+      meta: { target_user_id: data.user_id, achievement_id: data.achievement_id },
     });
-    if (error) throw new Error(error.message);
     await supabaseAdmin.from("notifications").insert({
       user_id: data.user_id,
       title: "You earned an award",
@@ -319,8 +340,16 @@ export const revokeAward = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await requirePortalPermission(context, "members.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("member_achievements").delete().eq("id", data.id);
-    if (error) throw new Error(error.message);
+    const { data: removed, error } = await supabaseAdmin.from("member_achievements").delete()
+      .eq("id", data.id).select("id,user_id,achievement_id").maybeSingle();
+    if (error || !removed) throw new Error("Could not revoke award.");
+    await recordActivity(supabaseAdmin as any, context.userId, {
+      action: "award.revoked",
+      entity: "member_achievement",
+      entity_id: removed.id,
+      summary: "Member award revoked",
+      meta: { target_user_id: removed.user_id, achievement_id: removed.achievement_id },
+    });
     return { ok: true };
   });
 
@@ -365,6 +394,12 @@ export const runAutoAwards = createServerFn({ method: "POST" })
           body: "You reached a points milestone and an award was added to your record.",
         })),
       );
+      await recordActivity(supabaseAdmin as any, context.userId, {
+        action: "awards.auto_granted",
+        entity: "member_achievement",
+        summary: "Threshold-based awards granted",
+        meta: { count: inserts.length },
+      });
     }
     return { granted: inserts.length };
   });
