@@ -38,12 +38,14 @@ function AssistantPage() {
   const isAdministrator = roles.includes("administrator") || assistantAccess.isSuperAdmin;
   const canReview = assistantAccess.normalizedRoles.some((role) => ["admin", "head"].includes(role)) ||
     assistantAccess.customPermissions.includes("content.review");
+  const canViewCoverage = isAdministrator || assistantAccess.normalizedRoles.includes("head") ||
+    assistantAccess.customPermissions.includes("coverage.manage");
   const canViewIncidents = assistantAccess.normalizedRoles.some((role) => ["super_admin", "admin", "head", "tic"].includes(role)) ||
     assistantAccess.customPermissions.includes("incidents.read");
   const canViewLeadership = assistantAccess.normalizedRoles.some((role) => ["super_admin", "admin", "head", "tic", "member"].includes(role)) ||
     assistantAccess.customPermissions.includes("board.read");
   const availableTopics = TOPICS
-    .filter((item) => item.value !== "coverage_overview" || isAdministrator)
+    .filter((item) => item.value !== "coverage_overview" || canViewCoverage)
     .filter((item) => item.value !== "pending_content" || canReview)
     .filter((item) => item.value !== "open_incidents" || canViewIncidents)
     .filter((item) => item.value !== "leadership_status" || canViewLeadership);
