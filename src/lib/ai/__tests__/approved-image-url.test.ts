@@ -13,6 +13,7 @@ describe("approved AI image URL boundary", () => {
   it("rejects external hosts, insecure URLs, credentials and non-storage paths", () => {
     for (const value of [
       "https://attacker.example/photo.webp",
+      "https://sccmu-project.supabase.co:8443/storage/v1/object/public/photo.webp",
       "http://sccmu-project.supabase.co/storage/v1/object/public/photo.webp",
       "https://user:pass@sccmu-project.supabase.co/storage/v1/object/public/photo.webp",
       "https://sccmu-project.supabase.co/rest/v1/profiles",
