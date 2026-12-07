@@ -14,6 +14,7 @@ async function assertAdmin(ctx: { supabase: any; userId: string }) {
 }
 
 const ELITE = ["administrator", "tic", "section_head", "executive_board"];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type PerformanceRow = {
   id: string;
@@ -280,9 +281,16 @@ export const deleteAward = createServerFn({ method: "POST" })
 
 export const grantAward = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (d: { user_id: string; achievement_id: string; season?: string | null; note?: string | null }) => d,
-  )
+  .inputValidator((d: { user_id: string; achievement_id: string; season?: string | null; note?: string | null }) => {
+    if (!UUID_PATTERN.test(d?.user_id ?? "") || !UUID_PATTERN.test(d?.achievement_id ?? "")) {
+      throw new Error("Choose a valid member and award.");
+    }
+    const season = d.season?.trim() || null;
+    const note = d.note?.trim() || null;
+    if (season && season.length > 40) throw new Error("Season label is too long.");
+    if (note && note.length > 500) throw new Error("Award note is too long.");
+    return { ...d, season, note };
+  })
   .handler(async ({ data, context }) => {
     await requirePortalPermission(context, "members.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -304,7 +312,10 @@ export const grantAward = createServerFn({ method: "POST" })
 
 export const revokeAward = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => d)
+  .inputValidator((d: { id: string }) => {
+    if (!UUID_PATTERN.test(d?.id ?? "")) throw new Error("Invalid award ID.");
+    return d;
+  })
   .handler(async ({ data, context }) => {
     await requirePortalPermission(context, "members.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -362,7 +373,11 @@ export const runAutoAwards = createServerFn({ method: "POST" })
 
 export const listContributionQueue = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { status?: string } | undefined) => d ?? {})
+  .inputValidator((d: { status?: string } | undefined) => {
+    const status = d?.status ?? "all";
+    if (!["all", "pending", "approved", "rejected"].includes(status)) throw new Error("Invalid contribution status.");
+    return { status };
+  })
   .handler(async ({ data, context }) => {
     await requirePortalPermission(context, "content.review");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -390,9 +405,13 @@ export const listContributionQueue = createServerFn({ method: "GET" })
 
 export const reviewContribution = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (d: { id: string; status: "approved" | "rejected" | "pending"; review_note?: string | null }) => d,
-  )
+  .inputValidator((d: { id: string; status: "approved" | "rejected" | "pending"; review_note?: string | null }) => {
+    if (!UUID_PATTERN.test(d?.id ?? "")) throw new Error("Invalid contribution ID.");
+    if (!["approved", "rejected", "pending"].includes(d.status)) throw new Error("Invalid review status.");
+    const review_note = d.review_note?.trim() || null;
+    if (review_note && review_note.length > 500) throw new Error("Review note is too long.");
+    return { ...d, review_note };
+  })
   .handler(async ({ data, context }) => {
     await requirePortalPermission(context, "content.review");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
