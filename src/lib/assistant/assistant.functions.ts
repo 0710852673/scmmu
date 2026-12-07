@@ -148,7 +148,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
       await requirePortalPermission(context, "board.read");
       const [terms, assignments, profiles] = await Promise.all([
         supabaseAdmin.from("leadership_terms").select("id,academic_year,starts_on,ends_on,status").order("starts_on", { ascending: false }).limit(12),
-        supabaseAdmin.from("leadership_assignments").select("term_id,member_id,position,starts_on,ends_on").order("starts_on", { ascending: false }).limit(100),
+        supabaseAdmin.from("leadership_assignments").select("term_id,member_id,position,starts_on,ends_on,handover_from_assignment_id,handover_note").order("starts_on", { ascending: false }).limit(100),
         supabaseAdmin.from("profiles").select("id,full_name").limit(500),
       ]);
       if (terms.error || assignments.error || profiles.error) throw new Error("Could not load leadership overview.");
@@ -162,6 +162,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
           member_name: names.get(assignment.member_id) ?? "Member",
           starts_on: assignment.starts_on,
           ends_on: assignment.ends_on,
+          handover_recorded: Boolean(assignment.handover_from_assignment_id || assignment.handover_note),
         })),
       };
     }
