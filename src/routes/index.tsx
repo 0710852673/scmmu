@@ -116,7 +116,7 @@ function Home() {
           </div>
           <div className="relative order-first min-h-[300px] overflow-hidden sm:min-h-[420px] lg:order-last lg:min-h-[760px]">
             <img
-              src="/sccmu-cinematic-hero.webp"
+              src={heroImage}
               alt="SCCMU media production in action"
               fetchPriority="high"
               decoding="async"
