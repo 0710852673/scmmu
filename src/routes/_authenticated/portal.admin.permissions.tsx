@@ -9,11 +9,8 @@ import { Plus, Save, Trash2, ShieldCheck, UserPlus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/permissions")({
   beforeLoad: async () => {
-    try {
-      await getPermissionAdminAccess();
-    } catch {
-      throw redirect({ to: "/portal" });
-    }
+    const access = await getPermissionAdminAccess();
+    if (!access.ok) throw redirect({ to: "/portal" });
   },
   component: PermissionsPage,
 });
