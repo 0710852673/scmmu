@@ -2,35 +2,21 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireLegacyAdministrator, requirePortalPermission } from "@/lib/security/authorization.server";
 import { recordActivity } from "@/lib/audit.server";
-
-const BOOKING_STATUSES = ["contacted", "confirmed", "completed", "rejected"] as const;
-type BookingStatus = (typeof BOOKING_STATUSES)[number];
-
-function validateBookingId(id: unknown): string {
-  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) {
-    throw new Error("Invalid booking ID");
-  }
-  return id;
-}
+import { validateBookingId, validateBookingStatusInput } from "./booking-validation";
 
 export const updatePortalBookingStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string; status: BookingStatus; reason?: string }) => {
-    const id = validateBookingId(input?.id);
-    if (!BOOKING_STATUSES.includes(input.status)) throw new Error("Invalid booking status");
-    const reason = input.reason?.trim();
-    if (input.status === "rejected" && !reason) throw new Error("A rejection reason is required");
-    if (reason && reason.length > 500) throw new Error("Rejection reason is too long");
-    return { id, status: input.status, reason };
-  })
+  .inputValidator((input: { id: string; status: "contacted" | "confirmed" | "completed" | "rejected"; reason?: string }) =>
+    validateBookingStatusInput(input),
+  )
   .handler(async ({ data, context }) => {
     await requirePortalPermission(context, "coverage.manage");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const patch: Record<string, unknown> = {
       status: data.status,
+      rejection_reason: data.status === "rejected" ? data.reason : null,
       updated_at: new Date().toISOString(),
     };
-    if (data.status === "rejected") patch.rejection_reason = data.reason;
     const { data: row, error } = await (supabaseAdmin as any)
       .from("bookings")
       .update(patch)
