@@ -24,7 +24,7 @@
 - [ ] Universal route-by-route authorization review for legacy server functions. The route helper requires a server-derived actor; client-provided roles and permissions are never trusted.
 - [ ] Isolated-database migration validation remains required before any production activation.
 - [ ] Booking UI integration with the new contracts.
-- [ ] AI provider gateway, audit log, and Telegram bot configuration UI; no credentials or messages enabled.
+- [x] Added provider-neutral AI gateway and role-scoped operations briefing contracts with bounded input/output, fail-closed configuration, privacy redaction, and regression tests. Provider persistence/UI and external integrations remain disabled.
 - [ ] Lovable sync and role-by-role preview journeys.
 - [ ] UI integration pass: role-matched module navigation, responsive release-letter designer, consistent module states and feedback.
 - [ ] Visual polish and responsive verification in the existing Lovable project.
