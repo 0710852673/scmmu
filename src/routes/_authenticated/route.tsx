@@ -16,6 +16,7 @@ import { getPortalAccess, hasAnyPermission } from "@/lib/access";
 import { canAccessPortalModule, type PortalModulePath } from "@/lib/portal-modules";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { getPermissionAdminAccess } from "@/lib/security/permissions.functions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -115,7 +116,6 @@ const ADMIN_NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     { to: "/portal/admin/verification", label: "Verify Contributions", icon: BadgeCheck },
   ] },
   { label: "GOVERNANCE & SYSTEM", items: [
-    { to: "/portal/admin/permissions", label: "Roles & Permissions", icon: Shield },
     { to: "/portal/admin/activity", label: "Activity Log", icon: History },
     { to: "/portal/admin/trash", label: "Bin", icon: Trash2 },
     { to: "/portal/admin/health", label: "Health & Analytics", icon: Activity },
@@ -140,6 +140,12 @@ function PortalLayout() {
   });
   const access = useQuery({ queryKey: ["portal-access", user.id], queryFn: () => getPortalAccess(user.id) });
   const settings = useQuery({ queryKey: ["site-settings"], queryFn: () => getSiteSettings() });
+  const permissionAdminAccess = useQuery({
+    queryKey: ["permission-admin-access", user.id],
+    queryFn: () => getPermissionAdminAccess(),
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
 
   const unread = useQuery({
     queryKey: ["notifications-unread", user.id],
@@ -203,6 +209,9 @@ function PortalLayout() {
   if (!isAdmin && moduleItems.length) groups.push({ label: "MANAGEMENT", items: moduleItems, accent: true });
 
   const customItems: NavItem[] = [];
+  if (permissionAdminAccess.data?.ok) {
+    customItems.push({ to: "/portal/admin/permissions", label: "Roles & Permissions", icon: Shield });
+  }
   const assistantRoles = access.data?.roles ?? [];
   const canUseAssistant =
     assistantRoles.some((role) => ["administrator", "section_head", "executive_board", "super_admin"].includes(role)) ||
