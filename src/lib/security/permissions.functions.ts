@@ -12,6 +12,13 @@ function validatePermissionList(values: unknown): string[] {
   return permissions as string[];
 }
 
+export const getPermissionAdminAccess = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireSuperAdmin(context);
+    return { ok: true as const };
+  });
+
 export const savePermissionRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id?: string; key: string; name: string; description?: string | null; permissions: string[]; active: boolean }) => {
