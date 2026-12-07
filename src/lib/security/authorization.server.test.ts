@@ -28,6 +28,15 @@ afterEach(() => {
 });
 
 describe("server authorization resolution", () => {
+  it("deduplicates role strings without changing their normalized permissions", async () => {
+    const access = await getPortalAuthorization(context([
+      { role: "administrator" },
+      { role: "administrator" },
+      { role: "member" },
+    ]));
+    expect(access.roles).toEqual(["administrator", "member"]);
+    expect(access.normalizedRoles).toEqual(["admin", "member"]);
+  });
   it("never trusts a database super_admin role row", async () => {
     process.env.SCCMU_SUPER_ADMIN_USER_ID = "actual-owner";
     const access = await getPortalAuthorization(context([

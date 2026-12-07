@@ -9,6 +9,16 @@ import { usePublishRights, reviewFields, notifySubmitted } from "@/lib/review";
 import { REVIEW_CLASS, REVIEW_LABEL } from "@/lib/permissions";
 
 export const Route = createFileRoute("/_authenticated/portal/announcements")({
+  head: () => ({
+    meta: [
+      { title: "Announcements · SCCMU Portal" },
+      { name: "description", content: "SCCMU member announcements and staff publication review." },
+      { property: "og:title", content: "Announcements · SCCMU Portal" },
+      { property: "og:description", content: "SCCMU member announcements and staff publication review." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Announcements,
 });
 
@@ -100,8 +110,10 @@ function NewModal({ onClose, authorId, canPublish }: { onClose: () => void; auth
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+    // Announcements has review columns but no updated_at column.
+    const { updated_at: _updatedAt, ...review } = reviewFields(canPublish, authorId);
     const { data: created, error } = await supabase.from("announcements").insert({
-      title, body, pinned, author_id: authorId, ...reviewFields(canPublish, authorId),
+      title, body, pinned, author_id: authorId, ...review,
     }).select("id").single();
     setSaving(false);
     if (error || !created?.id) return toast.error(error?.message ?? "Announcement could not be confirmed.");
