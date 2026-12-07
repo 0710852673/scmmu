@@ -219,7 +219,7 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
     };
 
     const key = process.env.LOVABLE_API_KEY;
-    if (!key) return { ok: false as const, error: "AI service is not configured.", counts, snapshot };
+    if (!key) return { ok: false as const, error: "AI service is not configured.", counts, asOf: today, through };
     const gateway = createLovableAiGatewayProvider(key);
     const result = await generateText({
       model: gateway("google/gemini-2.5-flash"),
@@ -242,5 +242,5 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
       summary: "Generated SCCMU daily operations briefing",
       meta: { ...counts, as_of: today },
     });
-    return { ok: true as const, asOf: today, through, counts, summary: result.text, snapshot };
+    return { ok: true as const, asOf: today, through, counts, summary: result.text };
   });
