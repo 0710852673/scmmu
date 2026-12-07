@@ -25,6 +25,15 @@ const TOPICS = [
 ] as const;
 
 type Topic = (typeof TOPICS)[number]["value"];
+const BRIEFING_COUNT_LABELS: Record<string, string> = {
+  upcomingEvents: "Upcoming events",
+  activeBookings: "Active bookings",
+  openIncidents: "Open incidents",
+  pendingContent: "Pending content",
+  activeLeadershipTerms: "Active leadership terms",
+  activeLeadershipPositions: "Leadership positions",
+  positionsWithoutHandoverRecord: "Positions without a handover record",
+};
 
 function AssistantPage() {
   const [prompt, setPrompt] = useState("");
@@ -33,6 +42,7 @@ function AssistantPage() {
   const [answerAsOf, setAnswerAsOf] = useState<string | null>(null);
   const [briefing, setBriefing] = useState("");
   const [briefingDate, setBriefingDate] = useState("");
+  const [briefingCounts, setBriefingCounts] = useState<Record<string, number> | null>(null);
   const { assistantAccess } = Route.useRouteContext();
   const roles = assistantAccess.roles;
   const isAdministrator = roles.includes("administrator") || assistantAccess.isSuperAdmin;
@@ -73,6 +83,7 @@ function AssistantPage() {
       }
       setBriefing(result.summary);
       setBriefingDate(result.asOf);
+      setBriefingCounts(result.counts);
       toast.success("Daily briefing generated.");
     },
     onError: () => toast.error("Could not generate the daily briefing."),
@@ -164,6 +175,16 @@ function AssistantPage() {
             {briefing && (
               <div aria-live="polite" className="mt-5 rounded-xl border border-border bg-muted/30 p-4 sm:p-5">
                 <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Generated {briefingDate}</div>
+                {briefingCounts && (
+                  <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                    {Object.entries(briefingCounts).map(([key, value]) => (
+                      <div key={key} className="min-w-0 rounded-lg border border-border/70 bg-background/60 p-3">
+                        <div className="text-[9px] font-semibold leading-relaxed text-muted-foreground">{BRIEFING_COUNT_LABELS[key] ?? key}</div>
+                        <div className="mt-1 text-xl font-bold tabular-nums">{value}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div className="whitespace-pre-wrap break-words text-sm leading-7">{briefing}</div>
               </div>
             )}
