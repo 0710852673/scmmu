@@ -214,18 +214,22 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
     endDate.setDate(endDate.getDate() + 7);
     const through = endDate.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
 
-    const [events, bookings, incidents, projects, gallery, announcements] = await Promise.all([
+    const [events, bookings, incidents, projects, gallery, announcements, leadershipTerms, leadershipAssignments] = await Promise.all([
       supabaseAdmin.from("events").select("name,event_date,location").gte("event_date", today).lte("event_date", through).order("event_date").limit(20),
       supabaseAdmin.from("bookings").select("event_name,event_date,status,priority,assigned_divisions").in("status", ["new", "contacted", "under_discussion", "confirmed", "assigned", "in_progress"]).order("event_date").limit(30),
       (supabaseAdmin as any).from("operational_incidents").select("title,severity,status,created_at").in("status", ["open", "acknowledged"]).order("created_at", { ascending: false }).limit(20),
       supabaseAdmin.from("projects").select("title,created_at").eq("review_status", "pending").is("deleted_at", null).limit(20),
       supabaseAdmin.from("gallery_items").select("title,created_at").eq("review_status", "pending").is("deleted_at", null).limit(20),
       supabaseAdmin.from("announcements").select("title,created_at").eq("review_status", "pending").is("deleted_at", null).limit(20),
+      supabaseAdmin.from("leadership_terms").select("id,academic_year,starts_on,ends_on,status").order("starts_on", { ascending: false }).limit(12),
+      supabaseAdmin.from("leadership_assignments").select("term_id,position,handover_from_assignment_id,handover_note").limit(100),
     ]);
-    if (events.error || bookings.error || incidents.error || projects.error || gallery.error || announcements.error) {
+    if (events.error || bookings.error || incidents.error || projects.error || gallery.error || announcements.error || leadershipTerms.error || leadershipAssignments.error) {
       throw new Error("Could not assemble the SCCMU daily briefing.");
     }
 
+    const activeTermIds = new Set((leadershipTerms.data ?? []).filter((term) => term.status === "active").map((term) => term.id));
+    const activeLeadershipAssignments = (leadershipAssignments.data ?? []).filter((assignment) => activeTermIds.has(assignment.term_id));
     const snapshot = {
       asOf: today,
       through,
@@ -237,12 +241,27 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
         gallery: gallery.data ?? [],
         announcements: announcements.data ?? [],
       },
+      leadership: {
+        terms: (leadershipTerms.data ?? []).map((term) => ({
+          academic_year: term.academic_year,
+          starts_on: term.starts_on,
+          ends_on: term.ends_on,
+          status: term.status,
+        })),
+        activePositions: activeLeadershipAssignments.map((assignment) => ({
+          position: assignment.position,
+          handoverRecorded: Boolean(assignment.handover_from_assignment_id || assignment.handover_note),
+        })),
+      },
     };
     const counts = {
       upcomingEvents: snapshot.upcomingEvents.length,
       activeBookings: snapshot.activeBookings.length,
       openIncidents: snapshot.openIncidents.length,
       pendingContent: snapshot.pendingContent.projects.length + snapshot.pendingContent.gallery.length + snapshot.pendingContent.announcements.length,
+      activeLeadershipTerms: (leadershipTerms.data ?? []).filter((term) => term.status === "active").length,
+      activeLeadershipPositions: activeLeadershipAssignments.length,
+      handoverRecordsMissing: activeLeadershipAssignments.filter((assignment) => !assignment.handover_from_assignment_id && !assignment.handover_note).length,
     };
 
     const key = process.env.LOVABLE_API_KEY;
