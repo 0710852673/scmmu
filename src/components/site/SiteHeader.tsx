@@ -29,8 +29,8 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`site-header sticky top-0 z-50 w-full transition-all ${
-        scrolled ? "border-b border-border/70" : "border-b border-white/10"
+      className={`site-header sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 transition-all duration-300 ${
+        scrolled ? "border-b border-border/60 shadow-sm shadow-black/[0.03]" : "border-b border-border/30"
       }`}
     >
       <a href="#site-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-3">Skip to content</a>
