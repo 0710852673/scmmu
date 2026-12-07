@@ -14,13 +14,13 @@ import { createLovableAiGatewayProvider } from "../ai-gateway.server";
 
 const AssistantInput = z.object({
   prompt: z.string().trim().min(1).max(2000),
-  topic: z.enum(["procedures", "upcoming_events", "pending_content", "coverage_overview"]).default("procedures"),
+  topic: z.enum(["procedures", "upcoming_events", "pending_content", "coverage_overview", "open_incidents", "leadership_status"]).default("procedures"),
 });
 
 const ROLE_TOPICS = {
   super_admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "security and permissions"],
-  admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events"],
-  head: ["SCCMU procedures", "department coordination", "content review", "upcoming events", "event production"],
+  admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "open incidents", "leadership status"],
+  head: ["SCCMU procedures", "department coordination", "content review", "upcoming events", "event production", "open incidents", "leadership status"],
   tic: ["SCCMU procedures", "upcoming events"],
   member: ["member procedures", "upcoming events"],
 } as const;
@@ -60,6 +60,8 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
     const allowedTopics = [
       ...ROLE_TOPICS[role],
       ...(access.customPermissions.includes("content.review") ? ["content review"] : []),
+      ...(access.customPermissions.includes("incidents.read") ? ["open incidents"] : []),
+      ...(access.customPermissions.includes("board.read") ? ["leadership status"] : []),
     ];
     const requestId = crypto.randomUUID();
     const decision = authorizeAssistantRequest({
@@ -104,6 +106,38 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
         .order("event_date", { ascending: true }).limit(25);
       if (error) throw new Error("Could not load coverage overview.");
       verifiedContext = { topic: data.topic, bookings: bookings ?? [] };
+    } else if (data.topic === "open_incidents") {
+      if (!allowedTopics.includes("open incidents")) throw new Error("FORBIDDEN");
+      await requirePortalPermission(context, "incidents.read");
+      const { data: incidents, error } = await (supabaseAdmin as any)
+        .from("operational_incidents")
+        .select("title,severity,status,created_at")
+        .in("status", ["open", "acknowledged"])
+        .order("created_at", { ascending: false })
+        .limit(30);
+      if (error) throw new Error("Could not load incident overview.");
+      verifiedContext = { topic: data.topic, incidents: incidents ?? [] };
+    } else if (data.topic === "leadership_status") {
+      if (!allowedTopics.includes("leadership status")) throw new Error("FORBIDDEN");
+      await requirePortalPermission(context, "board.read");
+      const [terms, assignments, profiles] = await Promise.all([
+        supabaseAdmin.from("leadership_terms").select("id,academic_year,starts_on,ends_on,status").order("starts_on", { ascending: false }).limit(12),
+        supabaseAdmin.from("leadership_assignments").select("term_id,member_id,position,starts_on,ends_on").order("starts_on", { ascending: false }).limit(100),
+        supabaseAdmin.from("profiles").select("id,full_name").limit(500),
+      ]);
+      if (terms.error || assignments.error || profiles.error) throw new Error("Could not load leadership overview.");
+      const names = new Map((profiles.data ?? []).map((profile) => [profile.id, profile.full_name ?? "Member"]));
+      verifiedContext = {
+        topic: data.topic,
+        terms: terms.data ?? [],
+        assignments: (assignments.data ?? []).map((assignment) => ({
+          academic_year: (terms.data ?? []).find((term) => term.id === assignment.term_id)?.academic_year ?? "Unknown term",
+          position: assignment.position,
+          member_name: names.get(assignment.member_id) ?? "Member",
+          starts_on: assignment.starts_on,
+          ends_on: assignment.ends_on,
+        })),
+      };
     }
 
     const key = process.env.LOVABLE_API_KEY;
