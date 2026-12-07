@@ -52,8 +52,8 @@ function ReportsPage() {
         document.setFontSize(8);
         document.text(`Generated ${new Date().toLocaleString()} · ${rows.length} rows`, 14, 22);
         autoTable(document, {
-          head: [fields],
-          body: rows.map((row) => fields.map((field) => {
+          head: [request.fields],
+          body: rows.map((row) => request.fields.map((field) => {
             const value = row[field];
             return value === null || value === undefined ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
           })),
