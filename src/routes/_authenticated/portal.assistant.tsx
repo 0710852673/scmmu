@@ -7,7 +7,6 @@ import { PortalPage, Card } from "@/components/portal/PortalUI";
 import { getPortalAccess } from "@/lib/access";
 import { hasPermission, type LegacyAppRole } from "@/lib/security/authorization";
 import { askSccmuAssistant, generateSccmuDailyBriefing } from "@/lib/assistant/assistant.functions";
-import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/portal/assistant")({
   beforeLoad: async ({ context }) => {
@@ -43,7 +42,7 @@ function AssistantPage() {
   });
   const roles = access.data?.roles ?? [];
   const isAdministrator = roles.includes("administrator") || roles.includes("super_admin");
-  const canReview = roles.some((role) => ["administrator", "section_head", "executive_board"].includes(role));
+  const canReview = roles.some((role) => ["administrator", "section_head", "executive_board"].includes(role)) || (access.data?.permissions.includes("content.review") ?? false);
   const availableTopics = TOPICS.filter((item) =>
     item.value !== "coverage_overview" || isAdministrator
   ).filter((item) => item.value !== "pending_content" || canReview);
