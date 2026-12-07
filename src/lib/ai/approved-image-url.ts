@@ -5,7 +5,7 @@ export function isApprovedSccmuStorageImageUrl(value: string, supabaseUrl: strin
     const trusted = new URL(supabaseUrl);
     return candidate.protocol === "https:" &&
       trusted.protocol === "https:" &&
-      candidate.hostname === trusted.hostname &&
+      candidate.origin === trusted.origin &&
       !candidate.username &&
       !candidate.password &&
       candidate.pathname.startsWith("/storage/v1/object/");
