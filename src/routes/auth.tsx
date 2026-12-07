@@ -106,15 +106,16 @@ function Auth() {
   }
 
   return (
-    <div className="site-app-shell min-h-screen grid md:grid-cols-2 bg-background">
-      <div className="relative hidden md:flex flex-col justify-between p-12 overflow-hidden brand-gradient text-white">
-        <motion.div className="absolute -top-32 -right-32 h-[420px] w-[420px] rounded-full bg-white/10 blur-3xl"
-          animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 8, repeat: Infinity }} />
-        <Link to="/" className="relative flex items-center gap-2.5">
+    <main className="site-app-shell grid min-h-[100svh] w-full grid-cols-1 overflow-x-hidden bg-background md:grid-cols-2">
+      <section className="relative hidden min-h-[100svh] flex-col justify-between overflow-hidden bg-[#090a0e] p-8 text-white md:flex lg:p-12">
+        <img src="/sccmu-cinematic-hero.webp" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(8,10,16,.94)_0%,rgba(8,10,16,.72)_55%,rgba(8,10,16,.88)_100%)]" />
+        <div className="absolute -right-36 top-1/4 h-[460px] w-[460px] rounded-full bg-brand/20 blur-[100px]" />
+        <Link to="/" className="relative z-10 flex items-center gap-2.5">
           <LogoMark size={32} />
           <span className="font-display text-xl font-extrabold tracking-tight">SCCMU</span>
         </Link>
-        <div className="relative">
+        <div className="relative z-10 max-w-xl">
           <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
             className="font-display text-5xl lg:text-6xl font-extrabold leading-[1.05] tracking-tight">
             Member portal.
@@ -123,15 +124,25 @@ function Auth() {
             Sign in to track contributions, attendance and rankings. Accounts are issued by administrators.
           </p>
         </div>
-        <div className="relative text-[10px] uppercase tracking-[0.22em] text-white/70">Sivali Central College Media Unit</div>
+        <div className="relative z-10 text-[10px] uppercase tracking-[0.22em] text-white/65">Sivali Central College Media Unit</div>
       </div>
 
-      <div className="flex flex-col justify-center px-6 py-20 md:px-16">
-        <div className="md:hidden mb-10"><LogoMark size={36} /></div>
-        <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight mb-2">Sign in</h2>
-        <p className="text-muted-foreground text-sm mb-10">No public registration. Ask an administrator for an account.</p>
+      <section className="flex min-h-[100svh] min-w-0 flex-col justify-center px-5 py-10 sm:px-8 sm:py-14 lg:px-14">
+        <div className="mb-9 flex items-center justify-between gap-4 md:hidden">
+          <Link to="/" aria-label="SCCMU home" className="flex items-center gap-2.5">
+            <LogoMark size={34} />
+            <span className="font-display text-lg font-extrabold tracking-tight">SCCMU</span>
+          </Link>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Member access</span>
+        </div>
+        <div className="mx-auto w-full max-w-md">
+        <div className="mb-8">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-brand">SCCMU member portal</p>
+          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome back.</h2>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">Sign in to access your member workspace, contributions and team updates.</p>
+        </div>
 
-        <form onSubmit={signIn} noValidate className="sccmu-surface w-full max-w-sm space-y-5 rounded-2xl border p-6 md:p-7">
+        <form onSubmit={signIn} noValidate className="sccmu-surface w-full space-y-5 rounded-2xl border p-5 shadow-xl shadow-black/[0.04] sm:p-7">
           {error && (
             <div
               role="alert"
@@ -151,7 +162,7 @@ function Auth() {
             <input type="email" required autoComplete="email" value={email}
               onChange={(e) => { setEmail(e.target.value); setError(null); }}
               aria-invalid={!!error}
-              className={`w-full rounded-lg border bg-background px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40 ${error ? "border-destructive/60" : "border-border"}`} />
+              className={`h-12 w-full min-w-0 rounded-xl border bg-background px-4 text-sm outline-none transition focus:border-brand/60 focus:ring-2 focus:ring-brand/20 ${error ? "border-destructive/60" : "border-border"}`} />
           </label>
           <label className="block">
             <span className="mb-1.5 flex items-center justify-between gap-3">
@@ -170,10 +181,12 @@ function Auth() {
           </Button>
         </form>
 
-        <Link to="/" className="mt-10 text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground">
-          ← Back to site
+        <Link to="/" className="mt-8 inline-flex min-h-10 items-center text-xs font-semibold text-muted-foreground transition hover:text-foreground">
+          ← Back to website
         </Link>
-      </div>
-    </div>
+        <p className="mt-12 text-[10px] leading-relaxed text-muted-foreground/75">Access is limited to approved SCCMU members. If you need an account, contact a unit administrator.</p>
+        </div>
+      </section>
+    </main>
   );
 }
