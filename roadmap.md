@@ -1,35 +1,36 @@
-# SCCMU 2.0 release-readiness
+# SCCMU 2.0 release readiness
 
-## Implemented on the GitHub feature branch
-- [x] PDF release-letter designer foundation in the existing admin route: live A4 controls, browser-local presets, JSON import/export, and preservation of the official Word master.
+## Implemented in the current GitHub work
+- [x] PDF release-letter designer foundation: live A4 controls, browser-local layout presets, JSON import/export, preview/generation, and preservation of the official Word master.
 - [x] Annual leadership terms, assignments, handover records, historical board views, and server-function wiring.
-- [x] Content revision history with comparison and guarded restore-to-draft flow.
+- [x] Content revision history with guarded restore-to-draft flow.
 - [x] Operational incident register and privacy-safe diagnostics contracts.
-- [x] Role-scoped CSV/PDF report exports with field allowlists and CSV formula-injection protection.
-- [x] Notification claim verification, idempotency, retryable failures, and portal-only delivery for content submissions.
-- [x] AI coordination request boundaries with human approval required for outbound actions.
-- [x] Dynamic booking-service contracts and validation foundations.
+- [x] Role-scoped report exports with field allowlists and CSV formula-injection protection.
+- [x] Notification submission verification, idempotency, retryable claims, and portal-only content-submission delivery.
+- [x] AI Coordinator server functions and portal workspace, role-scoped topics, verified context summaries, administrator daily briefing, audit metadata, and read-only boundaries.
+- [x] AI caption image input restricted to the configured HTTPS Supabase Storage origin.
+- [x] Booking status/delete server mutations with input validation, role checks, audit logging, UI integration, and persisted-status notification verification.
+- [x] Custom permission-role administration restricted to the server-configured Super Admin; creation, assignment, deletion, and removal are audited.
+- [x] Responsive homepage hero and sign-in layout refresh; homepage uses approved SCCMU gallery photography where available and honours the configured hero title.
+- [x] Unit tests and disposable PostgreSQL migration validation in CI; latest successful validation is recorded in the PR checks.
 
-## Reliability and security hardening advanced this run
-- [x] Centralized owner-only Super Admin constants and delegated-role guard helper.
-- [x] Permission-key normalization that rejects unknown keys, trims whitespace, removes duplicates, and sorts deterministically.
-- [x] Added focused Vitest coverage for the two authorization/data-integrity helpers.
+## Release work still required
+- [ ] Complete exhaustive route-by-route authorization review, including legacy API handlers, database RLS/grants, storage policies, and direct-call escalation tests.
+- [ ] Verify the Super Admin owner ID is configured correctly in the deployment environment; do not infer or expose it in client code.
+- [ ] Verify all existing feature slices end-to-end against a non-production Supabase environment: letters, leadership, revisions, incidents, reports, bookings, notifications, and permissions.
+- [ ] Lovable sync, preview repair, and role-by-role journeys after the GitHub branch is reviewed.
+- [ ] Replace/approve the final high-resolution homepage/sign-in hero artwork; current implementation prioritizes approved gallery photography with a fallback asset.
+- [ ] Full desktop/tablet/mobile checks across every public and portal route.
+- [ ] Full dark/light theme verification; light theme requires a complete visual system, not a colour swap.
+- [ ] Accessibility pass for keyboard focus, contrast, labels, error states, and touch targets.
+- [ ] Confirm scheduled operational workflows and any app-side automation in the non-production preview.
+- [ ] Review public-page content for accuracy and remove any placeholder or unverified claims.
 
-## Still required before release
-- [ ] Universal route-by-route authorization review for legacy server functions.
-- [ ] Isolated-database migration validation remains required before any production activation.
-- [ ] Booking UI integration with the new contracts.
-- [ ] AI provider gateway, audit log, and Telegram bot configuration UI; no credentials or messages enabled.
-- [ ] Lovable sync and role-by-role preview journeys.
-- [ ] UI integration pass: role-matched module navigation, responsive release-letter designer, consistent module states and feedback.
-- [ ] Visual polish and responsive verification in the existing Lovable project.
-- [ ] Google Drive backup/recovery and attendance/fingerprint remain explicitly out of scope.
+## Explicitly deferred
+- [ ] Telegram bot integration and configuration UI.
+- [ ] Google Drive backup and recovery.
+- [ ] Attendance/fingerprint integration.
+- [ ] WhatsApp integration.
 
 ## Safety boundary
-Migrations 0007–0011 are source-only and were validated in disposable CI PostgreSQL according to PR #13. They were not applied to production Supabase. No production data, user accounts, real roles, external integrations, deployment, or publish operations were changed.
-
-## Current visual polish pass
-- [ ] Review all non-attendance public and portal routes.
-- [ ] Refine shared surfaces, navigation, typography, controls, and media presentation.
-- [ ] Verify public desktop/mobile and authenticated portal; report access blockers.
-- [ ] Run available tests and inspect automatic build/type validation.
+All CI database validation runs against disposable PostgreSQL. No production Supabase migration, data write, real account/role change, external notification, integration activation, deployment, or publication is authorized by this work. Keep the pull request unmerged until reviewed and explicitly approved.
