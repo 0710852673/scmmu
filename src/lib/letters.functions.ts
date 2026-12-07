@@ -7,7 +7,7 @@ const STAFF_ROLES = ["administrator", "super_admin", "tic", "section_head", "exe
 
 async function assertStaff(context: any, permission: "release_letters.read" | "release_letters.write" = "release_letters.read") {
   const access = await requirePortalPermission(context, permission);
-  if (!access.roles.some((role) => STAFF_ROLES.includes(role))) throw new Error("Not authorised");
+  if (!access.isSuperAdmin && !access.roles.some((role) => STAFF_ROLES.includes(role))) throw new Error("Not authorised");
   return access.roles;
 }
 
