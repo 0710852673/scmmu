@@ -4,13 +4,16 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PortalPage } from "@/components/portal/PortalUI";
 import { PERMISSION_GROUPS, PERMISSION_LABEL } from "@/lib/permissions";
-import { savePermissionRole, deletePermissionRole, assignPermissionRole, unassignPermissionRole } from "@/lib/security/permissions.functions";
+import { getPermissionAdminAccess, savePermissionRole, deletePermissionRole, assignPermissionRole, unassignPermissionRole } from "@/lib/security/permissions.functions";
 import { Plus, Save, Trash2, ShieldCheck, UserPlus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/permissions")({
-  beforeLoad: async ({ context }) => {
-    const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id);
-    if (!(data ?? []).some((r) => r.role === "administrator")) throw redirect({ to: "/portal" });
+  beforeLoad: async () => {
+    try {
+      await getPermissionAdminAccess();
+    } catch {
+      throw redirect({ to: "/portal" });
+    }
   },
   component: PermissionsPage,
 });
