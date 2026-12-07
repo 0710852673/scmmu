@@ -19,6 +19,12 @@ export const Route = createFileRoute("/_authenticated/portal/admin/bookings")({
 });
 
 function AdminBookings() {
+  const user = Route.useRouteContext().user;
+  const access = useQuery({
+    queryKey: ["portal-access", user.id],
+    queryFn: () => getPortalAccess(user.id),
+  });
+  const canDelete = access.data?.roles.includes("administrator") ?? false;
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -108,10 +114,12 @@ function AdminBookings() {
                     className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-md p-1.5 disabled:opacity-40">
                     <Send className="h-3.5 w-3.5" />
                   </button>
-                  <button onClick={() => del(b.id)} aria-label="Delete booking"
-                    className="text-destructive hover:bg-destructive/10 rounded-md p-1.5">
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  {canDelete && (
+                    <button onClick={() => del(b.id)} aria-label="Delete booking"
+                      className="text-destructive hover:bg-destructive/10 rounded-md p-1.5">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
               <h3 className="font-display font-bold text-lg">{b.event_name}</h3>
