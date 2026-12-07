@@ -169,7 +169,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
         summary: "SCCMU assistant query completed",
         meta: { role, topic: data.topic, prompt_length: data.prompt.length, intent: "lookup" },
       });
-      return { ok: true as const, answer: result.text, requestId, asOf: verifiedContext.asOf };
+      return { ok: true as const, answer: result.text, requestId, asOf: String(verifiedContext.asOf) };
     } catch {
       return { ok: false as const, error: "The SCCMU assistant could not complete this request." };
     }
