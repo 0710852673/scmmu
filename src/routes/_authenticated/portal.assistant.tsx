@@ -1,20 +1,19 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Bot, CalendarDays, ClipboardList, FileCheck2, Send, Sparkles, RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { PortalPage, Card } from "@/components/portal/PortalUI";
-import { getPortalAccess } from "@/lib/access";
-import { hasPermission, type LegacyAppRole } from "@/lib/security/authorization";
-import { askSccmuAssistant, generateSccmuDailyBriefing } from "@/lib/assistant/assistant.functions";
+import { askSccmuAssistant, generateSccmuDailyBriefing, getAssistantWorkspaceAccess } from "@/lib/assistant/assistant.functions";
 
 export const Route = createFileRoute("/_authenticated/portal/assistant")({
-  beforeLoad: async ({ context }) => {
-    const access = await getPortalAccess(context.user.id);
-    const canUse = access.roles.some((role) =>
-      hasPermission({ userId: context.user.id, role: role as LegacyAppRole }, "assistant.use"),
-    ) || access.permissions.includes("assistant.use");
-    if (!canUse) throw redirect({ to: "/portal" });
+  beforeLoad: async () => {
+    try {
+      const assistantAccess = await getAssistantWorkspaceAccess();
+      return { assistantAccess };
+    } catch {
+      throw redirect({ to: "/portal" });
+    }
   },
   component: AssistantPage,
 });
@@ -34,15 +33,11 @@ function AssistantPage() {
   const [answer, setAnswer] = useState("");
   const [briefing, setBriefing] = useState("");
   const [briefingDate, setBriefingDate] = useState("");
-  const user = Route.useRouteContext().user;
-
-  const access = useQuery({
-    queryKey: ["assistant-access", user.id],
-    queryFn: () => getPortalAccess(user.id),
-  });
-  const roles = access.data?.roles ?? [];
-  const isAdministrator = roles.includes("administrator") || roles.includes("super_admin");
-  const canReview = roles.some((role) => ["administrator", "section_head", "executive_board"].includes(role)) || (access.data?.permissions.includes("content.review") ?? false);
+  const { assistantAccess } = Route.useRouteContext();
+  const roles = assistantAccess.roles;
+  const isAdministrator = roles.includes("administrator") || assistantAccess.isSuperAdmin;
+  const canReview = assistantAccess.normalizedRoles.some((role) => ["admin", "head"].includes(role)) ||
+    assistantAccess.customPermissions.includes("content.review");
   const availableTopics = TOPICS.filter((item) =>
     item.value !== "coverage_overview" || isAdministrator
   ).filter((item) => item.value !== "pending_content" || canReview);
