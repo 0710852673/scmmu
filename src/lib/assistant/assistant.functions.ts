@@ -130,16 +130,15 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
     endDate.setDate(endDate.getDate() + 7);
     const through = endDate.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
 
-    const [events, bookings, incidents, projects, gallery, announcements, telegram] = await Promise.all([
+    const [events, bookings, incidents, projects, gallery, announcements] = await Promise.all([
       supabaseAdmin.from("events").select("name,event_date,location").gte("event_date", today).lte("event_date", through).order("event_date").limit(20),
       supabaseAdmin.from("bookings").select("event_name,event_date,status,priority,assigned_divisions").in("status", ["new", "contacted", "under_discussion", "confirmed", "assigned", "in_progress"]).order("event_date").limit(30),
       (supabaseAdmin as any).from("operational_incidents").select("title,severity,status,created_at").in("status", ["open", "acknowledged"]).order("created_at", { ascending: false }).limit(20),
       supabaseAdmin.from("projects").select("title,created_at").eq("review_status", "pending").is("deleted_at", null).limit(20),
       supabaseAdmin.from("gallery_items").select("title,created_at").eq("review_status", "pending").is("deleted_at", null).limit(20),
       supabaseAdmin.from("announcements").select("title,created_at").eq("review_status", "pending").is("deleted_at", null).limit(20),
-      (supabaseAdmin as any).from("telegram_message_drafts").select("id,created_at").eq("status", "pending").limit(20),
     ]);
-    if (events.error || bookings.error || incidents.error || projects.error || gallery.error || announcements.error || telegram.error) {
+    if (events.error || bookings.error || incidents.error || projects.error || gallery.error || announcements.error) {
       throw new Error("Could not assemble the SCCMU daily briefing.");
     }
 
@@ -154,14 +153,12 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
         gallery: gallery.data ?? [],
         announcements: announcements.data ?? [],
       },
-      telegramDraftsAwaitingApproval: telegram.data ?? [],
     };
     const counts = {
       upcomingEvents: snapshot.upcomingEvents.length,
       activeBookings: snapshot.activeBookings.length,
       openIncidents: snapshot.openIncidents.length,
       pendingContent: snapshot.pendingContent.projects.length + snapshot.pendingContent.gallery.length + snapshot.pendingContent.announcements.length,
-      telegramDraftsAwaitingApproval: snapshot.telegramDraftsAwaitingApproval.length,
     };
 
     const key = process.env.LOVABLE_API_KEY;
