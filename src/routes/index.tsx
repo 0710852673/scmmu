@@ -61,6 +61,13 @@ function Home() {
   const heroImage = gallery.data?.data?.find((item) => item.image_url && item.media_type !== "video")?.image_url ?? "/sccmu-cinematic-hero.webp";
   const heroTitle = settings.data?.hero_title ?? "Capturing moments. Creating impact.";
   const heroSub = settings.data?.hero_subtitle ?? "SCCMU is the media force behind the events, stories and achievements of Sivali Central College.";
+  const heroEyebrow = settings.data?.hero_eyebrow ?? "Sivali Central College · Media Unit";
+  const heroCtaLabel = settings.data?.hero_cta_label ?? "Explore productions";
+  const configuredHeroHref = settings.data?.hero_cta_href;
+  const heroCtaHref = typeof configuredHeroHref === "string" &&
+    configuredHeroHref.startsWith("/") && !configuredHeroHref.startsWith("//")
+    ? configuredHeroHref
+    : "/projects";
 
   const liveStats = s ? [
     { icon: Calendar, label: "Events covered", value: s.events_covered ?? 0, suffix: "+" },
@@ -81,7 +88,7 @@ function Home() {
               <motion.div variants={fadeUp} transition={{ duration: 0.5 }}
                 className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-white/65 sm:text-[11px]">
                 <span className="h-px w-8 bg-brand" />
-                Sivali Central College · Media Unit
+                {heroEyebrow}
               </motion.div>
               <motion.h1 variants={fadeUp} transition={{ duration: 0.6 }}
                 className="mt-7 max-w-[12ch] break-words font-display text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl md:text-6xl xl:text-7xl">
@@ -92,9 +99,9 @@ function Home() {
                 {settings.isLoading ? "The student media team behind the events, stories and achievements of Sivali Central College." : heroSub}
               </motion.p>
               <motion.div variants={fadeUp} transition={{ duration: 0.6 }} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link to="/projects" className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 transition hover:-translate-y-0.5 hover:shadow-xl">
-                  Explore productions <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
+                <a href={heroCtaHref} className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 transition hover:-translate-y-0.5 hover:shadow-xl">
+                  {heroCtaLabel} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </a>
                 <Link to="/book" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-white/25 bg-white/[0.06] px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/[0.1]">
                   Request coverage <Calendar className="h-4 w-4" />
                 </Link>
