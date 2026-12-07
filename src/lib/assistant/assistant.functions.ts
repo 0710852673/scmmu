@@ -18,7 +18,7 @@ const AssistantInput = z.object({
 });
 
 const ROLE_TOPICS = {
-  super_admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "security and permissions"],
+  super_admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "open incidents", "leadership status", "security and permissions"],
   admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "open incidents", "leadership status"],
   head: ["SCCMU procedures", "department coordination", "content review", "upcoming events", "event production", "open incidents", "leadership status"],
   tic: ["SCCMU procedures", "upcoming events"],
