@@ -30,6 +30,7 @@ function AssistantPage() {
   const [prompt, setPrompt] = useState("");
   const [topic, setTopic] = useState<Topic>("procedures");
   const [answer, setAnswer] = useState("");
+  const [answerAsOf, setAnswerAsOf] = useState<string | null>(null);
   const [briefing, setBriefing] = useState("");
   const [briefingDate, setBriefingDate] = useState("");
   const { assistantAccess } = Route.useRouteContext();
@@ -55,6 +56,7 @@ function AssistantPage() {
         return;
       }
       setAnswer(result.answer);
+      setAnswerAsOf(result.asOf);
       setPrompt("");
     },
     onError: () => toast.error("The coordinator could not answer. Please try again."),
@@ -131,8 +133,11 @@ function AssistantPage() {
 
             {answer && (
               <section aria-live="polite" className="rounded-xl border border-border bg-muted/35 p-4 sm:p-5">
-                <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand">
-                  <Sparkles className="h-4 w-4" /> Coordinator response
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand">
+                    <Sparkles className="h-4 w-4" /> Coordinator response
+                  </div>
+                  {answerAsOf && <span className="text-[10px] text-muted-foreground">Context as of {new Date(answerAsOf).toLocaleString()}</span>}
                 </div>
                 <div className="whitespace-pre-wrap break-words text-sm leading-7">{answer}</div>
               </section>
