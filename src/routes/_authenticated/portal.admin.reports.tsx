@@ -38,10 +38,11 @@ function ReportsPage() {
   const [fields, setFields] = useState<string[]>(REPORTS.members.fields);
   const [message, setMessage] = useState("");
   const exportMutation = useMutation({
-    mutationFn: () => exportPortalReport({ data: { kind, format: format === "pdf" ? "json" : format, fields } }),
+    mutationFn: (requestedFormat: "csv" | "json" | "pdf") =>
+      exportPortalReport({ data: { kind, format: requestedFormat === "pdf" ? "json" : requestedFormat, fields } }),
     onMutate: () => setMessage(""),
-    onSuccess: (result) => {
-      if (format === "pdf") {
+    onSuccess: (result, requestedFormat) => {
+      if (requestedFormat === "pdf") {
         const rows = JSON.parse(result.content) as Record<string, unknown>[];
         const document = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
         const reportTitle = REPORTS[kind]?.label ?? "SCCMU report";
@@ -108,7 +109,7 @@ function ReportsPage() {
           </label>)}
         </div>
         <button type="button" disabled={!fields.length || exportMutation.isPending}
-          onClick={() => exportMutation.mutate()} className="mt-6 h-11 rounded-lg bg-foreground px-5 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-50">
+          onClick={() => exportMutation.mutate(format)} className="mt-6 h-11 rounded-lg bg-foreground px-5 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-50">
           {exportMutation.isPending ? "Preparing export…" : "Generate export"}
         </button>
         {message && <p role={exportMutation.isError ? "alert" : "status"} className="mt-3 text-sm text-muted-foreground">{message}</p>}
