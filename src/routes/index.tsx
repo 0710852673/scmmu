@@ -46,7 +46,7 @@ const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } };
 const stagger = { visible: { transition: { staggerChildren: 0.07 } } };
 
 function Home() {
-  const [heroImageFailed, setHeroImageFailed] = useState(false);
+  const [failedHeroImage, setFailedHeroImage] = useState<string | null>(null);
   const gallery = useQuery({ queryKey: ["gallery"], queryFn: () => getGallery() });
   const stats = useQuery({ queryKey: ["site-stats"], queryFn: () => getSiteStats() });
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
@@ -124,8 +124,8 @@ function Home() {
           </div>
           <div className="relative order-first min-h-[300px] overflow-hidden sm:min-h-[420px] lg:order-last lg:min-h-[760px]">
             <img
-              src={heroImageFailed ? "/sccmu-cinematic-hero.webp" : heroImage}
-              onError={() => setHeroImageFailed(true)}
+              src={failedHeroImage === heroImage ? "/sccmu-cinematic-hero.webp" : heroImage}
+              onError={() => setFailedHeroImage(heroImage)}
               alt="SCCMU media production in action"
               fetchPriority="high"
               decoding="async"
