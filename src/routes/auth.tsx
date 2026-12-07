@@ -174,7 +174,7 @@ function Auth() {
             <input type="password" required autoComplete="current-password" value={password}
               onChange={(e) => { setPassword(e.target.value); setError(null); }}
               aria-invalid={!!error}
-              className={`w-full rounded-lg border bg-background px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40 ${error ? "border-destructive/60" : "border-border"}`} />
+              className={`h-12 w-full min-w-0 rounded-xl border bg-background px-4 text-sm outline-none transition focus:border-brand/60 focus:ring-2 focus:ring-brand/20 ${error ? "border-destructive/60" : "border-border"}`} />
           </label>
           <Button type="submit" disabled={loading || checking} className="h-12 w-full rounded-full">
             {loading ? "Signing in…" : checking ? "Checking session…" : "Sign in"}
