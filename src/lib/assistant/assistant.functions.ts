@@ -3,9 +3,11 @@ import { generateText } from "ai";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
+  getPortalAuthorization,
   requireLegacyAdministrator,
   requirePortalPermission,
 } from "@/lib/security/authorization.server";
+import { hasPermission } from "@/lib/security/authorization";
 import { recordActivity } from "@/lib/audit.server";
 import { authorizeAssistantRequest, buildAssistantSystemBoundary } from "./coordination-contracts";
 import { createLovableAiGatewayProvider } from "../ai-gateway.server";
@@ -36,8 +38,12 @@ const SCCMU_KNOWLEDGE = [
 export const getAssistantWorkspaceAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const access = await requirePortalPermission(context, "assistant.use");
+    const access = await getPortalAuthorization(context);
+    const allowed = access.normalizedRoles.some((role) =>
+      hasPermission({ userId: context.userId, role }, "assistant.use"),
+    ) || access.customPermissions.includes("assistant.use");
     return {
+      allowed,
       roles: access.roles,
       normalizedRoles: access.normalizedRoles,
       customPermissions: access.customPermissions,
