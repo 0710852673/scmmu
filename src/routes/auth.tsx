@@ -125,7 +125,7 @@ function Auth() {
           </p>
         </div>
         <div className="relative z-10 text-[10px] uppercase tracking-[0.22em] text-white/65">Sivali Central College Media Unit</div>
-      </div>
+      </section>
 
       <section className="flex min-h-[100svh] min-w-0 flex-col justify-center px-5 py-10 sm:px-8 sm:py-14 lg:px-14">
         <div className="mb-9 flex items-center justify-between gap-4 md:hidden">
