@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { requireLegacyAdministrator } from "@/lib/security/authorization.server";
+import { requireSuperAdmin } from "@/lib/security/authorization.server";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
 
 function validatePermissionList(values: unknown): string[] {
@@ -25,7 +25,7 @@ export const savePermissionRole = createServerFn({ method: "POST" })
     return { ...input, key, name: input.name.trim(), description: input.description?.trim() || null, permissions: validatePermissionList(input.permissions) };
   })
   .handler(async ({ data, context }) => {
-    await requireLegacyAdministrator(context);
+    await requireSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
     const payload = { key: data.key, name: data.name, description: data.description, permissions: data.permissions, active: data.active };
@@ -43,7 +43,7 @@ export const deletePermissionRole = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    await requireLegacyAdministrator(context);
+    await requireSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await (supabaseAdmin as any).from("permission_roles").delete().eq("id", data.id);
     if (error) throw new Error("Could not delete permission role.");
@@ -59,7 +59,7 @@ export const assignPermissionRole = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    await requireLegacyAdministrator(context);
+    await requireSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
     const [member, role, existing] = await Promise.all([
@@ -84,7 +84,7 @@ export const unassignPermissionRole = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    await requireLegacyAdministrator(context);
+    await requireSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await (supabaseAdmin as any).from("user_permission_roles").delete().eq("id", data.assignmentId);
     if (error) throw new Error("Could not remove permission assignment.");
