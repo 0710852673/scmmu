@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Bot, CalendarDays, ClipboardList, FileCheck2, Send, Sparkles, RefreshCw, ShieldCheck } from "lucide-react";
+import { Bot, CalendarDays, ClipboardList, FileCheck2, Send, Sparkles, RefreshCw, ShieldCheck, ShieldAlert, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { PortalPage, Card } from "@/components/portal/PortalUI";
 import { askSccmuAssistant, generateSccmuDailyBriefing, getAssistantWorkspaceAccess } from "@/lib/assistant/assistant.functions";
@@ -20,6 +20,8 @@ const TOPICS = [
   { value: "upcoming_events", label: "Upcoming events", description: "Verified event schedule", icon: CalendarDays },
   { value: "pending_content", label: "Pending content", description: "Review queue overview", icon: FileCheck2 },
   { value: "coverage_overview", label: "Coverage overview", description: "Bookings and production workload", icon: ClipboardList },
+  { value: "open_incidents", label: "Open incidents", description: "Active operational issues", icon: ShieldAlert },
+  { value: "leadership_status", label: "Leadership & handover", description: "Current terms and role coverage", icon: UsersRound },
 ] as const;
 
 type Topic = (typeof TOPICS)[number]["value"];
@@ -35,9 +37,15 @@ function AssistantPage() {
   const isAdministrator = roles.includes("administrator") || assistantAccess.isSuperAdmin;
   const canReview = assistantAccess.normalizedRoles.some((role) => ["admin", "head"].includes(role)) ||
     assistantAccess.customPermissions.includes("content.review");
-  const availableTopics = TOPICS.filter((item) =>
-    item.value !== "coverage_overview" || isAdministrator
-  ).filter((item) => item.value !== "pending_content" || canReview);
+  const canViewIncidents = assistantAccess.normalizedRoles.some((role) => ["super_admin", "admin", "head", "tic"].includes(role)) ||
+    assistantAccess.customPermissions.includes("incidents.read");
+  const canViewLeadership = assistantAccess.normalizedRoles.some((role) => ["super_admin", "admin", "head", "tic", "member"].includes(role)) ||
+    assistantAccess.customPermissions.includes("board.read");
+  const availableTopics = TOPICS
+    .filter((item) => item.value !== "coverage_overview" || isAdministrator)
+    .filter((item) => item.value !== "pending_content" || canReview)
+    .filter((item) => item.value !== "open_incidents" || canViewIncidents)
+    .filter((item) => item.value !== "leadership_status" || canViewLeadership);
 
   const ask = useMutation({
     mutationFn: async () => askSccmuAssistant({ data: { prompt: prompt.trim(), topic } }),
