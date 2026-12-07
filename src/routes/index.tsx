@@ -72,59 +72,64 @@ function Home() {
 
   return (
     <SiteShell>
-      {/* CINEMATIC HERO */}
-      <section className="relative isolate min-h-[680px] overflow-hidden border-b border-border bg-[#090a0e] text-white md:min-h-[760px]">
-        <img
-          src={heroImage}
-          alt="A student camera operator filming a live school production"
-          fetchPriority="high"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[58%_center]"
-        />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(5,6,10,0.96)_0%,rgba(5,6,10,0.84)_34%,rgba(5,6,10,0.34)_68%,rgba(5,6,10,0.20)_100%)]" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(5,6,10,0.78)_0%,transparent_42%)]" />
-        <div className="mx-auto flex min-h-[680px] max-w-7xl flex-col justify-center px-6 pb-28 pt-24 md:min-h-[760px] md:px-8 md:pb-36">
-          <motion.div initial="hidden" animate="visible" variants={stagger} className="max-w-2xl text-left">
-            <motion.div variants={fadeUp} transition={{ duration: 0.55 }}
-              className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/75">
-              <span className="h-px w-8 bg-brand" />
-              Sivali Central College · Media Unit
+      {/* EDITORIAL MEDIA HERO */}
+      <section className="relative isolate overflow-hidden border-b border-border bg-[#090a0e] text-white">
+        <div className="mx-auto grid min-h-[680px] max-w-[1600px] lg:min-h-[760px] lg:grid-cols-[0.92fr_1.08fr]">
+          <div className="relative z-10 flex min-w-0 flex-col justify-center px-6 pb-10 pt-20 sm:px-10 lg:px-14 lg:py-24">
+            <motion.div initial="hidden" animate="visible" variants={stagger} className="max-w-2xl">
+              <motion.div variants={fadeUp} transition={{ duration: 0.5 }}
+                className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-white/65 sm:text-[11px]">
+                <span className="h-px w-8 bg-brand" />
+                Sivali Central College · Media Unit
+              </motion.div>
+              <motion.h1 variants={fadeUp} transition={{ duration: 0.6 }}
+                className="mt-7 max-w-[12ch] break-words font-display text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl md:text-6xl xl:text-7xl">
+                {heroTitle}
+              </motion.h1>
+              <motion.p variants={fadeUp} transition={{ duration: 0.6 }}
+                className="mt-6 max-w-lg text-sm leading-7 text-white/70 sm:text-base sm:leading-8">
+                {settings.isLoading ? "The student media team behind the events, stories and achievements of Sivali Central College." : heroSub}
+              </motion.p>
+              <motion.div variants={fadeUp} transition={{ duration: 0.6 }} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Link to="/projects" className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 transition hover:-translate-y-0.5 hover:shadow-xl">
+                  Explore productions <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+                <Link to="/book" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-white/25 bg-white/[0.06] px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/[0.1]">
+                  Request coverage <Calendar className="h-4 w-4" />
+                </Link>
+              </motion.div>
             </motion.div>
-            <motion.h1 variants={fadeUp} transition={{ duration: 0.65 }}
-              className="mt-7 max-w-[13ch] text-5xl font-extrabold leading-[1.02] tracking-tight md:text-7xl lg:text-[5.4rem]">
-              Capturing moments.<br />Creating <span className="text-brand">impact.</span>
-            </motion.h1>
-            <motion.p variants={fadeUp} transition={{ duration: 0.65 }}
-              className="mt-7 max-w-xl text-base leading-relaxed text-white/78 md:text-lg">
-              {settings.isLoading ? "The student media team behind the events, stories and achievements of Sivali Central College." : heroSub}
-            </motion.p>
-            <motion.div variants={fadeUp} transition={{ duration: 0.65 }} className="mt-9 flex flex-wrap items-center gap-3">
-              <Link to="/projects" className="group inline-flex items-center gap-3 rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 transition-all hover:-translate-y-0.5 hover:shadow-xl">
-                Explore productions <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link to="/book" className="inline-flex items-center gap-3 rounded-full border border-white/30 bg-white/[0.07] px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-white/55 hover:bg-white/[0.12]">
-                Request coverage <Calendar className="h-4 w-4" />
-              </Link>
-            </motion.div>
-          </motion.div>
-          <div className="absolute inset-x-6 bottom-8 mx-auto max-w-7xl md:inset-x-8">
-            <div className="mb-4 flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-white/55">
-              <span className="h-px flex-1 bg-white/15" />
-              What we do
-              <span className="h-px flex-1 bg-white/15" />
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+            <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-white/10 pt-6 sm:grid-cols-3">
               {[
-                { icon: Radio, label: "Live Broadcasting" },
+                { icon: Radio, label: "Live broadcasting" },
                 { icon: Camera, label: "Photography" },
                 { icon: Video, label: "Videography" },
-                { icon: Tv, label: "Audio & Lighting" },
-                { icon: Sparkles, label: "Creative Production" },
+                { icon: Tv, label: "Audio & lighting" },
+                { icon: Sparkles, label: "Creative production" },
               ].map((service) => (
-                <div key={service.label} className="flex items-center justify-center gap-2 border border-white/10 bg-black/20 px-3 py-3 text-center text-xs font-medium text-white/85 backdrop-blur-md sm:justify-start sm:px-4">
+                <div key={service.label} className="flex min-w-0 items-center gap-2.5 text-xs font-medium text-white/65">
                   <service.icon className="h-4 w-4 shrink-0 text-brand" />
                   <span>{service.label}</span>
                 </div>
               ))}
+            </div>
+          </div>
+          <div className="relative order-first min-h-[300px] overflow-hidden sm:min-h-[420px] lg:order-last lg:min-h-[760px]">
+            <img
+              src="/sccmu-cinematic-hero.webp"
+              alt="SCCMU media production in action"
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#090a0e] via-[#090a0e]/10 to-transparent lg:bg-gradient-to-r lg:from-[#090a0e] lg:via-[#090a0e]/10 lg:to-transparent" />
+            <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-8 sm:left-8 sm:right-8">
+              <div className="rounded-full border border-white/15 bg-black/30 px-4 py-2 text-[9px] font-bold uppercase tracking-[0.22em] text-white/80 backdrop-blur-md sm:text-[10px]">
+                Behind every moment
+              </div>
+              <div className="hidden text-right text-[9px] font-semibold uppercase tracking-[0.2em] text-white/55 sm:block">
+                SCCMU · Sivali Central College
+              </div>
             </div>
           </div>
         </div>
