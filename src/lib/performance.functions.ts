@@ -1,13 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { requireLegacyAdministrator, requirePortalPermission } from "@/lib/security/authorization.server";
+import { getPortalAuthorization, requireLegacyAdministrator, requirePortalPermission } from "@/lib/security/authorization.server";
 import { recordActivity } from "@/lib/audit.server";
 
 /* ───────────────────────── guards ───────────────────────── */
 
 async function assertStaff(ctx: { supabase: any; userId: string }) {
-  const { data } = await ctx.supabase.rpc("is_staff", { _user_id: ctx.userId });
-  if (!data) throw new Error("Forbidden: staff only");
+  const access = await getPortalAuthorization(ctx);
+  if (!access.isSuperAdmin && !access.roles.some((role) => ELITE.includes(role))) {
+    throw new Error("Forbidden: staff only");
+  }
 }
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
