@@ -128,8 +128,8 @@ function Contact() {
           <Field name="whatsapp" label="WhatsApp" />
           <Field name="subject" label="Subject" />
           <div>
-            <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Message</label>
-            <textarea name="message" required rows={5}
+            <label htmlFor="contact-message" className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Message</label>
+            <textarea id="contact-message" name="message" required rows={5}
               className="w-full rounded-lg border border-border bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
           </div>
           <button disabled={sending}

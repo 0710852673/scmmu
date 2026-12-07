@@ -17,6 +17,14 @@
 - [x] Responsive homepage hero and sign-in layout refresh; homepage uses approved SCCMU gallery photography where available and honours the configured hero title.
 - [x] Unit tests and disposable PostgreSQL migration validation in CI; latest successful validation is recorded in the PR checks.
 
+## Current visual polish and preview verification
+- [x] Verify the requested GitHub branch and exact synced commit.
+- [x] Audit public routes in both themes at phone, tablet and desktop widths.
+- [x] Audit every non-attendance portal route in both themes without production writes.
+- [ ] Fix confirmed homepage, sign-in, navigation, responsive-control and accessibility issues.
+- [ ] Re-run route, theme, keyboard, dialog and overflow checks after the fixes.
+- [ ] Run available tests and automatic build validation; commit the verified UI-only changes.
+
 ## Release work still required
 - [ ] Complete exhaustive route-by-route authorization review, including legacy API handlers, database RLS/grants, storage policies, and direct-call escalation tests.
 - [ ] Verify the Super Admin owner ID is configured correctly in the deployment environment; do not infer or expose it in client code.

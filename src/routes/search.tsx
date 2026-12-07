@@ -45,6 +45,7 @@ function SearchPage() {
           <SearchIcon className="h-5 w-5 text-muted-foreground shrink-0" />
           <input
             autoFocus
+            aria-label="Search published SCCMU content"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Try “sports meet”, “drama”, “photography”…"

@@ -303,8 +303,8 @@ function PortalLayout() {
   );
 
   return (
-    <div className="portal-app-shell min-h-screen md:grid md:grid-cols-[288px_1fr]">
-      <header className="portal-mobile-header md:hidden sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b px-4 py-3">
+    <div className="portal-app-shell min-h-screen lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
+      <header className="portal-mobile-header sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b px-4 py-3 lg:hidden">
         <Link to="/" className="flex items-center gap-2">
           <LogoMark size={26} />
           <span className="font-display text-sm font-extrabold tracking-tight">SCCMU PORTAL</span>
@@ -320,7 +320,7 @@ function PortalLayout() {
         </Button>
       </header>
 
-      <div className="hidden md:block sticky top-0 h-screen">{sidebar}</div>
+      <div className="sticky top-0 hidden h-screen lg:block">{sidebar}</div>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-[min(336px,100vw)] max-w-none p-0 pr-12">
