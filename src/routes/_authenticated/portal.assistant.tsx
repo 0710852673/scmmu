@@ -5,7 +5,7 @@ import { Bot, CalendarDays, ClipboardList, FileCheck2, Send, Sparkles, RefreshCw
 import { toast } from "sonner";
 import { PortalPage, Card } from "@/components/portal/PortalUI";
 import { getPortalAccess } from "@/lib/access";
-import { hasPermission } from "@/lib/security/authorization";
+import { hasPermission, type LegacyAppRole } from "@/lib/security/authorization";
 import { askSccmuAssistant, generateSccmuDailyBriefing } from "@/lib/assistant/assistant.functions";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/portal/assistant")({
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
     const canUse = access.roles.some((role) =>
-      hasPermission({ userId: context.user.id, role: role as never }, "assistant.use"),
+      hasPermission({ userId: context.user.id, role: role as LegacyAppRole }, "assistant.use"),
     ) || access.permissions.includes("assistant.use");
     if (!canUse) throw redirect({ to: "/portal" });
   },
