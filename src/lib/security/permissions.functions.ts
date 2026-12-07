@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { requireSuperAdmin } from "@/lib/security/authorization.server";
+import { getPortalAuthorization, requireSuperAdmin } from "@/lib/security/authorization.server";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
 
 function validatePermissionList(values: unknown): string[] {
@@ -15,8 +15,8 @@ function validatePermissionList(values: unknown): string[] {
 export const getPermissionAdminAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireSuperAdmin(context);
-    return { ok: true as const };
+    const access = await getPortalAuthorization(context);
+    return { ok: access.isSuperAdmin };
   });
 
 export const savePermissionRole = createServerFn({ method: "POST" })
