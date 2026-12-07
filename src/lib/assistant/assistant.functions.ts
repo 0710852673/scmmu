@@ -140,6 +140,8 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
       };
     }
 
+    verifiedContext = { ...verifiedContext, asOf: new Date().toISOString() };
+
     const key = process.env.LOVABLE_API_KEY;
     if (!key) return { ok: false as const, error: "AI service is not configured." };
     const gateway = createLovableAiGatewayProvider(key);
