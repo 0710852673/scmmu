@@ -60,6 +60,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
     const allowedTopics = [
       ...ROLE_TOPICS[role],
       ...(access.customPermissions.includes("content.review") ? ["content review"] : []),
+      ...(access.customPermissions.includes("coverage.manage") ? ["coverage overview"] : []),
       ...(access.customPermissions.includes("incidents.read") ? ["open incidents"] : []),
       ...(access.customPermissions.includes("board.read") ? ["leadership status"] : []),
     ];
