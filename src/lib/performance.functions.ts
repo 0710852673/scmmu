@@ -3,6 +3,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getPortalAuthorization, requireLegacyAdministrator, requirePortalPermission } from "@/lib/security/authorization.server";
 import { recordActivity } from "@/lib/audit.server";
 
+const ELITE = ["administrator", "tic", "section_head", "executive_board"];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 /* ───────────────────────── guards ───────────────────────── */
 
 async function assertStaff(ctx: { supabase: any; userId: string }) {
@@ -15,9 +18,6 @@ async function assertStaff(ctx: { supabase: any; userId: string }) {
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   await requireLegacyAdministrator(ctx);
 }
-
-const ELITE = ["administrator", "tic", "section_head", "executive_board"];
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type PerformanceRow = {
   id: string;
