@@ -171,6 +171,22 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
 
     const key = process.env.LOVABLE_API_KEY;
     if (!key) return { ok: false as const, error: "AI service is not configured." };
+    const rateWindow = new Date(Date.now() - 60 * 60_000).toISOString();
+    const { count: recentAttempts, error: rateError } = await supabaseAdmin
+      .from("activity_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("actor_id", context.userId)
+      .eq("action", "assistant.query_attempt")
+      .gte("created_at", rateWindow);
+    if (rateError || recentAttempts === null) throw new Error("AI usage limit could not be checked.");
+    if (recentAttempts >= 30) throw new Error("AI request limit reached. Please try again later.");
+    await recordActivity(supabaseAdmin, context.userId, {
+      action: "assistant.query_attempt",
+      entity: "assistant",
+      entity_id: requestId,
+      summary: "SCCMU assistant request started",
+      meta: { role, topic: data.topic, prompt_length: data.prompt.length },
+    });
     const gateway = createLovableAiGatewayProvider(key);
 
     try {
