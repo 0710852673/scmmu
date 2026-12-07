@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { runAiProvider, validateAiProviderConfig } from "../provider-gateway";
-import { buildBriefingPrompt, canUseBriefing } from "../coordination-briefing";
+import { buildBriefingPrompt, canUseBriefing, sanitizeBriefingText } from "../coordination-briefing";
 
 describe("AI gateway safety", () => {
   it("fails closed when provider config is missing", async () => {
@@ -29,8 +29,16 @@ describe("AI gateway safety", () => {
     });
     expect(prompt.user).toContain("[redacted]");
     expect(prompt.user).not.toContain("test@example.com");
+    expect(prompt.user).not.toContain("token=abc");
     expect(canUseBriefing("member")).toBe(false);
     expect(canUseBriefing("administrator")).toBe(true);
+  });
+
+  it("redacts contact numbers and bearer credentials from untrusted source text", () => {
+    const safe = sanitizeBriefingText("Call +94 77 123 4567. Authorization: Bearer abc123secret");
+    expect(safe).not.toContain("+94 77 123 4567");
+    expect(safe).not.toContain("abc123secret");
+    expect(safe.match(/\[redacted\]/g)).toHaveLength(2);
   });
 
   it("rejects incomplete config", () => {
