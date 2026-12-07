@@ -1,6 +1,6 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Camera, Radio, Video, Calendar, MapPin, Image as ImageIcon, Tv, Users, Sparkles } from "lucide-react";
@@ -46,6 +46,7 @@ const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } };
 const stagger = { visible: { transition: { staggerChildren: 0.07 } } };
 
 function Home() {
+  const [heroImageFailed, setHeroImageFailed] = useState(false);
   const gallery = useQuery({ queryKey: ["gallery"], queryFn: () => getGallery() });
   const stats = useQuery({ queryKey: ["site-stats"], queryFn: () => getSiteStats() });
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
@@ -116,7 +117,8 @@ function Home() {
           </div>
           <div className="relative order-first min-h-[300px] overflow-hidden sm:min-h-[420px] lg:order-last lg:min-h-[760px]">
             <img
-              src={heroImage}
+              src={heroImageFailed ? "/sccmu-cinematic-hero.webp" : heroImage}
+              onError={() => setHeroImageFailed(true)}
               alt="SCCMU media production in action"
               fetchPriority="high"
               decoding="async"
