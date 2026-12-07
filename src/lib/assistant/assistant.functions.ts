@@ -39,7 +39,10 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const access = await requirePortalPermission(context, "assistant.use");
     const role = access.normalizedRoles[0] ?? "member";
-    const allowedTopics = [...ROLE_TOPICS[role]];
+    const allowedTopics = [
+      ...ROLE_TOPICS[role],
+      ...(access.customPermissions.includes("content.review") ? ["content review"] : []),
+    ];
     const requestId = crypto.randomUUID();
     const decision = authorizeAssistantRequest({
       intent: "lookup",
