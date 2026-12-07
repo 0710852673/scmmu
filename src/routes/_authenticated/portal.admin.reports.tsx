@@ -38,14 +38,14 @@ function ReportsPage() {
   const [fields, setFields] = useState<string[]>(REPORTS.members.fields);
   const [message, setMessage] = useState("");
   const exportMutation = useMutation({
-    mutationFn: (requestedFormat: "csv" | "json" | "pdf") =>
-      exportPortalReport({ data: { kind, format: requestedFormat === "pdf" ? "json" : requestedFormat, fields } }),
+    mutationFn: (request: { kind: string; format: "csv" | "json" | "pdf"; fields: string[] }) =>
+      exportPortalReport({ data: { kind: request.kind, format: request.format === "pdf" ? "json" : request.format, fields: request.fields } }),
     onMutate: () => setMessage(""),
-    onSuccess: (result, requestedFormat) => {
-      if (requestedFormat === "pdf") {
+    onSuccess: (result, request) => {
+      if (request.format === "pdf") {
         const rows = JSON.parse(result.content) as Record<string, unknown>[];
         const document = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-        const reportTitle = REPORTS[kind]?.label ?? "SCCMU report";
+        const reportTitle = REPORTS[request.kind]?.label ?? "SCCMU report";
         document.setProperties({ title: reportTitle, subject: "SCCMU portal report" });
         document.setFontSize(15);
         document.text(reportTitle, 14, 16);
@@ -66,7 +66,7 @@ function ReportsPage() {
             document.text(`SCCMU · Page ${data.pageNumber}`, 14, document.internal.pageSize.getHeight() - 7);
           },
         });
-        document.save(`sccmu-${kind}-${new Date().toISOString().slice(0, 10)}.pdf`);
+        document.save(`sccmu-${request.kind}-${new Date().toISOString().slice(0, 10)}.pdf`);
         setMessage(`Exported ${rows.length} rows as PDF.`);
         return;
       }
@@ -109,7 +109,7 @@ function ReportsPage() {
           </label>)}
         </div>
         <button type="button" disabled={!fields.length || exportMutation.isPending}
-          onClick={() => exportMutation.mutate(format)} className="mt-6 h-11 rounded-lg bg-foreground px-5 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-50">
+          onClick={() => exportMutation.mutate({ kind, format, fields })} className="mt-6 h-11 rounded-lg bg-foreground px-5 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-50">
           {exportMutation.isPending ? "Preparing export…" : "Generate export"}
         </button>
         {message && <p role={exportMutation.isError ? "alert" : "status"} className="mt-3 text-sm text-muted-foreground">{message}</p>}
