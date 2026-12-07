@@ -13,6 +13,7 @@
 - [x] AI caption image input restricted to the configured HTTPS Supabase Storage origin.
 - [x] Booking status/delete server mutations with input validation, role checks, audit logging, UI integration, and persisted-status notification verification.
 - [x] Custom permission-role administration restricted to the server-configured Super Admin; creation, assignment, deletion, and removal are audited.
+- [x] Performance/achievement mutations use fine-grained member-write permissions; contribution review uses content-review permissions with server-side input validation and audit events.
 - [x] Responsive homepage hero and sign-in layout refresh; homepage uses approved SCCMU gallery photography where available and honours the configured hero title.
 - [x] Unit tests and disposable PostgreSQL migration validation in CI; latest successful validation is recorded in the PR checks.
 
