@@ -24,7 +24,7 @@ function AdminBookings() {
     queryKey: ["portal-access", user.id],
     queryFn: () => getPortalAccess(user.id),
   });
-  const canDelete = access.data?.roles.includes("administrator") ?? false;
+  const canDelete = access.data?.roles.some((role) => ["administrator", "super_admin"].includes(role)) ?? false;
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
