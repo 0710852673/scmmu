@@ -32,6 +32,14 @@ describe("authorization policy", () => {
     expect(hasPermission(member, "assistant.use")).toBe(false);
   });
 
+  it("limits award writes to member writers and contribution review to reviewers", () => {
+    expect(hasPermission(admin, "members.write")).toBe(true);
+    expect(hasPermission({ userId: "head", role: "head" }, "members.write")).toBe(false);
+    expect(hasPermission({ userId: "head", role: "head" }, "content.review")).toBe(true);
+    expect(hasPermission({ userId: "tic", role: "tic" }, "content.review")).toBe(true);
+    expect(hasPermission(member, "content.review")).toBe(false);
+  });
+
   it("protects administrator accounts and the single Super Admin account", () => {
     expect(canManageMemberAccount(false, false, false)).toBe(true);
     expect(canManageMemberAccount(false, true, false)).toBe(false);
