@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireLegacyAdministrator, requirePortalPermission } from "@/lib/security/authorization.server";
 
 /* ───────────────────────── guards ───────────────────────── */
 
@@ -9,11 +10,7 @@ async function assertStaff(ctx: { supabase: any; userId: string }) {
 }
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
-  const { data } = await ctx.supabase.rpc("has_role", {
-    _user_id: ctx.userId,
-    _role: "administrator",
-  });
-  if (!data) throw new Error("Forbidden: administrator only");
+  await requireLegacyAdministrator(ctx);
 }
 
 const ELITE = ["administrator", "tic", "section_head", "executive_board"];
@@ -287,7 +284,7 @@ export const grantAward = createServerFn({ method: "POST" })
     (d: { user_id: string; achievement_id: string; season?: string | null; note?: string | null }) => d,
   )
   .handler(async ({ data, context }) => {
-    await assertStaff(context);
+    await requirePortalPermission(context, "members.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("member_achievements").insert({
       user_id: data.user_id,
@@ -309,7 +306,7 @@ export const revokeAward = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStaff(context);
+    await requirePortalPermission(context, "members.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("member_achievements").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -320,7 +317,7 @@ export const revokeAward = createServerFn({ method: "POST" })
 export const runAutoAwards = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertStaff(context);
+    await requirePortalPermission(context, "members.write");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [defs, points, existing] = await Promise.all([
       supabaseAdmin.from("achievements").select("id,points_threshold").not("points_threshold", "is", null),
@@ -367,7 +364,7 @@ export const listContributionQueue = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { status?: string } | undefined) => d ?? {})
   .handler(async ({ data, context }) => {
-    await assertStaff(context);
+    await requirePortalPermission(context, "content.review");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let q = supabaseAdmin
       .from("contributions")
@@ -397,7 +394,7 @@ export const reviewContribution = createServerFn({ method: "POST" })
     (d: { id: string; status: "approved" | "rejected" | "pending"; review_note?: string | null }) => d,
   )
   .handler(async ({ data, context }) => {
-    await assertStaff(context);
+    await requirePortalPermission(context, "content.review");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("contributions")
