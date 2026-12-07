@@ -20,7 +20,7 @@ const AssistantInput = z.object({
 const ROLE_TOPICS = {
   super_admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "open incidents", "leadership status", "security and permissions"],
   admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "open incidents", "leadership status"],
-  head: ["SCCMU procedures", "department coordination", "content review", "upcoming events", "event production", "open incidents", "leadership status"],
+  head: ["SCCMU procedures", "department coordination", "content review", "coverage overview", "upcoming events", "event production", "open incidents", "leadership status"],
   tic: ["SCCMU procedures", "upcoming events"],
   member: ["member procedures", "upcoming events"],
 } as const;
@@ -100,12 +100,37 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
       };
     } else if (data.topic === "coverage_overview") {
       if (!allowedTopics.includes("coverage overview")) throw new Error("FORBIDDEN");
-      await requireLegacyAdministrator(context);
-      const { data: bookings, error } = await supabaseAdmin.from("bookings")
-        .select("event_name,event_date,status,priority,assigned_divisions,created_at")
-        .order("event_date", { ascending: true }).limit(25);
-      if (error) throw new Error("Could not load coverage overview.");
-      verifiedContext = { topic: data.topic, bookings: bookings ?? [] };
+      await requirePortalPermission(context, "coverage.manage");
+      if (access.isSuperAdmin || access.roles.includes("administrator")) {
+        const { data: bookings, error } = await supabaseAdmin.from("bookings")
+          .select("event_name,event_date,status,priority,assigned_divisions")
+          .order("event_date", { ascending: true }).limit(25);
+        if (error) throw new Error("Could not load coverage overview.");
+        verifiedContext = { topic: data.topic, scope: "unit-wide", bookings: bookings ?? [] };
+      } else {
+        const { data: assignments, error: assignmentError } = await supabaseAdmin
+          .from("coverage_assignments")
+          .select("booking_id,division,service,status")
+          .eq("user_id", context.userId)
+          .limit(100);
+        if (assignmentError) throw new Error("Could not load your coverage assignments.");
+        const bookingIds = [...new Set((assignments ?? []).map((assignment) => assignment.booking_id))];
+        const { data: bookings, error: bookingError } = bookingIds.length
+          ? await supabaseAdmin.from("bookings").select("id,event_name,event_date,status,priority").in("id", bookingIds)
+          : { data: [], error: null };
+        if (bookingError) throw new Error("Could not load assigned coverage details.");
+        const bookingById = new Map((bookings ?? []).map((booking) => [booking.id, booking]));
+        verifiedContext = {
+          topic: data.topic,
+          scope: "assigned to the signed-in staff member",
+          bookings: (assignments ?? []).map((assignment) => ({
+            ...(bookingById.get(assignment.booking_id) ?? {}),
+            division: assignment.division,
+            service: assignment.service,
+            assignment_status: assignment.status,
+          })),
+        };
+      }
     } else if (data.topic === "open_incidents") {
       if (!allowedTopics.includes("open incidents")) throw new Error("FORBIDDEN");
       await requirePortalPermission(context, "incidents.read");
