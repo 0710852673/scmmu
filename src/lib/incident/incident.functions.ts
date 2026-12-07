@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requirePortalPermission } from "@/lib/security/authorization.server";
+import { recordActivity } from "@/lib/audit.server";
 import { INCIDENT_SEVERITIES, INCIDENT_STATUSES, createSafeIncident } from "./contracts";
 
 export const listOperationalIncidents = createServerFn({ method: "GET" })
@@ -49,7 +50,14 @@ export const createOperationalIncident = createServerFn({ method: "POST" })
         title: safe.title, description: safe.description, severity: safe.severity,
         status: "open", metadata: safe.metadata, created_by: context.userId,
       }).select("*").single();
-    if (error) throw new Error("Could not create incident.");
+    if (error || !row) throw new Error("Could not create incident.");
+    await recordActivity(supabaseAdmin as any, context.userId, {
+      action: "incident.created",
+      entity: "operational_incident",
+      entity_id: row.id,
+      summary: "Operational incident recorded",
+      meta: { severity: row.severity, status: row.status },
+    });
     return createSafeIncident({
       id: row.id, title: row.title, description: row.description, severity: row.severity,
       status: row.status, metadata: row.metadata, createdAt: row.created_at, createdBy: row.created_by,
@@ -74,6 +82,13 @@ export const updateOperationalIncident = createServerFn({ method: "POST" })
     const { data: row, error } = await (supabaseAdmin as any).from("operational_incidents")
       .update(patch).eq("id", data.id).select("*").single();
     if (error || !row) throw new Error("Could not update incident.");
+    await recordActivity(supabaseAdmin as any, context.userId, {
+      action: "incident.status_changed",
+      entity: "operational_incident",
+      entity_id: row.id,
+      summary: "Operational incident status updated",
+      meta: { status: row.status },
+    });
     return createSafeIncident({
       id: row.id, title: row.title, description: row.description, severity: row.severity,
       status: row.status, metadata: row.metadata, createdAt: row.created_at, createdBy: row.created_by,
