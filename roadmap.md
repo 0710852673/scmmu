@@ -15,11 +15,16 @@
 - [x] Permission-key normalization that rejects unknown keys, trims whitespace, removes duplicates, and sorts deterministically.
 - [x] Added focused Vitest coverage for the two authorization/data-integrity helpers.
 
+## December 6 security contract additions
+- [x] Added allowlisted route/report/AI audit contracts and privacy-safe diagnostics helpers with regression tests.
+- [x] Aligned all report kinds to the canonical `reports.export` permission and added it to the custom permission catalog.
+- [ ] Route-by-route authorization, report endpoint wiring, and AI provider persistence remain unimplemented.
+
 ## Still required before release
-- [ ] Universal route-by-route authorization review for legacy server functions.
+- [ ] Universal route-by-route authorization review for legacy server functions. The route helper requires a server-derived actor; client-provided roles and permissions are never trusted.
 - [ ] Isolated-database migration validation remains required before any production activation.
 - [ ] Booking UI integration with the new contracts.
-- [ ] AI provider gateway, audit log, and Telegram bot configuration UI; no credentials or messages enabled.
+- [x] Added provider-neutral AI gateway and role-scoped operations briefing contracts with bounded input/output, fail-closed configuration, privacy redaction, and regression tests. Provider persistence/UI and external integrations remain disabled.
 - [ ] Lovable sync and role-by-role preview journeys.
 - [ ] UI integration pass: role-matched module navigation, responsive release-letter designer, consistent module states and feedback.
 - [ ] Visual polish and responsive verification in the existing Lovable project.

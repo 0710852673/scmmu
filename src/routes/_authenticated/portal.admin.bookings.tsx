@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PortalPage, Card, Empty } from "@/components/portal/PortalUI";
 import { Trash2, Send, AlertCircle } from "lucide-react";
 import { notifyBookingStatus, notifyBookingSubmitted } from "@/lib/email.functions";
+import { deletePortalBooking, updatePortalBookingStatus } from "@/lib/bookings/booking.functions";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/bookings")({
   beforeLoad: async ({ context }) => {
@@ -52,8 +53,11 @@ function AdminBookings() {
   }
 
   async function setStatus(id: string, status: "confirmed" | "rejected" | "completed" | "contacted", reason?: string) {
-    const { error } = await supabase.from("bookings").update({ status, ...(reason ? { rejection_reason: reason } : {}) }).eq("id", id);
-    if (error) return toast.error(error.message);
+    try {
+      await updatePortalBookingStatus({ data: { id, status, reason } });
+    } catch (error: any) {
+      return toast.error(error?.message || "Could not update booking");
+    }
     qc.invalidateQueries({ queryKey: ["admin-bookings"] });
     await runEmail(id, () => notifyBookingStatus({ data: { bookingId: id, status, reason } }), `Marked ${status} · requester notified`);
   }
@@ -81,8 +85,11 @@ function AdminBookings() {
 
   async function del(id: string) {
     if (!confirm("Delete this booking permanently?")) return;
-    const { error } = await supabase.from("bookings").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    try {
+      await deletePortalBooking({ data: { id } });
+    } catch (error: any) {
+      return toast.error(error?.message || "Could not delete booking");
+    }
     toast.success("Booking deleted");
     qc.invalidateQueries({ queryKey: ["admin-bookings"] });
   }
