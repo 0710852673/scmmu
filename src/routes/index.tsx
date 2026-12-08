@@ -2,8 +2,8 @@ import type { ErrorComponentProps } from "@tanstack/react-router";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import { ArrowUpRight, Camera, Radio, Video, Calendar, MapPin, Image as ImageIcon, Tv, Users, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Video, Calendar, MapPin, Image as ImageIcon, Tv, Users, Sparkles } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,7 @@ function Home() {
   const events = useQuery({ queryKey: ["upcoming-events"], queryFn: () => getUpcomingEvents() });
   const settings = useQuery({ queryKey: ["site-settings"], queryFn: () => getSiteSettings() });
 
+  const reduceMotion = useReducedMotion();
   const s = stats.data;
   const featured = (projects.data?.data ?? []).filter((p) => p.is_featured).slice(0, 6);
   const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
@@ -79,67 +80,46 @@ function Home() {
 
   return (
     <SiteShell>
-      {/* EDITORIAL MEDIA HERO */}
-      <section className="relative isolate overflow-hidden border-b border-border bg-surface text-foreground">
-        <div className="mx-auto grid min-h-[680px] max-w-[1600px] lg:min-h-[760px] lg:grid-cols-[0.92fr_1.08fr]">
-          <div className="relative z-10 flex min-w-0 flex-col justify-center px-6 pb-10 pt-20 sm:px-10 lg:px-14 lg:py-24">
-            <motion.div initial="hidden" animate="visible" variants={stagger} className="max-w-2xl">
-              <motion.div variants={fadeUp} transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-muted-foreground sm:text-[11px]">
-                <span className="h-px w-8 bg-brand" />
-                {heroEyebrow}
-              </motion.div>
-              <motion.h1 variants={fadeUp} transition={{ duration: 0.6 }}
-                className="mt-7 max-w-[12ch] break-words font-display text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl md:text-6xl xl:text-7xl">
-                {heroTitle}
-              </motion.h1>
-              <motion.p variants={fadeUp} transition={{ duration: 0.6 }}
-                className="mt-6 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-                {settings.isLoading ? "The student media team behind the events, stories and achievements of Sivali Central College." : heroSub}
-              </motion.p>
-              <motion.div variants={fadeUp} transition={{ duration: 0.6 }} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <a href={heroCtaHref} className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 transition hover:-translate-y-0.5 hover:shadow-xl">
-                  {heroCtaLabel} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </a>
-                <Link to="/book" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-border bg-card/70 px-6 py-3 text-sm font-semibold text-foreground transition hover:border-white/50 hover:bg-card">
-                  Request coverage <Calendar className="h-4 w-4" />
-                </Link>
-              </motion.div>
+      {/* CINEMATIC CSS HERO */}
+      <section className="sccmu-hero relative isolate overflow-hidden border-b border-border">
+        <div className="sccmu-hero-grid absolute inset-0" aria-hidden="true" />
+        <div className="sccmu-hero-glow sccmu-hero-glow-red" aria-hidden="true" />
+        <div className="sccmu-hero-glow sccmu-hero-glow-amber" aria-hidden="true" />
+        <div className="sccmu-hero-orbit" aria-hidden="true"><span /><span /><span /></div>
+        <div className="relative mx-auto flex min-h-[620px] max-w-7xl flex-col items-center justify-center px-5 pb-24 pt-20 text-center sm:px-8 md:min-h-[700px]">
+          <motion.div
+            initial={reduceMotion ? false : "hidden"}
+            animate="visible"
+            variants={stagger}
+            className="relative z-10 flex w-full flex-col items-center"
+          >
+            <motion.div variants={fadeUp} transition={{ duration: reduceMotion ? 0 : 0.55 }}
+              className="sccmu-hero-kicker inline-flex max-w-full items-center gap-3 rounded-full border border-border bg-card/70 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-md sm:text-[11px]">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-brand shadow-[0_0_14px_color-mix(in_oklab,var(--brand)_70%,transparent)]" />
+              <span className="truncate">{heroEyebrow}</span>
             </motion.div>
-            <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-border pt-6 sm:grid-cols-3">
-              {[
-                { icon: Radio, label: "Live broadcasting" },
-                { icon: Camera, label: "Photography" },
-                { icon: Video, label: "Videography" },
-                { icon: Tv, label: "Audio & lighting" },
-                { icon: Sparkles, label: "Creative production" },
-              ].map((service) => (
-                <div key={service.label} className="flex min-w-0 items-center gap-2.5 text-xs font-medium text-muted-foreground">
-                  <service.icon className="h-4 w-4 shrink-0 text-brand" />
-                  <span>{service.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="relative order-first min-h-[300px] overflow-hidden border-b border-border bg-card sm:min-h-[420px] lg:order-last lg:min-h-[760px] lg:border-b-0 lg:border-l">
-            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,hsl(var(--brand)/0.28),transparent_32%),radial-gradient(circle_at_78%_72%,hsl(var(--info)/0.22),transparent_34%),linear-gradient(135deg,hsl(var(--card)),hsl(var(--surface)))]" />
-            <div aria-hidden="true" className="absolute -right-16 top-10 h-64 w-64 rounded-full border border-brand/20 bg-brand/10 blur-2xl motion-safe:animate-pulse" />
-            <div aria-hidden="true" className="absolute -left-24 bottom-10 h-72 w-72 rounded-full border border-info/20 bg-info/10 blur-3xl motion-safe:animate-pulse" />
-            <div aria-hidden="true" className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,hsl(var(--foreground)/0.06)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--foreground)/0.06)_1px,transparent_1px)] [background-size:48px_48px]" />
-            <div className="relative flex h-full min-h-[300px] items-end p-6 sm:min-h-[420px] sm:p-8 lg:min-h-[760px]">
-              <div className="max-w-sm rounded-2xl border border-border/70 bg-background/70 p-5 shadow-2xl backdrop-blur-xl">
-                <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-                  <span className="h-2 w-2 rounded-full bg-brand motion-safe:animate-pulse" />
-                  Live production system
-                </div>
-                <p className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Stories, signals, and scenes in motion.</p>
-                <div className="mt-5 flex flex-wrap gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                  <span className="rounded-full border border-border bg-card px-3 py-1.5">Broadcast</span>
-                  <span className="rounded-full border border-border bg-card px-3 py-1.5">Visuals</span>
-                  <span className="rounded-full border border-border bg-card px-3 py-1.5">Impact</span>
-                </div>
-              </div>
-            </div>
+            <motion.h1 variants={fadeUp} transition={{ duration: reduceMotion ? 0 : 0.65 }}
+              className="sccmu-hero-title mt-9 max-w-5xl break-words font-display text-[clamp(3rem,8.4vw,7.6rem)] font-extrabold leading-[.96] tracking-[-.065em]">
+              {heroTitle}
+            </motion.h1>
+            <motion.p variants={fadeUp} transition={{ duration: reduceMotion ? 0 : 0.65 }}
+              className="mt-7 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8 md:text-lg">
+              {settings.isLoading ? "The student media team behind the events, stories and achievements of Sivali Central College." : heroSub}
+            </motion.p>
+            <motion.div variants={fadeUp} transition={{ duration: reduceMotion ? 0 : 0.65 }}
+              className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+              <a href={heroCtaHref} className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-gradient-to-r from-red-500 to-amber-500 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_8px_32px_rgba(239,68,68,.2)] transition-all hover:-translate-y-0.5 hover:shadow-xl">
+                {heroCtaLabel} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </a>
+              <Link to="/book" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-border bg-card/65 px-7 py-3.5 text-sm font-semibold text-foreground backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-brand/35 hover:bg-card">
+                Request coverage <Calendar className="h-4 w-4" />
+              </Link>
+            </motion.div>
+          </motion.div>
+          <div className="absolute inset-x-5 bottom-7 mx-auto flex max-w-7xl items-center justify-between border-t border-border/70 pt-5 text-[9px] font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:inset-x-8 sm:text-[10px]">
+            <span className="hidden sm:block">Photography · Film · Live production</span>
+            <span className="mx-auto flex items-center gap-3 sm:mx-0"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> Ratnapura, Sri Lanka</span>
+            <span className="hidden sm:block">Scroll to explore <span className="ml-2 text-foreground/70">↓</span></span>
           </div>
         </div>
       </section>

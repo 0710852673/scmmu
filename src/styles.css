@@ -612,3 +612,80 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
 @media (max-width: 767px) {
   .site-header > div { min-height: 60px; }
 }
+
+
+/* Theme-aware cinematic homepage hero: all visual elements are CSS, never image assets. */
+.sccmu-hero {
+  min-height: 620px;
+  color: var(--foreground);
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--brand) 5%, transparent), transparent 42rem),
+    var(--surface);
+  isolation: isolate;
+}
+.sccmu-hero-grid {
+  opacity: .42;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(to bottom, black 0%, black 65%, transparent 100%);
+}
+.sccmu-hero-glow {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(100px);
+}
+.sccmu-hero-glow-red {
+  width: min(42rem, 72vw);
+  height: 28rem;
+  right: -14rem;
+  top: -12rem;
+  background: color-mix(in oklab, var(--brand) 17%, transparent);
+}
+.sccmu-hero-glow-amber {
+  width: min(34rem, 64vw);
+  height: 24rem;
+  left: -14rem;
+  bottom: -12rem;
+  background: color-mix(in oklab, var(--amber) 15%, transparent);
+}
+.sccmu-hero-orbit {
+  position: absolute;
+  z-index: -1;
+  width: min(72vw, 780px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: .42;
+}
+.sccmu-hero-orbit span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-radius: 50%;
+}
+.sccmu-hero-orbit span:nth-child(2) {
+  inset: 13%;
+  border-color: color-mix(in oklab, var(--brand) 22%, transparent);
+}
+.sccmu-hero-orbit span:nth-child(3) {
+  inset: 27%;
+  border-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.sccmu-hero-title { text-wrap: balance; }
+@media (max-width: 767px) {
+  .sccmu-hero { min-height: 600px; }
+  .sccmu-hero-grid { background-size: 38px 38px; }
+  .sccmu-hero-orbit { width: 125vw; top: 44%; }
+  .sccmu-hero-kicker { max-width: calc(100vw - 2.5rem); letter-spacing: .12em; }
+  .sccmu-hero-glow-red { right: -17rem; }
+  .sccmu-hero-glow-amber { left: -18rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sccmu-hero *, .sccmu-hero *::before, .sccmu-hero *::after { animation: none !important; transition: none !important; }
+}
