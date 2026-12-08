@@ -3,13 +3,13 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Camera, Radio, Video, Calendar, MapPin, Image as ImageIcon, Tv, Users, Sparkles } from "lucide-react";
+import { ArrowUpRight, Video, Calendar, MapPin, Image as ImageIcon, Tv, Users } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 
 import { Button } from "@/components/ui/button";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import {
-  getGallery, getProjects, getSiteStats, getBoardMembers, getUpcomingEvents, getSiteSettings,
+  getProjects, getSiteStats, getBoardMembers, getUpcomingEvents, getSiteSettings,
 } from "@/lib/public-data.functions";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 
@@ -46,7 +46,6 @@ const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } };
 const stagger = { visible: { transition: { staggerChildren: 0.07 } } };
 
 function Home() {
-  const gallery = useQuery({ queryKey: ["gallery"], queryFn: () => getGallery() });
   const stats = useQuery({ queryKey: ["site-stats"], queryFn: () => getSiteStats() });
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
   const board = useQuery({ queryKey: ["board-members"], queryFn: () => getBoardMembers() });
