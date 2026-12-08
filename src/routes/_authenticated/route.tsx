@@ -205,10 +205,13 @@ function PortalLayout() {
       ),
     }));
   } else if (isTic) {
-    groups.push({ label: "TIC WORKSPACE", items: TIC_NAV, accent: true });
+    groups.push({ label: "OVERVIEW", items: TIC_NAV.slice(0, 3) });
+    groups.push({ label: "OPERATIONS", items: TIC_NAV.slice(3, 9), accent: true });
+    groups.push({ label: "CONTENT & GOVERNANCE", items: TIC_NAV.slice(9), accent: true });
   } else if (isHead) {
     groups.push({ label: "MY SCCMU", items: MEMBER_NAV });
-    groups.push({ label: "HEAD / BOARD", items: HEAD_NAV, accent: true });
+    groups.push({ label: "TEAM OPERATIONS", items: HEAD_NAV.slice(0, 7), accent: true });
+    groups.push({ label: "CONTENT & GOVERNANCE", items: HEAD_NAV.slice(7), accent: true });
   } else {
     groups.push({ label: "MY SCCMU", items: MEMBER_NAV });
   }
