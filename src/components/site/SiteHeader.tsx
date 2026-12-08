@@ -29,8 +29,8 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`site-header sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 transition-all duration-300 ${
-        scrolled ? "border-b border-border/60 shadow-sm shadow-black/[0.03]" : "border-b border-border/30"
+      className={`site-header sticky top-0 z-50 w-full transition-all ${
+        scrolled ? "border-b border-border/70" : "border-b border-white/10"
       }`}
     >
       <a href="#site-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-3">Skip to content</a>
@@ -44,7 +44,7 @@ export function SiteHeader() {
             <Link
               key={n.to}
               to={n.to}
-              className="site-nav-link rounded-full px-4 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
+              className="site-nav-link rounded-full px-3.5 py-2 text-[13px] font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
               activeProps={{ className: "rounded-full px-4 py-2 text-sm font-semibold bg-muted text-foreground border-b-2 border-brand" }}
             >
               {n.label}
@@ -53,7 +53,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link to="/search" aria-label="Search" className="hidden h-11 w-11 items-center justify-center rounded-full border border-border text-foreground/70 hover:bg-muted lg:inline-flex">
+          <Link to="/search" aria-label="Search" className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground/70 hover:bg-muted">
             <Search className="h-4 w-4" />
           </Link>
           <ThemeToggle />
@@ -65,7 +65,7 @@ export function SiteHeader() {
           </Link>
           <Link
             to="/book"
-            className="hidden lg:inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm shadow-brand/20 hover:opacity-95 transition-opacity"
+            className="hidden lg:inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-red-500 to-amber-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition-all hover:-translate-y-0.5 hover:shadow-xl"
           >
             Book Coverage
           </Link>

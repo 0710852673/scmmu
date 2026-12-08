@@ -24,14 +24,18 @@ export function PageHeader({
   intro?: string;
 }) {
   return (
-    <section className="site-page-heading relative overflow-hidden border-b border-border bg-surface">
-      <div className="relative mx-auto max-w-7xl px-6 py-14 md:px-8 md:py-20">
+    <section className="site-page-heading relative isolate overflow-hidden border-b border-border">
+      <div className="site-page-heading-grid absolute inset-0" aria-hidden="true" />
+      <div className="site-page-heading-glow absolute -right-24 -top-32 h-96 w-96 rounded-full bg-brand/10 blur-[100px]" aria-hidden="true" />
+      <div className="relative mx-auto max-w-7xl px-6 py-16 md:px-8 md:py-24">
         {eyebrow ? (
-          <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand">{eyebrow}</span>
+          <span className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-brand md:text-[11px]">
+            <span className="h-px w-8 bg-brand" />{eyebrow}
+          </span>
         ) : null}
-        <h1 className="mt-4 text-4xl font-extrabold leading-tight md:text-6xl">{title}</h1>
+        <h1 className="mt-5 max-w-5xl text-5xl font-extrabold leading-[.98] tracking-[-.055em] md:text-7xl">{title}</h1>
         {intro ? (
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">{intro}</p>
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">{intro}</p>
         ) : null}
       </div>
     </section>
