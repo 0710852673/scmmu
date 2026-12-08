@@ -57,8 +57,6 @@ function Home() {
   const featured = (projects.data?.data ?? []).filter((p) => p.is_featured).slice(0, 6);
   const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
   const upcoming = (events.data?.data ?? []).slice(0, 4);
-  const heroImage = "/sccmu-cinematic-hero.webp";
-  const heroTitle = settings.data?.hero_title ?? "Capturing moments. Creating impact.";
   const heroSub = settings.data?.hero_subtitle ?? "SCCMU is the media force behind the events, stories and achievements of Sivali Central College.";
 
   const liveStats = s ? [
@@ -72,60 +70,41 @@ function Home() {
 
   return (
     <SiteShell>
-      {/* CINEMATIC HERO */}
-      <section className="relative isolate min-h-[680px] overflow-hidden border-b border-border bg-[#090a0e] text-white md:min-h-[760px]">
-        <img
-          src={heroImage}
-          alt="A student camera operator filming a live school production"
-          fetchPriority="high"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[58%_center]"
-        />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(5,6,10,0.96)_0%,rgba(5,6,10,0.84)_34%,rgba(5,6,10,0.34)_68%,rgba(5,6,10,0.20)_100%)]" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(5,6,10,0.78)_0%,transparent_42%)]" />
-        <div className="mx-auto flex min-h-[680px] max-w-7xl flex-col justify-center px-6 pb-28 pt-24 md:min-h-[760px] md:px-8 md:pb-36">
-          <motion.div initial="hidden" animate="visible" variants={stagger} className="max-w-2xl text-left">
+      {/* CINEMATIC EDITORIAL HERO */}
+      <section className="sccmu-hero relative isolate overflow-hidden text-white">
+        <div className="sccmu-hero-grid absolute inset-0" aria-hidden="true" />
+        <div className="sccmu-hero-glow sccmu-hero-glow-red" aria-hidden="true" />
+        <div className="sccmu-hero-glow sccmu-hero-glow-amber" aria-hidden="true" />
+        <div className="sccmu-hero-orbit" aria-hidden="true"><span /><span /><span /></div>
+        <div className="relative mx-auto flex min-h-[680px] max-w-7xl flex-col items-center justify-center px-5 pb-24 pt-20 text-center md:min-h-[740px] md:px-8">
+          <motion.div initial="hidden" animate="visible" variants={stagger} className="relative z-10 flex w-full flex-col items-center">
             <motion.div variants={fadeUp} transition={{ duration: 0.55 }}
-              className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/75">
-              <span className="h-px w-8 bg-brand" />
-              Sivali Central College · Media Unit
+              className="sccmu-hero-kicker inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.045] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white/70 backdrop-blur-md md:text-[11px]">
+              <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_14px_rgba(239,68,68,.9)]" />
+              Official site of Sivali Central College Media Unit
             </motion.div>
             <motion.h1 variants={fadeUp} transition={{ duration: 0.65 }}
-              className="mt-7 max-w-[13ch] text-5xl font-extrabold leading-[1.02] tracking-tight md:text-7xl lg:text-[5.4rem]">
-              Capturing moments.<br />Creating <span className="text-brand">impact.</span>
+              className="sccmu-hero-title mt-9 max-w-5xl text-[clamp(3.2rem,8.6vw,7.8rem)] font-extrabold leading-[.91] tracking-[-.075em]">
+              Creating stories.<br />
+              <span className="brand-text">Capturing excellence.</span>
             </motion.h1>
             <motion.p variants={fadeUp} transition={{ duration: 0.65 }}
-              className="mt-7 max-w-xl text-base leading-relaxed text-white/78 md:text-lg">
-              {settings.isLoading ? "The student media team behind the events, stories and achievements of Sivali Central College." : heroSub}
+              className="mt-7 max-w-2xl text-base leading-relaxed text-white/65 md:text-lg">
+              {settings.isLoading ? "The creative force behind every moment at Sivali Central College." : heroSub}
             </motion.p>
-            <motion.div variants={fadeUp} transition={{ duration: 0.65 }} className="mt-9 flex flex-wrap items-center gap-3">
-              <Link to="/projects" className="group inline-flex items-center gap-3 rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 transition-all hover:-translate-y-0.5 hover:shadow-xl">
-                Explore productions <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <motion.div variants={fadeUp} transition={{ duration: 0.65 }} className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Link to="/projects" className="group inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-red-500 to-amber-500 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_8px_32px_rgba(239,68,68,.24)] transition-all hover:-translate-y-1 hover:shadow-[0_12px_38px_rgba(239,68,68,.34)]">
+                Explore our work <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <Link to="/book" className="inline-flex items-center gap-3 rounded-full border border-white/30 bg-white/[0.07] px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-white/55 hover:bg-white/[0.12]">
+              <Link to="/book" className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/[0.045] px-7 py-3.5 text-sm font-semibold text-white/90 backdrop-blur-md transition-all hover:-translate-y-1 hover:border-white/40 hover:bg-white/[0.09]">
                 Request coverage <Calendar className="h-4 w-4" />
               </Link>
             </motion.div>
           </motion.div>
-          <div className="absolute inset-x-6 bottom-8 mx-auto max-w-7xl md:inset-x-8">
-            <div className="mb-4 flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-white/55">
-              <span className="h-px flex-1 bg-white/15" />
-              What we do
-              <span className="h-px flex-1 bg-white/15" />
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
-              {[
-                { icon: Radio, label: "Live Broadcasting" },
-                { icon: Camera, label: "Photography" },
-                { icon: Video, label: "Videography" },
-                { icon: Tv, label: "Audio & Lighting" },
-                { icon: Sparkles, label: "Creative Production" },
-              ].map((service) => (
-                <div key={service.label} className="flex items-center justify-center gap-2 border border-white/10 bg-black/20 px-3 py-3 text-center text-xs font-medium text-white/85 backdrop-blur-md sm:justify-start sm:px-4">
-                  <service.icon className="h-4 w-4 shrink-0 text-brand" />
-                  <span>{service.label}</span>
-                </div>
-              ))}
-            </div>
+          <div className="absolute inset-x-5 bottom-8 mx-auto flex max-w-7xl items-center justify-between border-t border-white/10 pt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40 md:inset-x-8">
+            <span className="hidden sm:block">Photography · Film · Live production</span>
+            <span className="mx-auto flex items-center gap-3 sm:mx-0"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> Ratnapura, Sri Lanka</span>
+            <span className="hidden sm:block">Scroll to explore <span className="ml-2 text-white/70">↓</span></span>
           </div>
         </div>
       </section>
