@@ -104,7 +104,7 @@ function Contact() {
       <section className="mx-auto grid max-w-7xl gap-12 px-6 pb-24 md:grid-cols-2 md:px-8 lg:gap-16">
         <div className="space-y-4">
           <ContactRow icon={Phone} label="WhatsApp" value={whatsapp} href={whatsappUrl} accent />
-          <ContactRow icon={Mail} label="Email address" value={gmail} href={`mailto:${gmail}`} />
+          <ContactRow icon={Mail} label="Email" value={gmail} href={`mailto:${gmail}`} />
           <ContactRow icon={MapPin} label="Address" value={address} />
 
           <div className="pt-6">
@@ -124,7 +124,7 @@ function Contact() {
           <h2 className="text-2xl font-extrabold uppercase tracking-tight">Send a message</h2>
           <p className="-mt-2 mb-4 text-sm text-muted-foreground">We reply within 48 hours.</p>
           <Field name="name" label="Your name" required />
-          <Field name="email" label="Gmail" type="email" required />
+          <Field name="email" label="Email address" type="email" required />
           <Field name="whatsapp" label="WhatsApp" />
           <Field name="subject" label="Subject" />
           <div>
