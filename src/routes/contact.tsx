@@ -13,9 +13,9 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact — Sivali Central College Media Unit" },
-      { name: "description", content: "Reach the SCC Media Unit on WhatsApp, Gmail and our official social channels." },
+      { name: "description", content: "Reach the SCC Media Unit on WhatsApp, email and our official social channels." },
       { property: "og:title", content: "Contact SCC Media Unit" },
-      { property: "og:description", content: "WhatsApp, Gmail and social channels for the Sivali Central College Media Unit." },
+      { property: "og:description", content: "WhatsApp, email and social channels for the Sivali Central College Media Unit." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -99,12 +99,12 @@ function Contact() {
       <PageHeader
         eyebrow="REACH THE UNIT"
         title="CONTACT."
-        intro={s?.contact_intro ?? "Quickest reply is on WhatsApp. Anything formal — send us a Gmail. We answer within 48 hours."}
+        intro={s?.contact_intro ?? "For the quickest reply, contact us on WhatsApp. For formal enquiries, email us. We aim to respond within 48 hours."}
       />
       <section className="mx-auto grid max-w-7xl gap-12 px-6 pb-24 md:grid-cols-2 md:px-8 lg:gap-16">
         <div className="space-y-4">
           <ContactRow icon={Phone} label="WhatsApp" value={whatsapp} href={whatsappUrl} accent />
-          <ContactRow icon={Mail} label="Gmail" value={gmail} href={`mailto:${gmail}`} />
+          <ContactRow icon={Mail} label="Email address" value={gmail} href={`mailto:${gmail}`} />
           <ContactRow icon={MapPin} label="Address" value={address} />
 
           <div className="pt-6">
@@ -138,12 +138,12 @@ function Contact() {
           </button>
           {sent && !emailError && (
             <div className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-600">
-              <CheckCircle2 className="h-4 w-4" /> Message sent — confirmation Gmail on its way.
+              <CheckCircle2 className="h-4 w-4" /> Message sent — confirmation email on its way.
             </div>
           )}
           {emailError && (
             <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              <div className="font-semibold">Failed to send the confirmation Gmail.</div>
+              <div className="font-semibold">Failed to send the confirmation email.</div>
               <div className="mt-1 text-xs">Your message has been saved. {emailError}</div>
               <button type="button" onClick={retryEmail} className="mt-2 text-xs font-bold underline">Retry</button>
             </div>

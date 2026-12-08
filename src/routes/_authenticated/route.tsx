@@ -74,7 +74,7 @@ const HEAD_NAV: NavItem[] = [
   { to: "/portal/admin/bookings", label: "Coverage Bookings", icon: BookmarkCheck },
   { to: "/portal/admin/messages", label: "Messages", icon: Mail },
   { to: "/portal/admin/release-letters", label: "Release Letter Designer", icon: FileText },
-  { to: "/portal/admin/trash", label: "Bin", icon: Trash2 },
+  { to: "/portal/admin/trash", label: "Trash", icon: Trash2 },
   { to: "/portal/announcements", label: "Announcements", icon: Megaphone },
 ];
 
@@ -118,7 +118,7 @@ const ADMIN_NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "GOVERNANCE & SYSTEM", items: [
     { to: "/portal/admin/activity", label: "Activity Log", icon: History },
-    { to: "/portal/admin/trash", label: "Bin", icon: Trash2 },
+    { to: "/portal/admin/trash", label: "Trash", icon: Trash2 },
     { to: "/portal/admin/health", label: "Health & Analytics", icon: Activity },
     { to: "/portal/admin/site", label: "Site Settings", icon: Settings },
     MODULE_NAV[2],
