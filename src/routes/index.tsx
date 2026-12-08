@@ -85,7 +85,7 @@ function Home() {
           <div className="relative z-10 flex min-w-0 flex-col justify-center px-6 pb-10 pt-20 sm:px-10 lg:px-14 lg:py-24">
             <motion.div initial="hidden" animate="visible" variants={stagger} className="max-w-2xl">
               <motion.div variants={fadeUp} transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-white/65 sm:text-[11px]">
+                className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-muted-foreground sm:text-[11px]">
                 <span className="h-px w-8 bg-brand" />
                 {heroEyebrow}
               </motion.div>
@@ -94,19 +94,19 @@ function Home() {
                 {heroTitle}
               </motion.h1>
               <motion.p variants={fadeUp} transition={{ duration: 0.6 }}
-                className="mt-6 max-w-lg text-sm leading-7 text-white/70 sm:text-base sm:leading-8">
+                className="mt-6 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
                 {settings.isLoading ? "The student media team behind the events, stories and achievements of Sivali Central College." : heroSub}
               </motion.p>
               <motion.div variants={fadeUp} transition={{ duration: 0.6 }} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a href={heroCtaHref} className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 transition hover:-translate-y-0.5 hover:shadow-xl">
                   {heroCtaLabel} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </a>
-                <Link to="/book" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-white/25 bg-white/[0.06] px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/[0.1]">
+                <Link to="/book" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-border bg-card/70 px-6 py-3 text-sm font-semibold text-foreground transition hover:border-white/50 hover:bg-card">
                   Request coverage <Calendar className="h-4 w-4" />
                 </Link>
               </motion.div>
             </motion.div>
-            <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-white/10 pt-6 sm:grid-cols-3">
+            <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-border pt-6 sm:grid-cols-3">
               {[
                 { icon: Radio, label: "Live broadcasting" },
                 { icon: Camera, label: "Photography" },
@@ -114,7 +114,7 @@ function Home() {
                 { icon: Tv, label: "Audio & lighting" },
                 { icon: Sparkles, label: "Creative production" },
               ].map((service) => (
-                <div key={service.label} className="flex min-w-0 items-center gap-2.5 text-xs font-medium text-white/65">
+                <div key={service.label} className="flex min-w-0 items-center gap-2.5 text-xs font-medium text-muted-foreground">
                   <service.icon className="h-4 w-4 shrink-0 text-brand" />
                   <span>{service.label}</span>
                 </div>
@@ -140,7 +140,7 @@ function Home() {
                 </div>
               </div>
             </div>
-          </div>         <div className="hidden text-right text-[9px] font-semibold uppercase tracking-[0.2em] text-white/55 sm:block">
+          </div>         <div className="hidden text-right text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground sm:block">
                 SCCMU · Sivali Central College
               </div>
             </div>
