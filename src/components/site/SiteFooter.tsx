@@ -1,21 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { LogoFullWhite } from "./Logo";
-import { Facebook, Youtube, MessageCircle, Mail, MapPin, Phone } from "lucide-react";
+import { Facebook, Youtube, MessageCircle, Mail, MapPin, Phone, ArrowUpRight } from "lucide-react";
 import { getSiteSettings } from "@/lib/public-data.functions";
 
 function TikTokIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-      <path d="M16.5 3a5.5 5.5 0 0 0 4.5 4.4v3a8.5 8.5 0 0 1-4.5-1.4v6.7A6.3 6.3 0 1 1 10.2 9.4v3.2a3.2 3.2 0 1 0 3.3 3.2V3z" />
-    </svg>
-  );
+  return <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true"><path d="M16.5 3a5.5 5.5 0 0 0 4.5 4.4v3a8.5 8.5 0 0 1-4.5-1.4v6.7A6.3 6.3 0 1 1 10.2 9.4v3.2a3.2 3.2 0 1 0 3.3 3.2V3z" /></svg>;
 }
 
 export function SiteFooter() {
   const settings = useQuery({ queryKey: ["site-settings"], queryFn: () => getSiteSettings() });
   const s = settings.data;
-
   const socials = [
     { icon: Facebook, href: s?.facebook_url ?? "#", label: "Facebook" },
     { icon: Youtube, href: s?.youtube_url ?? "#", label: "YouTube" },
@@ -24,63 +19,37 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="site-footer relative mt-24 overflow-hidden bg-media text-media-foreground">
-      <div className="relative mx-auto max-w-7xl px-6 py-20 md:px-8">
-        <div className="grid gap-12 md:grid-cols-12">
+    <footer className="site-footer">
+      <div className="mx-auto max-w-[88rem] px-6 py-14 md:px-8 md:py-16">
+        <div className="grid gap-10 border-b border-media-foreground/15 pb-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <LogoFullWhite width={160} />
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-media-muted">
-              The student media unit of Sivali Central College — photography, video, live broadcast and storytelling for every event on the school calendar.
-            </p>
+            <LogoFullWhite width={150} />
+            <p className="mt-5 max-w-sm text-sm leading-7 text-media-muted">The student media unit of Sivali Central College — photography, video, live broadcast and storytelling for every event on the school calendar.</p>
             <div className="mt-6 flex items-center gap-2">
-              {socials.filter((social) => social.href && social.href !== "#").map((sc) => (
-                <a key={sc.label} href={sc.href} target="_blank" rel="noopener noreferrer" aria-label={sc.label}
-                   className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-media-foreground/20 text-media-muted transition-all hover:bg-media-foreground hover:text-media hover:-translate-y-0.5">
-                  <sc.icon className="h-4 w-4" />
+              {socials.filter((social) => social.href && social.href !== "#").map((social) => (
+                <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label} className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-media-foreground/20 text-media-muted hover:bg-media-foreground hover:text-media">
+                  <social.icon className="h-4 w-4" />
                 </a>
               ))}
             </div>
           </div>
-
           <div className="md:col-span-3">
-            <h5 className="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-amber">Explore</h5>
-            <ul className="space-y-3 text-sm text-media-muted">
-              <li><Link to="/about" className="hover:text-media-foreground transition-colors">About</Link></li>
-              <li><Link to="/divisions" className="hover:text-media-foreground transition-colors">Divisions</Link></li>
-              <li><Link to="/projects" className="hover:text-media-foreground transition-colors">Projects</Link></li>
-              <li><Link to="/gallery" className="hover:text-media-foreground transition-colors">Gallery</Link></li>
-              <li><Link to="/leadership" className="hover:text-media-foreground transition-colors">Board</Link></li>
+            <h2 className="text-xs font-semibold text-media-foreground">Explore</h2>
+            <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 text-sm text-media-muted md:grid-cols-1">
+              <li><Link to="/about">About</Link></li><li><Link to="/divisions">Divisions</Link></li><li><Link to="/projects">Projects</Link></li><li><Link to="/gallery">Gallery</Link></li><li><Link to="/leadership">Members</Link></li>
             </ul>
           </div>
-
           <div className="md:col-span-4">
-            <h5 className="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-amber">Contact</h5>
-            <ul className="space-y-4 text-sm text-media-muted">
-              <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 text-amber" />
-                <a href={s?.whatsapp_url ?? "#"} target="_blank" rel="noopener noreferrer" className="hover:text-media-foreground">
-                  {s?.whatsapp_number ?? "+94 70 5951050"} <span className="ml-1 text-[10px] uppercase tracking-widest text-media-muted">WhatsApp</span>
-                </a>
-              </li>
-              <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 text-amber" />
-                <a href={`mailto:${s?.email_address ?? "mediaunit.scc@gmail.com"}`} className="hover:text-media-foreground break-all">
-                  {s?.email_address ?? "mediaunit.scc@gmail.com"}
-                </a>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 text-amber" />
-                <span className="text-media-muted">{s?.address_line ?? "Media Unit, Sivali Central College, Ratnapura"}</span>
-              </li>
+            <h2 className="text-xs font-semibold text-media-foreground">Contact</h2>
+            <ul className="mt-5 space-y-3 text-sm text-media-muted">
+              <li className="flex items-start gap-3"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber" /><a href={s?.whatsapp_url ?? "#"} target="_blank" rel="noopener noreferrer">{s?.whatsapp_number ?? "+94 70 5951050"} <span className="text-xs">· WhatsApp</span></a></li>
+              <li className="flex items-start gap-3"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber" /><a href={`mailto:${s?.email_address ?? "mediaunit.scc@gmail.com"}`} className="break-all">{s?.email_address ?? "mediaunit.scc@gmail.com"}</a></li>
+              <li className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber" /><span>{s?.address_line ?? "Media Unit, Sivali Central College, Ratnapura"}</span></li>
             </ul>
-            <Link to="/book"
-                  className="mt-6 inline-flex items-center justify-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-media-foreground hover:opacity-95">
-              Book Coverage
-            </Link>
+            <Link to="/book" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-media-foreground">Book coverage <ArrowUpRight className="h-4 w-4 text-amber" /></Link>
           </div>
         </div>
-
-        <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-media-foreground/20 pt-6 text-[11px] uppercase tracking-[0.18em] text-media-muted md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-2 pt-5 text-xs text-media-muted sm:flex-row sm:items-center">
           <span>© {new Date().getFullYear()} Sivali Central College Media Unit</span>
           <span>Built by Shehara Geeneth.</span>
         </div>
