@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requirePortalPermission } from "@/lib/security/authorization.server";
 import { recordActivity } from "@/lib/audit.server";
+import { buildDraftRestorePatch } from "./revision-contracts";
 
 const REVISION_TABLES = ["projects", "gallery_items", "announcements"] as const;
 type RevisionTable = (typeof REVISION_TABLES)[number];
@@ -50,12 +51,11 @@ export const restoreContentRevision = createServerFn({ method: "POST" })
       throw new Error("Revision data is invalid.");
     }
 
-    const allowed = ["title", "description", "body", "caption", "image_url", "media_url", "category", "published", "review_status", "review_note", "deleted_at"];
-    const patch = Object.fromEntries(
-      Object.entries(revision.snapshot as Record<string, unknown>)
-        .filter(([key]) => allowed.includes(key)),
+    const patch = buildDraftRestorePatch(
+      revision.entity_type,
+      revision.snapshot as Record<string, unknown>,
+      revision.operation,
     );
-    if (revision.operation === "delete") patch.deleted_at = null;
     if (!Object.keys(patch).length) throw new Error("Revision contains no restorable fields.");
 
     const { data: restored, error } = await admin.from(revision.entity_type)
