@@ -140,10 +140,6 @@ function Home() {
                 </div>
               </div>
             </div>
-          </div>         <div className="hidden text-right text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground sm:block">
-                SCCMU · Sivali Central College
-              </div>
-            </div>
           </div>
         </div>
       </section>
