@@ -61,7 +61,7 @@ export function SiteHeader() {
             to="/auth"
             className="hidden lg:inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
           >
-            Member Sign in
+            Member sign in
           </Link>
           <Link
             to="/book"
@@ -85,6 +85,14 @@ export function SiteHeader() {
         <SheetContent side="right" className="w-[min(360px,100vw)] overflow-y-auto pt-14">
           <SheetTitle>SCCMU</SheetTitle>
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-4">
+            <Link
+              to="/search"
+              onClick={() => setOpen(false)}
+              className="mb-2 inline-flex min-h-11 items-center gap-3 rounded-xl border border-border px-3 text-sm font-medium text-foreground/80 hover:bg-muted"
+            >
+              <Search className="h-4 w-4 text-muted-foreground" />
+              Search the website
+            </Link>
             {nav.map((n) => (
               <Link
                 key={n.to}
@@ -101,7 +109,7 @@ export function SiteHeader() {
               onClick={() => setOpen(false)}
               className="mt-2 inline-flex items-center justify-center rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted"
             >
-              Member Sign in
+              Member sign in
             </Link>
             <Link
               to="/book"
