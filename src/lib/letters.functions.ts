@@ -2,6 +2,29 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { fillDocumentXml, type LetterStudent } from "@/lib/letter-doc";
 import { requirePortalPermission, requireLegacyAdministrator } from "@/lib/security/authorization.server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database, Json } from "@/integrations/supabase/types";
+
+// Source migration 0007 defines this RPC; generated Cloud types may lag it.
+// This contract does not install the function or bypass runtime database errors.
+type ReleaseLetterDatabase = Omit<Database, "public"> & {
+  public: Omit<Database["public"], "Functions"> & {
+    Functions: Database["public"]["Functions"] & {
+      save_release_letter_with_members: {
+        Args: {
+          p_letter_id: string | null;
+          p_letter_date: string;
+          p_event_name: string;
+          p_body: string;
+          p_students: Json;
+          p_template_id: string | null;
+          p_created_by: string;
+        };
+        Returns: Json;
+      };
+    };
+  };
+};
 
 const STAFF_ROLES = ["administrator", "super_admin", "tic", "section_head", "executive_board"];
 
@@ -261,7 +284,8 @@ export const saveReleaseLetter = createServerFn({ method: "POST" })
     }
 
     // The database function replaces the letter and its student rows in one transaction.
-    const { data: saved, error } = await supabaseAdmin.rpc("save_release_letter_with_members", {
+    const letterClient = supabaseAdmin as unknown as SupabaseClient<ReleaseLetterDatabase>;
+    const { data: saved, error } = await letterClient.rpc("save_release_letter_with_members", {
       p_letter_id: data.id ?? null,
       p_letter_date: data.letter_date,
       p_event_name: data.event_name.trim(),

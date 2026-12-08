@@ -37,7 +37,7 @@ export async function getPortalAuthorization(context: PortalContext): Promise<Po
     .eq("user_id", context.userId);
   if (roleError) throw new Error("Could not verify portal role.");
 
-  const roles = [...new Set((roleRows ?? []).map((row: { role: string }) => row.role))];
+  const roles: string[] = [...new Set<string>((roleRows ?? []).map((row: { role: string }) => row.role))];
   // A database role row must never grant the owner identity. Super Admin is
   // derived exclusively from the server-only owner UUID.
   const normalizedRoles = [...new Set(roles

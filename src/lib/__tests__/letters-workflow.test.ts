@@ -13,6 +13,10 @@ const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.Modu
 function setup(results: Record<string, unknown>, storageErrors: Record<string, unknown> = {}) {
   const calls: string[] = [];
   const client = {
+    rpc(name: string) {
+      calls.push(`rpc:${name}`);
+      return Promise.resolve(results[`rpc:${name}`] ?? { data: { id: "letter" }, error: null });
+    },
     from(table: string) {
       let operation = "read";
       const query: Record<string, unknown> = {};
@@ -55,6 +59,16 @@ function setup(results: Record<string, unknown>, storageErrors: Record<string, u
 }
 
 describe("release-letter failure handling (mocked storage/database)", () => {
+  it("uses atomic save and surfaces a missing RPC instead of reporting success", async () => {
+    const app = setup({
+      "rpc:save_release_letter_with_members": { data: null, error: { message: "function not found" } },
+    });
+    await expect(app.invoke("saveReleaseLetter", {
+      id: "letter", letter_date: "2026-12-07", event_name: "Event", body: "Letter body",
+      students: [{ full_name: "Test student", class_name: "10-A" }],
+    })).rejects.toThrow("function not found");
+    expect(app.calls).toEqual(["rpc:save_release_letter_with_members"]);
+  });
   it("surfaces archive errors and missing updated rows", async () => {
     for (const result of [{ error: { message: "archive denied" } }, { data: null }]) {
       const app = setup({ "release_letters:update": result });
