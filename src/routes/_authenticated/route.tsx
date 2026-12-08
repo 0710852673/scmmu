@@ -304,11 +304,12 @@ function PortalLayout() {
 
   return (
     <div className="portal-app-shell min-h-screen lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
-      <header className="portal-mobile-header sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b px-4 py-3 lg:hidden">
+      <header className="portal-mobile-header sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2 border-b px-3 py-2.5 sm:px-4 sm:py-3 lg:hidden">
         <Link to="/" className="flex items-center gap-2">
           <LogoMark size={26} />
           <span className="font-display text-sm font-extrabold tracking-tight">SCCMU PORTAL</span>
         </Link>
+        <ThemeToggle />
         <Link to="/portal/notifications" aria-label="Notifications" className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border">
           <Bell className="h-4 w-4" />
           {(unread.data ?? 0) > 0 && (
@@ -331,7 +332,7 @@ function PortalLayout() {
 
       <main className="relative overflow-x-hidden min-w-0">
         <Outlet />
-        {assistantWorkspaceAccess.data?.allowed && (
+        {assistantWorkspaceAccess.data?.allowed && loc.pathname !== "/portal/assistant" && (
           <Link
             to="/portal/assistant"
             aria-label="Open AI Coordinator"
