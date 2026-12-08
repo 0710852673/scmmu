@@ -517,3 +517,86 @@ button.sccmu-control:not(:disabled):active { transform: translateY(1px); }
     overscroll-behavior: contain;
   }
 }
+
+
+/* Cinematic editorial public identity — shared by every public route. */
+.site-app-shell:has(.sccmu-hero) .site-header {
+  color: #fff;
+  background: rgba(7, 8, 12, .78);
+  border-color: rgba(255,255,255,.09);
+  box-shadow: 0 1px 0 rgba(255,255,255,.025);
+}
+.site-app-shell:has(.sccmu-hero) .site-header .site-nav-link { color: rgba(255,255,255,.68); }
+.site-app-shell:has(.sccmu-hero) .site-header .site-nav-link:hover,
+.site-app-shell:has(.sccmu-hero) .site-header .site-nav-link[data-status="active"] { color: #fff; background: rgba(255,255,255,.08); }
+.site-app-shell:has(.sccmu-hero) .site-header a[href="/auth"] { color: rgba(255,255,255,.9); border-color: rgba(255,255,255,.2); }
+.site-header {
+  background: color-mix(in oklab, var(--background) 72%, transparent);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  box-shadow: 0 8px 32px rgba(0,0,0,.035);
+}
+.site-header > div { min-height: 66px; }
+.site-header .site-nav-link { white-space: nowrap; }
+.site-header :where(a,button) { transition-duration: .22s; }
+.sccmu-hero {
+  min-height: 680px;
+  background: #07080c;
+  isolation: isolate;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+.sccmu-hero-grid {
+  opacity: .58;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: linear-gradient(to bottom, black 0%, black 72%, transparent 100%);
+}
+.sccmu-hero-glow { position:absolute; z-index:-1; pointer-events:none; border-radius:9999px; filter:blur(95px); }
+.sccmu-hero-glow-red { width:36rem; height:30rem; right:-12rem; top:-9rem; background:rgba(220,38,38,.20); }
+.sccmu-hero-glow-amber { width:30rem; height:25rem; left:-17rem; bottom:-12rem; background:rgba(245,158,11,.13); }
+.sccmu-hero-orbit {
+  position:absolute; z-index:-1; width:min(68vw,760px); aspect-ratio:1; left:50%; top:48%;
+  transform:translate(-50%,-50%); pointer-events:none; opacity:.24;
+}
+.sccmu-hero-orbit span { position:absolute; inset:0; border:1px solid rgba(255,255,255,.12); border-radius:50%; }
+.sccmu-hero-orbit span:nth-child(2) { inset:12%; border-color:rgba(239,68,68,.18); }
+.sccmu-hero-orbit span:nth-child(3) { inset:25%; border-color:rgba(255,255,255,.08); }
+.sccmu-hero-title { text-wrap:balance; }
+.sccmu-hero-title .brand-text { background-image:linear-gradient(100deg,#fb4b3f 8%,#f97316 58%,#fbbf24 100%); }
+.site-page-heading {
+  background:linear-gradient(120deg,color-mix(in oklab,var(--brand) 4%,var(--surface)),var(--surface));
+}
+.site-page-heading-grid {
+  opacity:.35;
+  background-image:linear-gradient(to right,color-mix(in oklab,var(--foreground) 5%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in oklab,var(--foreground) 5%,transparent) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,black,transparent);
+}
+.site-page-heading h1 { letter-spacing:-.055em; text-wrap:balance; }
+.site-footer {
+  margin-top:6rem;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(220,38,38,.16),transparent 28rem),
+    radial-gradient(ellipse at 4% 100%,rgba(245,158,11,.09),transparent 26rem),
+    #090a0e;
+  color:#f7f7f8;
+}
+.site-footer .text-amber { color:#fbbf24; }
+.site-footer .border-t { border-color:rgba(255,255,255,.12); }
+.site-footer a { transition:color .2s ease, transform .2s ease, border-color .2s ease; }
+.site-footer a:hover { color:#fff; }
+.site-footer :where(h5) { color:#fb923c; }
+.site-footer .inline-flex.h-11:hover { border-color:rgba(255,255,255,.4); }
+.site-footer .footer-mark { color:#f97316; }
+.site-app-shell main > section:not(.sccmu-hero) { scroll-margin-top:5rem; }
+@media (max-width: 767px) {
+  .sccmu-hero { min-height:620px; }
+  .sccmu-hero-grid { background-size:38px 38px; }
+  .sccmu-hero-orbit { width:120vw; top:43%; }
+  .sccmu-hero-kicker { max-width:calc(100vw - 2.5rem); letter-spacing:.13em; }
+  .site-header > div { min-height:60px; }
+  .site-footer { margin-top:4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sccmu-hero *, .site-header *, .site-footer * { animation:none !important; transition:none !important; }
+}
