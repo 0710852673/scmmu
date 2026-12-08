@@ -167,7 +167,7 @@ function PortalLayout() {
     refetchInterval: 60_000,
   });
 
-  const isAdmin = roles?.includes("administrator");
+  const isAdmin = roles?.includes("administrator") || permissionAdminAccess.data?.ok === true;
   const isTic = roles?.includes("tic") && !isAdmin;
   const isHead = !isTic && !isAdmin && roles?.some((r) => ["section_head", "executive_board"].includes(r));
   const tier = isAdmin ? "Administrator" : isTic ? "TIC" : isHead ? "Head / Board" : "Member";
