@@ -44,7 +44,7 @@ export function SiteHeader() {
             <Link
               key={n.to}
               to={n.to}
-              className="site-nav-link rounded-full px-4 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
+              className="site-nav-link rounded-full px-3.5 py-2 text-[13px] font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
               activeProps={{ className: "rounded-full px-4 py-2 text-sm font-semibold bg-muted text-foreground border-b-2 border-brand" }}
             >
               {n.label}
@@ -65,7 +65,7 @@ export function SiteHeader() {
           </Link>
           <Link
             to="/book"
-            className="hidden lg:inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm shadow-brand/20 hover:opacity-95 transition-opacity"
+            className="hidden lg:inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-red-500 to-amber-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition-all hover:-translate-y-0.5 hover:shadow-xl"
           >
             Book Coverage
           </Link>
