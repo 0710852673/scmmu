@@ -194,7 +194,7 @@ function PortalLayout() {
   const moduleItems = MODULE_NAV.filter((item) => canAccessPortalModule(roles, item.to));
 
   if (isAdmin) {
-    groups.push({ label: "OVERVIEW", items: [MEMBER_NAV[0]] });
+    groups.push({ label: "OVERVIEW", items: [MEMBER_NAV[0], ...(assistantWorkspaceAccess.data?.allowed ? [{ to: "/portal/assistant", label: "AI Coordinator", icon: Bot }] : [])] });
     groups.push({ label: "MY SCCMU", items: MEMBER_NAV.slice(1) });
     ADMIN_NAV_GROUPS.forEach((group) => groups.push({
       ...group,
@@ -218,9 +218,6 @@ function PortalLayout() {
   const customItems: NavItem[] = [];
   if (permissionAdminAccess.data?.ok) {
     customItems.push({ to: "/portal/admin/permissions", label: "Roles & Permissions", icon: Shield });
-  }
-  if (assistantWorkspaceAccess.data?.allowed) {
-    customItems.push({ to: "/portal/assistant", label: "AI Coordinator", icon: Bot });
   }
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["gallery.create", "gallery.edit", "gallery.publish", "gallery.delete"])) customItems.push({ to: "/portal/admin/gallery", label: "Gallery workspace", icon: ImagePlus });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["projects.create", "projects.edit", "projects.publish", "projects.delete"])) customItems.push({ to: "/portal/admin/projects", label: "Projects workspace", icon: FolderKanban });
@@ -329,8 +326,18 @@ function PortalLayout() {
         </SheetContent>
       </Sheet>
 
-      <main className="overflow-x-hidden min-w-0">
+      <main className="relative overflow-x-hidden min-w-0">
         <Outlet />
+        {assistantWorkspaceAccess.data?.allowed && (
+          <Link
+            to="/portal/assistant"
+            aria-label="Open AI Coordinator"
+            className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/95 px-4 py-2.5 text-xs font-semibold text-foreground shadow-lg shadow-black/10 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:right-6"
+          >
+            <Bot className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">AI Coordinator</span>
+          </Link>
+        )}
       </main>
     </div>
   );
