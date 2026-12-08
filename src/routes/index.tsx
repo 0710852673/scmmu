@@ -46,7 +46,6 @@ const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } };
 const stagger = { visible: { transition: { staggerChildren: 0.07 } } };
 
 function Home() {
-  const [failedHeroImage, setFailedHeroImage] = useState<string | null>(null);
   const gallery = useQuery({ queryKey: ["gallery"], queryFn: () => getGallery() });
   const stats = useQuery({ queryKey: ["site-stats"], queryFn: () => getSiteStats() });
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
@@ -58,7 +57,7 @@ function Home() {
   const featured = (projects.data?.data ?? []).filter((p) => p.is_featured).slice(0, 6);
   const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
   const upcoming = (events.data?.data ?? []).slice(0, 4);
-  const heroImage = gallery.data?.data?.find((item) => item.image_url && item.media_type !== "video")?.image_url ?? "/sccmu-cinematic-hero.webp";
+
   const heroTitle = settings.data?.hero_title ?? "Capturing moments. Creating impact.";
   const heroSub = settings.data?.hero_subtitle ?? "SCCMU is the media force behind the events, stories and achievements of Sivali Central College.";
   const heroEyebrow = settings.data?.hero_eyebrow ?? "Sivali Central College · Media Unit";
@@ -81,7 +80,7 @@ function Home() {
   return (
     <SiteShell>
       {/* EDITORIAL MEDIA HERO */}
-      <section className="relative isolate overflow-hidden border-b border-border bg-[#090a0e] text-white">
+      <section className="relative isolate overflow-hidden border-b border-border bg-surface text-foreground">
         <div className="mx-auto grid min-h-[680px] max-w-[1600px] lg:min-h-[760px] lg:grid-cols-[0.92fr_1.08fr]">
           <div className="relative z-10 flex min-w-0 flex-col justify-center px-6 pb-10 pt-20 sm:px-10 lg:px-14 lg:py-24">
             <motion.div initial="hidden" animate="visible" variants={stagger} className="max-w-2xl">
@@ -122,21 +121,26 @@ function Home() {
               ))}
             </div>
           </div>
-          <div className="relative order-first min-h-[300px] overflow-hidden sm:min-h-[420px] lg:order-last lg:min-h-[760px]">
-            <img
-              src={failedHeroImage === heroImage ? "/sccmu-cinematic-hero.webp" : heroImage}
-              onError={() => setFailedHeroImage(heroImage)}
-              alt="SCCMU media production in action"
-              fetchPriority="high"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#090a0e] via-[#090a0e]/10 to-transparent lg:bg-gradient-to-r lg:from-[#090a0e] lg:via-[#090a0e]/10 lg:to-transparent" />
-            <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-8 sm:left-8 sm:right-8">
-              <div className="rounded-full border border-white/15 bg-black/30 px-4 py-2 text-[9px] font-bold uppercase tracking-[0.22em] text-white/80 backdrop-blur-md sm:text-[10px]">
-                Behind every moment
+          <div className="relative order-first min-h-[300px] overflow-hidden border-b border-border bg-card sm:min-h-[420px] lg:order-last lg:min-h-[760px] lg:border-b-0 lg:border-l">
+            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,hsl(var(--brand)/0.28),transparent_32%),radial-gradient(circle_at_78%_72%,hsl(var(--info)/0.22),transparent_34%),linear-gradient(135deg,hsl(var(--card)),hsl(var(--surface)))]" />
+            <div aria-hidden="true" className="absolute -right-16 top-10 h-64 w-64 rounded-full border border-brand/20 bg-brand/10 blur-2xl motion-safe:animate-pulse" />
+            <div aria-hidden="true" className="absolute -left-24 bottom-10 h-72 w-72 rounded-full border border-info/20 bg-info/10 blur-3xl motion-safe:animate-pulse" />
+            <div aria-hidden="true" className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,hsl(var(--foreground)/0.06)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--foreground)/0.06)_1px,transparent_1px)] [background-size:48px_48px]" />
+            <div className="relative flex h-full min-h-[300px] items-end p-6 sm:min-h-[420px] sm:p-8 lg:min-h-[760px]">
+              <div className="max-w-sm rounded-2xl border border-border/70 bg-background/70 p-5 shadow-2xl backdrop-blur-xl">
+                <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
+                  <span className="h-2 w-2 rounded-full bg-brand motion-safe:animate-pulse" />
+                  Live production system
+                </div>
+                <p className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Stories, signals, and scenes in motion.</p>
+                <div className="mt-5 flex flex-wrap gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  <span className="rounded-full border border-border bg-card px-3 py-1.5">Broadcast</span>
+                  <span className="rounded-full border border-border bg-card px-3 py-1.5">Visuals</span>
+                  <span className="rounded-full border border-border bg-card px-3 py-1.5">Impact</span>
+                </div>
               </div>
-              <div className="hidden text-right text-[9px] font-semibold uppercase tracking-[0.2em] text-white/55 sm:block">
+            </div>
+          </div>         <div className="hidden text-right text-[9px] font-semibold uppercase tracking-[0.2em] text-white/55 sm:block">
                 SCCMU · Sivali Central College
               </div>
             </div>
