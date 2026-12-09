@@ -6,7 +6,7 @@ export function PortalPage({ title, eyebrow, description, action, children }: {
 }) {
   const reducedMotion = useReducedMotion();
   return (
-    <div className="min-h-[calc100svh-64px]">
+    <div className="min-h-[calc(100svh-64px)]">
       <header className="portal-page-header border-b">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 px-5 py-6 md:flex md:items-end md:justify-between md:px-8 md:py-7">
           <div className="min-w-0">
