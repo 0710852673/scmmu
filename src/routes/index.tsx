@@ -42,11 +42,11 @@ function Home() {
   const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
   const leadProject = projectsList[0];
   const upcoming = (events.data?.data ?? []).slice(0, 4);
-  const heroTitle = settings.data?.hero_title ?? "Capturing moments. Creating impact.";
-  const heroSub = settings.data?.hero_subtitle ?? "SCCMU is the media force behind the events, stories and achievements of Sivali Central College.";
-  const heroEyebrow = settings.data?.hero_eyebrow ?? "Sivali Central College · Media Unit";
-  const heroCtaLabel = settings.data?.hero_cta_label ?? "Explore productions";
-  const configuredHeroHref = settings.data?.hero_cta_href;
+  const heroTitle = settings.data?.hero_title ?? "Capturing Moments.";
+  const heroSub = settings.data?.hero_subtitle ?? "The creative force behind every moment at Sivali Central College.";
+  const heroEyebrow = settings.data?.hero_eyebrow ?? "SCCMU";
+  const heroCtaLabel = settings.data?.hero_cta_label ?? "Explore our work";
+  const heroWords = heroTitle.trim().split(/\s+/).filter(Boolean);\n  const heroHighlight = heroWords.pop() ?? "Moments.";\n  const heroLead = heroWords.join(" ");\n  const configuredHeroHref = settings.data?.hero_cta_href;
   const heroCtaHref = typeof configuredHeroHref === "string" && configuredHeroHref.startsWith("/") && !configuredHeroHref.startsWith("//") ? configuredHeroHref : "/projects";
   const liveStats = s ? [
     { label: "Events covered", value: s.events_covered ?? 0, suffix: "+" },
@@ -59,27 +59,23 @@ function Home() {
 
   return (
     <SiteShell>
-      <section className="home-hero border-b border-border">
+      <section className="home-hero">
+        <div className="home-hero-orbit home-hero-orbit-one" aria-hidden="true" />
+        <div className="home-hero-orbit home-hero-orbit-two" aria-hidden="true" />
         <div className="home-hero-layout mx-auto max-w-[88rem] px-5 sm:px-8 lg:px-12">
-          <motion.div initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .35 }} className="min-w-0">
-            <div className="site-eyebrow max-w-full"><span className="break-words">{heroEyebrow}</span></div>
-            <h1 className="home-hero-title">{heroTitle}</h1>
-            <p className="home-hero-subtitle">{settings.isLoading ? "The student media team behind the events, stories and achievements of Sivali Central College." : heroSub}</p>
+          <motion.div initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55 }} className="home-hero-main min-w-0">
+            <div className="home-hero-kicker"><span className="home-kicker-label">SCCMU</span><span className="home-kicker-rule" /></div>
+            <h1 className="home-hero-title"><span>{heroLead || "Capturing"}</span><span className="home-hero-gradient">{heroHighlight}</span></h1>
             <div className="home-hero-actions">
               <a href={heroCtaHref} className="home-button home-button-primary group">{heroCtaLabel}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></a>
-              <Link to="/book" className="home-button home-button-secondary">Request coverage <Calendar className="h-4 w-4" /></Link>
+              <Link to="/book" className="home-button home-button-secondary">Request coverage</Link>
             </div>
-            <div className="home-hero-disciplines" aria-label="SCCMU production areas"><span><b>01</b> Photography</span><span><b>02</b> Film</span><span><b>03</b> Live production</span></div>
+            <div className="home-hero-scroll"><span className="home-scroll-line" /><span>Scroll to explore</span></div>
           </motion.div>
-
-          <motion.aside initial={reduceMotion ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .4, delay: reduceMotion ? 0 : .08 }} className="home-hero-visual" aria-label="SCCMU production showcase">
-            <figure className="home-production-frame">
-              <div className="home-frame-header"><span>SCCMU / Production</span><span>Ratnapura, Sri Lanka</span></div>
-              <div className="home-frame-media">
-                {leadProject?.cover_image ? <><img src={leadProject.cover_image} alt={leadProject.title} /><figcaption className="home-frame-caption"><small>Selected production</small><strong>{leadProject.title}</strong></figcaption></> : <div className="home-frame-fallback"><div className="home-frame-monogram">SCC<span>MU</span></div><div><p className="text-xs uppercase tracking-[0.16em] text-media-muted">Sivali Central College</p><p className="mt-2 font-display text-xl font-semibold">Photography · Film · Live production</p></div></div>}
-              </div>
-              <div className="home-frame-footer"><span>Student media unit</span><span>Behind every school story</span></div>
-            </figure>
+          <motion.aside initial={reduceMotion ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .55, delay: reduceMotion ? 0 : .12 }} className="home-hero-aside">
+            <h2>Defining<br /><span>Excellence.</span></h2>
+            <p>{settings.isLoading ? "The creative force behind every moment at Sivali Central College." : heroSub}</p>
+            <div className="home-hero-index"><span>01</span><span>Photography · Film · Live production</span></div>
           </motion.aside>
         </div>
       </section>
