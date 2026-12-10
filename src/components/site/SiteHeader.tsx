@@ -4,7 +4,6 @@ import { Menu, X, Search, ArrowUpRight } from "lucide-react";
 import { LogoWordmark } from "./Logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { ThemeToggle } from "@/lib/theme";
 
 const nav = [
   { to: "/about", label: "About" },
@@ -47,7 +46,6 @@ export function SiteHeader() {
           <Link to="/search" aria-label="Search the website" className="hidden h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex">
             <Search className="h-4 w-4" />
           </Link>
-          <ThemeToggle />
           <Link to="/auth" className="hidden min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted lg:inline-flex">
             Member sign in
           </Link>
