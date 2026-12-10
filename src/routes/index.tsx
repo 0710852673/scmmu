@@ -42,8 +42,8 @@ function Home() {
   const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
   const upcoming = (events.data?.data ?? []).slice(0, 4);
   const heroTitle = "Capturing Moments.";
-  const heroSub = settings.data?.hero_subtitle ?? "The creative force behind every moment at Sivali Central College.";
-  const heroCtaLabel = settings.data?.hero_cta_label ?? "Explore our work";
+  const heroSub = "The creative force behind every moment at Sivali Central College.";
+  const heroCtaLabel = "Explore our work";
   const heroWords = heroTitle.trim().split(/\s+/).filter(Boolean);
   const heroHighlight = heroWords.pop() ?? "Moments.";
   const heroLead = heroWords.join(" ");
@@ -75,7 +75,7 @@ function Home() {
           </motion.div>
           <motion.aside initial={reduceMotion ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .55, delay: reduceMotion ? 0 : .12 }} className="home-hero-aside">
             <h2>Defining<br /><span>Excellence.</span></h2>
-            <p>{settings.isLoading ? "The creative force behind every moment at Sivali Central College." : heroSub}</p>
+            <p>{heroSub}</p>
             <div className="home-hero-index"><span>01</span><span>Photography · Film · Live production</span></div>
           </motion.aside>
         </div>
