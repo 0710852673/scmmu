@@ -206,7 +206,7 @@
 }
 
 /* Public shell and editorial page system. */
-.site-app-shell { min-height: 100vh; max-width: 100%; background: var(--background); }
+.site-app-shell { min-height: 100vh; max-width: 100%; background: var(--background); --amber: var(--brand); }
 .site-app-shell main { min-width: 0; }
 .site-header {
   background: color-mix(in oklab, var(--background) 92%, transparent);
@@ -493,7 +493,7 @@ body [role="dialog"] { overscroll-behavior: contain; }
   --muted-foreground: #a5a3a5;
   --brand: #f04436;
   --brand-foreground: #fff;
-  --amber: #ff8b24;
+  --amber: #ff5364;
   --accent: #f04436;
   --accent-foreground: #fff;
   --border: rgba(255,255,255,.13);
@@ -518,7 +518,7 @@ body [role="dialog"] { overscroll-behavior: contain; }
   background: #09090b;
   border-color: rgba(255,255,255,.12);
 }
-.site-app-shell .site-page-heading::before { background: linear-gradient(180deg,#f04436,#ff8b24); }
+.site-app-shell .site-page-heading::before { background: linear-gradient(180deg,#f04436,#ff5364); }
 .site-app-shell .site-page-heading h1 {
   max-width: 13ch;
   font-size: clamp(3.25rem,8vw,7.5rem);
@@ -527,21 +527,21 @@ body [role="dialog"] { overscroll-behavior: contain; }
 }
 .site-app-shell .site-section-heading h2 { letter-spacing: -.065em; }
 .site-app-shell .site-eyebrow { color: #ff7850; }
-.site-app-shell .site-eyebrow::before { background: linear-gradient(90deg,#f04436,#ff8b24); }
-.site-app-shell .site-text-link:hover { color: #ff8b55; }
+.site-app-shell .site-eyebrow::before { background: linear-gradient(90deg,#f04436,#ff5364); }
+.site-app-shell .site-text-link:hover { color: #ff6575; }
 .site-app-shell .site-footer {
   background: #050506;
   border-top: 1px solid rgba(255,255,255,.12);
 }
 .site-app-shell .site-footer .text-media-muted { color: #aaa7aa; }
-.site-app-shell .site-footer a:hover { color: #ff8b55; }
+.site-app-shell .site-footer a:hover { color: #ff6575; }
 .site-app-shell .home-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   min-height: min(820px, calc(100svh - 72px));
   background:
-    radial-gradient(ellipse at 96% 48%, rgba(130,24,18,.22), transparent 34%),
+    radial-gradient(ellipse at 96% 48%, rgba(240,40,60,.12), transparent 34%),
     linear-gradient(115deg,#070709 0%,#09090c 66%,#0b0b0e 100%);
   border-bottom: 1px solid rgba(255,255,255,.13);
 }
@@ -597,7 +597,7 @@ body [role="dialog"] { overscroll-behavior: contain; }
   width: fit-content;
   max-width: 100%;
   padding-right:.08em;
-  background: linear-gradient(100deg,#f04436 8%,#ff4e32 52%,#ff9a25 100%);
+  background: linear-gradient(100deg,#ef394b 8%,#ff5364 52%,#ff7884 100%);
   background-size: 180% 100%;
   background-clip:text;
   -webkit-background-clip:text;
@@ -637,11 +637,11 @@ body [role="dialog"] { overscroll-behavior: contain; }
   letter-spacing:.12em;
   text-transform:uppercase;
 }
-.site-app-shell .home-hero-index span:first-child { color:#ff7950; }
+.site-app-shell .home-hero-index span:first-child { color:#ff5364; }
 .site-app-shell .home-hero-actions { margin-top:2.6rem; }
 .site-app-shell .home-button { border-radius:999px; min-height:48px; padding-inline:1.5rem; }
 .site-app-shell .home-button-primary {
-  background:linear-gradient(105deg,#ed332f,#ff8b20);
+  background:linear-gradient(105deg,#e92e43,#ff5364);
   color:#fff;
   box-shadow:0 8px 28px rgba(239,67,43,.18);
 }
@@ -666,7 +666,7 @@ body [role="dialog"] { overscroll-behavior: contain; }
 .site-app-shell .home-scroll-line {
   width:2.5rem;
   height:1px;
-  background:linear-gradient(90deg,#ff6045,rgba(255,255,255,.2));
+  background:linear-gradient(90deg,#ff5364,rgba(255,255,255,.2));
 }
 .site-app-shell .home-stats { background:#0d0d10; border-color:rgba(255,255,255,.12); }
 .site-app-shell .home-stat { border-color:rgba(255,255,255,.1); }
@@ -676,7 +676,7 @@ body [role="dialog"] { overscroll-behavior: contain; }
 .site-app-shell .home-project-image,
 .site-app-shell .home-board-image { border-radius:1rem; }
 .site-app-shell .home-project-image { background:#151519; }
-.site-app-shell .home-cta { background:linear-gradient(115deg,#10090a,#08080a 70%); }
+.site-app-shell .home-cta { background:linear-gradient(115deg,#10090c,#08080a 70%); }
 .site-app-shell .auth-layout { background:#08080a; }
 .site-app-shell .auth-form { background:#111115; border-color:rgba(255,255,255,.14); color:#f5f4f3; }
 .site-app-shell :where(input,textarea,select) { color:var(--foreground); }
