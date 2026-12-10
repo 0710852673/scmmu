@@ -46,8 +46,9 @@ function Home() {
   const heroWords = heroTitle.trim().split(/\s+/).filter(Boolean);
   const heroHighlight = heroWords.pop() ?? "Moments.";
   const heroLead = heroWords.join(" ");
-  const configuredHeroHref = settings.data?.hero_cta_href;
-  const heroCtaHref = typeof configuredHeroHref === "string" && configuredHeroHref.startsWith("/") && !configuredHeroHref.startsWith("//") ? configuredHeroHref : "/projects";
+  // Keep the hero destination deterministic. The homepage does not load site settings,
+  // so referencing a non-existent `settings` query here crashes the entire route.
+  const heroCtaHref = "/projects";
   const liveStats = s ? [
     { label: "Events covered", value: s.events_covered ?? 0, suffix: "+" },
     { label: "Photos captured", value: s.photos_captured ?? 0, suffix: "+" },
