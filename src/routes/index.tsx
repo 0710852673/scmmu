@@ -7,7 +7,7 @@ import { ArrowUpRight, Calendar, MapPin } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Button } from "@/components/ui/button";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
-import { getProjects, getSiteStats, getBoardMembers, getUpcomingEvents, getSiteSettings } from "@/lib/public-data.functions";
+import { getProjects, getSiteStats, getBoardMembers, getUpcomingEvents } from "@/lib/public-data.functions";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 
 export const Route = createFileRoute("/")({
@@ -34,7 +34,6 @@ function Home() {
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
   const board = useQuery({ queryKey: ["board-members"], queryFn: () => getBoardMembers() });
   const events = useQuery({ queryKey: ["upcoming-events"], queryFn: () => getUpcomingEvents() });
-  const settings = useQuery({ queryKey: ["site-settings"], queryFn: () => getSiteSettings() });
   const reduceMotion = useReducedMotion();
 
   const s = stats.data;
