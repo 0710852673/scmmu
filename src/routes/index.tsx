@@ -44,7 +44,10 @@ function Home() {
   const heroTitle = "Capturing Moments.";
   const heroSub = settings.data?.hero_subtitle ?? "The creative force behind every moment at Sivali Central College.";
   const heroCtaLabel = settings.data?.hero_cta_label ?? "Explore our work";
-  const heroWords = heroTitle.trim().split(/\s+/).filter(Boolean);\n  const heroHighlight = heroWords.pop() ?? "Moments.";\n  const heroLead = heroWords.join(" ");\n  const configuredHeroHref = settings.data?.hero_cta_href;
+  const heroWords = heroTitle.trim().split(/\s+/).filter(Boolean);
+  const heroHighlight = heroWords.pop() ?? "Moments.";
+  const heroLead = heroWords.join(" ");
+  const configuredHeroHref = settings.data?.hero_cta_href;
   const heroCtaHref = typeof configuredHeroHref === "string" && configuredHeroHref.startsWith("/") && !configuredHeroHref.startsWith("//") ? configuredHeroHref : "/projects";
   const liveStats = s ? [
     { label: "Events covered", value: s.events_covered ?? 0, suffix: "+" },
