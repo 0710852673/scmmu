@@ -700,3 +700,6 @@ body [role="dialog"] { overscroll-behavior: contain; }
 @media (prefers-reduced-motion: reduce) {
   .site-app-shell .home-hero-gradient { animation:none; }
 }
+
+.site-app-shell .site-footer .pt-5 { border-color:rgba(255,255,255,.12); color:#8f8b8e; }
+.site-app-shell .site-footer .pt-5 > span:last-child { font-size:.6875rem; letter-spacing:.02em; opacity:.78; }
