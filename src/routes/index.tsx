@@ -40,11 +40,9 @@ function Home() {
   const s = stats.data;
   const featured = (projects.data?.data ?? []).filter((project) => project.is_featured).slice(0, 6);
   const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
-  const leadProject = projectsList[0];
   const upcoming = (events.data?.data ?? []).slice(0, 4);
-  const heroTitle = settings.data?.hero_title ?? "Capturing Moments.";
+  const heroTitle = "Capturing Moments.";
   const heroSub = settings.data?.hero_subtitle ?? "The creative force behind every moment at Sivali Central College.";
-  const heroEyebrow = settings.data?.hero_eyebrow ?? "SCCMU";
   const heroCtaLabel = settings.data?.hero_cta_label ?? "Explore our work";
   const heroWords = heroTitle.trim().split(/\s+/).filter(Boolean);\n  const heroHighlight = heroWords.pop() ?? "Moments.";\n  const heroLead = heroWords.join(" ");\n  const configuredHeroHref = settings.data?.hero_cta_href;
   const heroCtaHref = typeof configuredHeroHref === "string" && configuredHeroHref.startsWith("/") && !configuredHeroHref.startsWith("//") ? configuredHeroHref : "/projects";
