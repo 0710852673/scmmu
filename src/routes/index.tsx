@@ -74,12 +74,10 @@ function Home() {
               <Button asChild variant="brand" className="home-button home-button-primary group"><a href={heroCtaHref}>{heroCtaLabel}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></a></Button>
               <Button asChild variant="outline" className="home-button home-button-secondary"><Link to="/book">Request coverage</Link></Button>
             </div>
-            <div className="home-hero-scroll"><span className="home-scroll-line" /><span>Scroll to explore</span></div>
           </motion.div>
           <motion.aside initial={false} animate={{ opacity: 1, x: 0 }} transition={{ duration: .55, delay: reduceMotion ? 0 : .12 }} className="home-hero-aside">
             <h2>Defining<br /><span>Excellence.</span></h2>
             <p>{heroSub}</p>
-            <div className="home-hero-index"><span>01</span><span>Photography · Film · Live production</span></div>
           </motion.aside>
         </div>
       </section>
