@@ -147,8 +147,8 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
       if (!allowedTopics.includes("leadership status")) throw new Error("FORBIDDEN");
       await requirePortalPermission(context, "board.read");
       const [terms, assignments, profiles] = await Promise.all([
-        supabaseAdmin.from("leadership_terms").select("id,academic_year,starts_on,ends_on,status").order("starts_on", { ascending: false }).limit(12),
-        supabaseAdmin.from("leadership_assignments").select("term_id,member_id,position,starts_on,ends_on,handover_from_assignment_id,handover_note").order("starts_on", { ascending: false }).limit(100),
+        (supabaseAdmin as any).from("leadership_terms").select("id,academic_year,starts_on,ends_on,status").order("starts_on", { ascending: false }).limit(12),
+        (supabaseAdmin as any).from("leadership_assignments").select("term_id,member_id,position,starts_on,ends_on,handover_from_assignment_id,handover_note").order("starts_on", { ascending: false }).limit(100),
         supabaseAdmin.from("profiles").select("id,full_name").limit(500),
       ]);
       if (terms.error || assignments.error || profiles.error) throw new Error("Could not load leadership overview.");
@@ -237,8 +237,8 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
       supabaseAdmin.from("projects").select("title,created_at").eq("review_status", "pending").is("deleted_at", null).limit(20),
       supabaseAdmin.from("gallery_items").select("title,created_at").eq("review_status", "pending").is("deleted_at", null).limit(20),
       supabaseAdmin.from("announcements").select("title,created_at").eq("review_status", "pending").is("deleted_at", null).limit(20),
-      supabaseAdmin.from("leadership_terms").select("id,academic_year,starts_on,ends_on,status").order("starts_on", { ascending: false }).limit(12),
-      supabaseAdmin.from("leadership_assignments").select("term_id,position,handover_from_assignment_id,handover_note").limit(100),
+      (supabaseAdmin as any).from("leadership_terms").select("id,academic_year,starts_on,ends_on,status").order("starts_on", { ascending: false }).limit(12),
+      (supabaseAdmin as any).from("leadership_assignments").select("term_id,position,handover_from_assignment_id,handover_note").limit(100),
     ]);
     if (events.error || bookings.error || incidents.error || projects.error || gallery.error || announcements.error || leadershipTerms.error || leadershipAssignments.error) {
       throw new Error("Could not assemble the SCCMU daily briefing.");
