@@ -1,54 +1,51 @@
-# SCCMU 2.0 release readiness
+# SCCMU 2.0 — Handover status
 
-## Implemented in the current GitHub work
-- [x] PDF release-letter designer foundation: live A4 controls, browser-local layout presets, JSON import/export, preview/generation, and preservation of the official Word master.
-- [x] Annual leadership terms, assignments, handover records, historical board views, and server-function wiring.
+Last updated: 11 December 2026
+
+This tracker distinguishes code present in the repository from work that still requires real infrastructure, staging data, credentials, or human verification. A checked item means the implementation exists in the current handover branch; it does not mean production acceptance is complete.
+
+## Implemented in the current handover branch
+
+- [x] Public website and authenticated member/admin portal.
+- [x] Editorial public-site and portal visual refresh, responsive layout refinements, and shared navigation/components.
+- [x] Release-letter designer foundation, preview/generation, and browser-local layout presets.
+- [x] Leadership terms, assignments, handover records, and historical board views.
 - [x] Content revision history with guarded restore-to-draft flow.
-- [x] Operational incident register and privacy-safe diagnostics contracts.
+- [x] Operational incident register and diagnostics foundations.
 - [x] Role-scoped report exports with field allowlists and CSV formula-injection protection.
-- [x] Notification submission verification, idempotency, retryable claims, and portal-only content-submission delivery.
-- [x] AI Coordinator server functions and portal workspace, role-scoped summaries for events, pending content, incidents, leadership/handover, and coverage; section heads see only their own assignments.
-- [x] Administrator daily briefing includes leadership continuity indicators, returns only the generated summary and aggregate counts, and is not coupled to Telegram.
-- [x] AI usage attempts are audited with minimal metadata and bounded per-user request limits; response timestamps identify the verified context time.
-- [x] AI caption image input restricted to the configured HTTPS Supabase Storage origin.
-- [x] Booking status/delete server mutations with input validation, role checks, audit logging, UI integration, and persisted-status notification verification.
-- [x] Custom permission-role administration restricted to the server-configured Super Admin; creation, assignment, deletion, and removal are audited.
-- [x] Performance/achievement mutations use fine-grained member-write permissions; contribution review uses content-review permissions with server-side input validation and audit events.
-- [x] Responsive homepage hero and sign-in layout refresh; homepage uses approved SCCMU gallery photography where available and honours the configured hero title.
-- [x] Unit tests and disposable PostgreSQL migration validation in CI; latest successful validation is recorded in the PR checks.
+- [x] Content-submission notification verification, idempotency, retryable claims, and portal notifications.
+- [x] AI Coordinator workspace/server functions with role-scoped summaries and human approval boundaries.
+- [x] Booking status/delete server mutations with validation, authorization checks, and audit events.
+- [x] Custom permission-role administration restricted to the configured Super Admin.
+- [x] Member performance/contribution mutations with server-side permission checks and audit events.
+- [x] GitHub Actions checks for dependency installation, unit tests, TypeScript, disposable PostgreSQL migration validation, and production build.
+- [x] Tracked environment file removed from the handover branch; environment files ignored by Git.
+- [x] Developer handover guide and repository README updated.
+- [x] Public-site footer has no individual developer credit.
 
-## Final focused polish pass
-- [x] Confirm GitHub branch latest commit matches the clean Lovable checkout.
-- [ ] Finish scoped editorial UI, compact featured shelf, and homepage settings feedback.
-- [ ] Verify public routes and reachable non-attendance portal states at phone/tablet/desktop sizes.
-- [ ] Run tests, inspect automatic preview validation, and commit UI-only work.
-- [ ] Report production-write-free verification limits and exact commit.
+## Receiving developer must complete
 
-## Current visual polish and preview verification
-- [x] Verify the requested GitHub branch and exact synced commit.
-- [x] Audit public routes in both themes at phone, tablet and desktop widths.
-- [x] Audit every non-attendance portal route in both themes without production writes.
-- [ ] Fix confirmed homepage, sign-in, navigation, responsive-control and accessibility issues.
-- [ ] Re-run route, theme, keyboard, dialog and overflow checks after the fixes.
-- [ ] Run available tests and automatic build validation; commit the verified UI-only changes.
+- [ ] Review current handover branch and consolidate only after inspecting all open/overlapping PRs.
+- [ ] Replace/configure Lovable-specific Vite/Nitro preset for the selected standalone server runtime.
+- [ ] Decide whether to retain managed Supabase or fully replace Supabase database/auth/storage dependencies.
+- [ ] Obtain authorized full database and storage backup; verify restore in staging.
+- [ ] Audit all migrations, live schema, auth users, storage, RLS, grants, triggers, functions, extensions, and scheduled jobs.
+- [ ] Complete route-by-route server-function authorization review and direct-call escalation tests.
+- [ ] Verify configured Super Admin owner ID securely.
+- [ ] Run end-to-end feature tests against isolated staging with role-specific accounts.
+- [ ] Configure production secrets, email/auth redirects, HTTPS, reverse proxy, logs, health checks, backups, and rollback.
+- [ ] Complete browser/device/accessibility verification.
+- [ ] Connect and test the new domain, then coordinate the production cutover.
 
-## Release work still required
-- [ ] Complete exhaustive route-by-route authorization review, including legacy API handlers, database RLS/grants, storage policies, and direct-call escalation tests.
-- [ ] Verify the Super Admin owner ID is configured correctly in the deployment environment; do not infer or expose it in client code.
-- [ ] Verify all existing feature slices end-to-end against a non-production Supabase environment: letters, leadership, revisions, incidents, reports, bookings, notifications, and permissions.
-- [ ] Lovable sync, preview repair, and role-by-role journeys after the GitHub branch is reviewed.
-- [ ] Replace/approve the final high-resolution homepage/sign-in hero artwork; current implementation prioritizes approved gallery photography with a fallback asset.
-- [ ] Full desktop/tablet/mobile checks across every public and portal route.
-- [ ] Full dark/light theme verification; light theme requires a complete visual system, not a colour swap.
-- [ ] Accessibility pass for keyboard focus, contrast, labels, error states, and touch targets.
-- [ ] Confirm scheduled operational workflows and any app-side automation in the non-production preview.
-- [ ] Review public-page content for accuracy and remove any placeholder or unverified claims.
+## Deferred integrations
 
-## Explicitly deferred
-- [ ] Telegram bot integration and configuration UI.
+- [ ] WhatsApp provider integration and approved delivery workflow.
+- [ ] Telegram bot integration/configuration (optional).
 - [ ] Google Drive backup and recovery.
-- [ ] Attendance/fingerprint integration.
-- [ ] WhatsApp integration.
+- [ ] Attendance/fingerprint hardware integration.
 
 ## Safety boundary
-All CI database validation runs against disposable PostgreSQL. No production Supabase migration, data write, real account/role change, external notification, integration activation, deployment, or publication is authorized by this work. Keep the pull request unmerged until reviewed and explicitly approved.
+
+The CI migration workflow uses disposable PostgreSQL only. No production migration, production data write, real account/role change, external notification, integration activation, deployment, or publication is authorized by this code handover. Production operations require a separate backup, staging validation, and approval from the authorized project owner.
+
+See [docs/DEVELOPER_HANDOVER.md](docs/DEVELOPER_HANDOVER.md) for the detailed architecture and migration instructions.
