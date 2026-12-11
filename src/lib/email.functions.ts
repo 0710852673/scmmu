@@ -175,17 +175,9 @@ export const notifyBookingSubmitted = createServerFn({ method: "POST" })
 
     const results: Array<{ to: string; ok: boolean; error?: string }> = [];
 
-    const reqTpl = await loadTemplate(supabaseAdmin, "booking_submitted");
-    if (b.email && reqTpl) {
-      try {
-        await gmailSend(buildRaw({
-          to: b.email,
-          subject: render(reqTpl.subject, vars),
-          html: brandWrap("Request received", render(reqTpl.body_html, vars), settings),
-        }));
-        results.push({ to: b.email, ok: true });
-      } catch (e: any) { results.push({ to: b.email, ok: false, error: e.message }); }
-    }
+    // Public booking submissions must never trigger outbound email.
+    // The supplied booking email is unverified and can be attacker-controlled.
+    // Staff can review the request in the portal and contact the requester manually.
 
     // ── Smart assignment: services -> divisions -> responsible heads only ──
     const { data: svcRows } = await supabaseAdmin.from("services").select("key,division").eq("active", true);
@@ -221,22 +213,8 @@ export const notifyBookingSubmitted = createServerFn({ method: "POST" })
         kind: "booking", link: "/portal/admin/coverage", priority: headIds.includes(uid) ? "high" : "normal",
       })) as never);
     }
-    // Email only the heads whose divisions are actually needed
-    const staffTpl = await loadTemplate(supabaseAdmin, "staff_notification");
-    if (staffTpl && headIds.length && !alreadyAssigned) {
-      const { data: profs } = await supabaseAdmin.from("profiles").select("email").in("id", headIds);
-      const emails = (profs ?? []).map((p: any) => p.email).filter((e: any): e is string => !!e && e.includes("@"));
-      for (const to of emails) {
-        try {
-          await gmailSend(buildRaw({
-            to,
-            subject: render(staffTpl.subject, vars),
-            html: brandWrap("New coverage assignment", render(staffTpl.body_html, vars), settings),
-          }));
-          results.push({ to, ok: true });
-        } catch (e: any) { results.push({ to, ok: false, error: e.message }); }
-      }
-    }
+    // Deliberately no email is sent from this public endpoint. Portal notifications
+    // are the only automated delivery for public booking submissions.
     const anyFail = results.some((r) => !r.ok);
     return { ok: !anyFail, results };
   });
@@ -253,43 +231,9 @@ export const notifyBookingStatus = createServerFn({ method: "POST" })
     // Only notify for the status actually persisted on the booking. This prevents
     // a caller from requesting an unrelated template/status for an existing booking.
     if (b.status !== data.status) return { ok: false, error: "booking_status_mismatch" };
-    if (!b.email) return { ok: false, error: "requester_has_no_email" };
-    const settings = await loadSettings(supabaseAdmin);
-
-    const keyMap: Record<string, string> = {
-      confirmed: "booking_confirmed",
-      rejected: "booking_rejected",
-      completed: "booking_completed",
-      contacted: "booking_contacted",
-    };
-    const key = keyMap[data.status];
-    if (!key) return { ok: false, error: "no_template_for_status" };
-    const tpl = await loadTemplate(supabaseAdmin, key);
-    if (!tpl) return { ok: false, error: "template_missing" };
-
-    // persist rejection reason
-    if (data.status === "rejected" && data.reason) {
-      await supabaseAdmin.from("bookings").update({ rejection_reason: data.reason }).eq("id", b.id);
-    }
-
-    const vars: Record<string, string> = {
-      contact_person: escapeHtml(b.contact_person),
-      event_name: escapeHtml(b.event_name),
-      event_date: escapeHtml(b.event_date),
-      venue: escapeHtml(b.venue),
-      reason: escapeHtml(data.reason ?? b.rejection_reason ?? ""),
-    };
-
-    try {
-      await gmailSend(buildRaw({
-        to: b.email,
-        subject: render(tpl.subject, vars),
-        html: brandWrap(tpl.label, render(tpl.body_html, vars), settings),
-      }));
-      return { ok: true };
-    } catch (e: any) {
-      return { ok: false, error: e.message };
-    }
+    // Booking email addresses are submitted by the public and are not verified.
+    // Never use them as outbound recipients. Staff can contact the requester manually.
+    return { ok: true, delivery: "portal_only" as const };
   });
 
 // ── contact message ───────────────────────────────────────────────
@@ -301,39 +245,8 @@ export const notifyContactMessage = createServerFn({ method: "POST" })
     if (!m) return { ok: false, reason: "not_found" as const };
     const { getCaller, isFresh } = await import("@/lib/caller.server");
     if (!(await getCaller()).staff && !isFresh(m.created_at)) return { ok: false, reason: "forbidden" as const };
-    const settings = await loadSettings(supabaseAdmin);
-    const results: Array<{ to: string; ok: boolean; error?: string }> = [];
-
-    const tpl = await loadTemplate(supabaseAdmin, "contact_confirmation");
-    if (m.email && tpl) {
-      const vars = {
-        name: escapeHtml(m.name),
-        subject: escapeHtml(m.subject || "SCCMU"),
-        message: escapeHtml(m.message).replace(/\n/g, "<br/>"),
-      };
-      try {
-        await gmailSend(buildRaw({
-          to: m.email,
-          subject: render(tpl.subject, vars),
-          html: brandWrap("Message received", render(tpl.body_html, vars), settings),
-        }));
-        results.push({ to: m.email, ok: true });
-      } catch (e: any) { results.push({ to: m.email, ok: false, error: e.message }); }
-    }
-
-    // internal copy — always plain, not templated
-    try {
-      const internal = `<p><strong>${escapeHtml(m.name)}</strong> (${escapeHtml(m.email)} ${m.whatsapp ? "· " + escapeHtml(m.whatsapp) : ""})</p>
-        <p><strong>Subject:</strong> ${escapeHtml(m.subject ?? "")}</p>
-        <blockquote style="border-left:3px solid #e11d48;padding:8px 14px;margin:14px 0;background:#fafafa">${escapeHtml(m.message).replace(/\n/g, "<br/>")}</blockquote>`;
-      await gmailSend(buildRaw({
-        to: settings.email_address || "mediaunit.scc@gmail.com",
-        subject: `Contact form: ${m.subject || m.name}`,
-        html: brandWrap("New contact message", internal, settings),
-      }));
-      results.push({ to: "internal", ok: true });
-    } catch (e: any) { results.push({ to: "internal", ok: false, error: e.message }); }
-
-    const anyFail = results.some((r) => !r.ok);
-    return { ok: !anyFail, results };
+    // Contact-form email addresses and message content are untrusted public input.
+    // Do not send confirmation or forwarder emails from this unauthenticated endpoint.
+    // Administrators can read the saved message in the portal.
+    return { ok: true, delivery: "portal_only" as const };
   });
