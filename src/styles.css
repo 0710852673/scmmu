@@ -1266,3 +1266,34 @@ body [role="dialog"] { overscroll-behavior: contain; }
 @media (max-width: 360px) { .site-app-shell .home-hero-title { font-size: 2.5rem; } }
 .site-footer-links a { display: inline-flex; min-height: 44px; align-items: center; }
 .sccmu-table-wrap:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+
+/* Final editorial typography and orange palette calibration. */
+.site-app-shell {
+  --amber: oklch(.74 .17 48);
+  --brand-light: oklch(.77 .17 48);
+}
+.portal-app-shell {
+  --amber: oklch(.74 .17 48);
+  --brand-light: oklch(.77 .17 48);
+}
+.dark .portal-app-shell {
+  --amber: oklch(.78 .16 48);
+  --brand-light: oklch(.8 .16 48);
+}
+.site-app-shell .home-hero-title { letter-spacing: -.075em; }
+.site-app-shell .home-hero-aside h2 { letter-spacing: -.055em; }
+.site-app-shell .site-page-heading h1,
+.site-app-shell .site-section-heading h2 { letter-spacing: -.055em; }
+.site-app-shell .home-stat-value { letter-spacing: -.04em; }
+.site-app-shell .home-project-title { letter-spacing: -.025em; }
+.portal-app-shell .portal-page-header h1 { letter-spacing: -.035em; }
+@media (max-width: 767px) {
+  .site-app-shell .home-hero-title { letter-spacing: -.055em; }
+  .site-app-shell .site-page-heading h1,
+  .site-app-shell .site-section-heading h2 { letter-spacing: -.035em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-app-shell *,
+  .portal-app-shell * { scroll-behavior: auto !important; }
+}
