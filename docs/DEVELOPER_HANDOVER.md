@@ -147,7 +147,11 @@ Before public production launch:
 
 Do not weaken existing permissions to make migration or demo setup easier.
 
-## 8. Features represented in the current code
+## 8. Email security restriction
+
+Public contact and booking workflows must not send email to addresses supplied in form submissions. Those addresses are unverified and can be attacker-controlled. The current handover branch disables outbound email from public contact/booking submission and booking-status notification functions; these flows are portal-only. Contact messages and bookings remain available for staff review in the portal. Do not restore automated requester emails unless recipient ownership is verified and the system includes abuse rate limits, idempotency, monitoring, and a reviewed authorization design. Any future mail sending must use a strict recipient policy and server-side provider credentials.
+
+## 9. Features represented in the current code
 
 The current work includes public pages and portal workflows for:
 - Public website, projects, gallery, divisions, leadership, events, contact, and coverage booking.
@@ -165,7 +169,7 @@ The current work includes public pages and portal workflows for:
 
 These are code-level implementation areas, not a claim that every workflow has passed end-to-end production verification. Verify each feature against staging data and representative role accounts.
 
-## 9. Deferred or externally dependent features
+## 10. Deferred or externally dependent features
 
 Not included in this handover as completed integrations:
 - WhatsApp provider integration and approved sending workflow.
@@ -177,7 +181,7 @@ Not included in this handover as completed integrations:
 
 Attendance/fingerprint and Google Drive were intentionally deferred. Telegram is optional/deferred. Do not fabricate these as implemented.
 
-## 10. Hosting and domain checklist
+## 11. Hosting and domain checklist
 
 For the chosen self-hosted server:
 - Configure the correct Node-compatible Nitro preset and production start command.
@@ -191,7 +195,7 @@ For the chosen self-hosted server:
 
 The exact deployment commands depend on the server OS, Node version, process manager, reverse proxy, and domain/DNS provider chosen by the receiving developer. Do not assume Cloudflare Pages/Workers settings are interchangeable with a traditional Node server.
 
-## 11. Acceptance checklist
+## 12. Acceptance checklist
 
 The receiving developer should mark each item complete only after evidence exists:
 
@@ -210,7 +214,7 @@ The receiving developer should mark each item complete only after evidence exist
 - [ ] Production cutover, rollback, backup schedule, and maintenance ownership documented.
 - [ ] Project owner has tested and accepted the new deployment.
 
-## 12. Ownership and communication
+## 13. Ownership and communication
 
 The receiving developer is responsible for infrastructure migration, deployment, domain setup, and ongoing technical maintenance after accepting the handover. Any change to live member data, roles, or production access must be coordinated with the college's authorized project owner.
 
