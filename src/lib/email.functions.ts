@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getCaller, isFresh } from "@/lib/caller.server";
 
 function requireUuid(value: unknown, label: string): string {
   if (typeof value !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
@@ -18,6 +17,7 @@ export const notifyBookingSubmitted = createServerFn({ method: "POST" })
   .inputValidator((d: { bookingId: string }) => ({ bookingId: requireUuid(d?.bookingId, "booking ID") }))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getCaller, isFresh } = await import("@/lib/caller.server");
     const caller = await getCaller();
     const { data: booking, error: bookingError } = await supabaseAdmin
       .from("bookings").select("*").eq("id", data.bookingId).maybeSingle();
@@ -114,6 +114,7 @@ export const notifyBookingStatus = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getCaller } = await import("@/lib/caller.server");
     if (!(await getCaller()).staff) return { ok: false as const, error: "forbidden" };
     const { data: booking, error } = await supabaseAdmin
       .from("bookings").select("id,status").eq("id", data.bookingId).maybeSingle();
@@ -137,6 +138,7 @@ export const notifyContactMessage = createServerFn({ method: "POST" })
     const { data: message, error } = await supabaseAdmin
       .from("contact_messages").select("id,created_at").eq("id", data.messageId).maybeSingle();
     if (error || !message) return { ok: false as const, reason: "not_found" as const };
+    const { getCaller, isFresh } = await import("@/lib/caller.server");
     const caller = await getCaller();
     if (!caller.staff && !isFresh(message.created_at)) {
       return { ok: false as const, reason: "forbidden" as const };
