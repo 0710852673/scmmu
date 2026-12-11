@@ -49,6 +49,10 @@ bun run preview    # preview the built app
 bun run lint       # ESLint (repository has a known pre-existing lint backlog)
 ```
 
+## Security note
+
+Public contact and booking forms do not send outbound email. Their submitted email addresses are unverified user input and must never be used as mail recipients. Form submissions are stored for staff review and booking notifications are delivered in the portal. Do not re-enable public-triggered email without verified recipient ownership, abuse controls/rate limits, idempotency, and a security review.
+
 ## Important boundaries
 
 - Do not point local development or migration tooling at the live production database.
