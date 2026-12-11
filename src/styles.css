@@ -1293,7 +1293,3 @@ body [role="dialog"] { overscroll-behavior: contain; }
   .site-app-shell .site-page-heading h1,
   .site-app-shell .site-section-heading h2 { letter-spacing: -.035em; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .site-app-shell *,
-  .portal-app-shell * { scroll-behavior: auto !important; }
-}
