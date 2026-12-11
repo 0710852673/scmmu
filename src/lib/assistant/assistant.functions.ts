@@ -17,6 +17,24 @@ const AssistantInput = z.object({
   topic: z.enum(["procedures", "upcoming_events", "pending_content", "coverage_overview", "open_incidents", "leadership_status"]).default("procedures"),
 });
 
+type LeadershipTermRow = {
+  id: string;
+  academic_year: string;
+  starts_on: string;
+  ends_on: string | null;
+  status: "planned" | "active" | "closed";
+};
+
+type LeadershipAssignmentRow = {
+  term_id: string;
+  member_id?: string;
+  position: string;
+  starts_on?: string;
+  ends_on?: string | null;
+  handover_from_assignment_id: string | null;
+  handover_note: string | null;
+};
+
 const ROLE_TOPICS = {
   super_admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "open incidents", "leadership status", "security and permissions"],
   admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "open incidents", "leadership status"],
@@ -152,12 +170,14 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
         supabaseAdmin.from("profiles").select("id,full_name").limit(500),
       ]);
       if (terms.error || assignments.error || profiles.error) throw new Error("Could not load leadership overview.");
+      const termsData = (terms.data ?? []) as LeadershipTermRow[];
+      const assignmentsData = (assignments.data ?? []) as LeadershipAssignmentRow[];
       const names = new Map((profiles.data ?? []).map((profile) => [profile.id, profile.full_name ?? "Member"]));
       verifiedContext = {
         topic: data.topic,
-        terms: terms.data ?? [],
-        assignments: (assignments.data ?? []).map((assignment) => ({
-          academic_year: (terms.data ?? []).find((term) => term.id === assignment.term_id)?.academic_year ?? "Unknown term",
+        terms: termsData,
+        assignments: assignmentsData.map((assignment) => ({
+          academic_year: termsData.find((term) => term.id === assignment.term_id)?.academic_year ?? "Unknown term",
           position: assignment.position,
           member_name: names.get(assignment.member_id) ?? "Member",
           starts_on: assignment.starts_on,
@@ -244,8 +264,11 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
       throw new Error("Could not assemble the SCCMU daily briefing.");
     }
 
-    const activeTermIds = new Set((leadershipTerms.data ?? []).filter((term) => term.status === "active").map((term) => term.id));
-    const activeLeadershipAssignments = (leadershipAssignments.data ?? []).filter((assignment) => activeTermIds.has(assignment.term_id));
+    const leadershipTermsData = (leadershipTerms.data ?? []) as LeadershipTermRow[];
+    const leadershipAssignmentsData = (leadershipAssignments.data ?? []) as LeadershipAssignmentRow[];
+
+    const activeTermIds = new Set(leadershipTermsData.filter((term) => term.status === "active").map((term) => term.id));
+    const activeLeadershipAssignments = leadershipAssignmentsData.filter((assignment) => activeTermIds.has(assignment.term_id));
     const snapshot = {
       asOf: today,
       through,
@@ -258,7 +281,7 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
         announcements: announcements.data ?? [],
       },
       leadership: {
-        terms: (leadershipTerms.data ?? []).map((term) => ({
+        terms: leadershipTermsData.map((term) => ({
           academic_year: term.academic_year,
           starts_on: term.starts_on,
           ends_on: term.ends_on,
@@ -275,7 +298,7 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
       activeBookings: snapshot.activeBookings.length,
       openIncidents: snapshot.openIncidents.length,
       pendingContent: snapshot.pendingContent.projects.length + snapshot.pendingContent.gallery.length + snapshot.pendingContent.announcements.length,
-      activeLeadershipTerms: (leadershipTerms.data ?? []).filter((term) => term.status === "active").length,
+      activeLeadershipTerms: leadershipTermsData.filter((term) => term.status === "active").length,
       activeLeadershipPositions: activeLeadershipAssignments.length,
       positionsWithoutHandoverRecord: activeLeadershipAssignments.filter((assignment) => !assignment.handover_from_assignment_id && !assignment.handover_note).length,
     };
