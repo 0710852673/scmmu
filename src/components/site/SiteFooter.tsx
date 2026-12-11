@@ -51,7 +51,6 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col items-start justify-between gap-2 pt-5 text-xs text-media-muted sm:flex-row sm:items-center">
           <span>© {new Date().getFullYear()} Sivali Central College Media Unit</span>
-          <span>Built by Shehara Geeneth.</span>
         </div>
       </div>
     </footer>
