@@ -23,6 +23,8 @@ This tracker distinguishes code present in the repository from work that still r
 - [x] Developer handover guide and repository README updated.
 - [x] Public-site footer has no individual developer credit.
 
+- [x] Disable public-form-triggered outbound email to unverified, user-supplied addresses; public contact/booking flows are portal-only pending a verified-email design.
+
 ## Receiving developer must complete
 
 - [ ] Review current handover branch and consolidate only after inspecting all open/overlapping PRs.
