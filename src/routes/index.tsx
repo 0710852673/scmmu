@@ -7,7 +7,7 @@ import { ArrowUpRight, Calendar, MapPin } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Button } from "@/components/ui/button";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
-import { getProjects, getSiteStats, getBoardMembers, getUpcomingEvents } from "@/lib/public-data.functions";
+import { getProjects, getSiteStats, getBoardMembers, getUpcomingEvents, getSiteSettings } from "@/lib/public-data.functions";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 
 export const Route = createFileRoute("/")({
@@ -34,21 +34,22 @@ function Home() {
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => getProjects() });
   const board = useQuery({ queryKey: ["board-members"], queryFn: () => getBoardMembers() });
   const events = useQuery({ queryKey: ["upcoming-events"], queryFn: () => getUpcomingEvents() });
+  const settings = useQuery({ queryKey: ["site-settings"], queryFn: () => getSiteSettings() });
   const reduceMotion = useReducedMotion();
 
   const s = stats.data;
-  const featured = (projects.data?.data ?? []).filter((project) => project.is_featured).slice(0, 6);
-  const projectsList = featured.length > 0 ? featured : (projects.data?.data ?? []).slice(0, 6);
+  const featured = (projects.data?.data ?? []).filter((project) => project.is_featured);
+  const projectsList = (featured.length > 0 ? featured : (projects.data?.data ?? [])).slice(0, 3);
   const upcoming = (events.data?.data ?? []).slice(0, 4);
-  const heroTitle = "Capturing Moments.";
-  const heroSub = "The creative force behind every moment at Sivali Central College.";
-  const heroCtaLabel = "Explore our work";
+  const site = settings.data;
+  const heroTitle = site?.hero_title?.trim() || "Capturing Moments.";
+  const heroSub = site?.hero_subtitle?.trim() || "The creative force behind every moment at Sivali Central College.";
+  const heroEyebrow = site?.hero_eyebrow?.trim() || "SCCMU";
+  const heroCtaLabel = site?.hero_cta_label?.trim() || "Explore our work";
   const heroWords = heroTitle.trim().split(/\s+/).filter(Boolean);
   const heroHighlight = heroWords.pop() ?? "Moments.";
   const heroLead = heroWords.join(" ");
-  // Keep the hero destination deterministic. The homepage does not load site settings,
-  // so referencing a non-existent `settings` query here crashes the entire route.
-  const heroCtaHref = "/projects";
+  const heroCtaHref = site?.hero_cta_href?.trim() || "/projects";
   const liveStats = s ? [
     { label: "Events covered", value: s.events_covered ?? 0, suffix: "+" },
     { label: "Photos captured", value: s.photos_captured ?? 0, suffix: "+" },
@@ -65,7 +66,7 @@ function Home() {
         <div className="home-hero-orbit home-hero-orbit-two" aria-hidden="true" />
         <div className="home-hero-layout mx-auto max-w-[88rem] px-5 sm:px-8 lg:px-12">
           <motion.div initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55 }} className="home-hero-main min-w-0">
-            <div className="home-hero-kicker"><span className="home-kicker-label">SCCMU</span><span className="home-kicker-rule" /></div>
+            <div className="home-hero-kicker"><span className="home-kicker-label">{heroEyebrow}</span><span className="home-kicker-rule" /></div>
             <h1 className="home-hero-title"><span>{heroLead || "Capturing"}</span><span className="home-hero-gradient">{heroHighlight}</span></h1>
             <div className="home-hero-actions">
               <a href={heroCtaHref} className="home-button home-button-primary group">{heroCtaLabel}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></a>
@@ -88,7 +89,7 @@ function Home() {
         {projects.isLoading ? <p role="status" className="border-y border-border py-10 text-muted-foreground">Loading productions…</p> : projects.isError || projects.data?.error ? <p role="alert" className="border-y border-border py-10 text-muted-foreground">Productions could not be loaded right now.</p> : projectsList.length === 0 ? <p className="border-y border-border py-10 text-muted-foreground">No published productions yet.</p> : null}
         <div className="home-project-grid">
           {projectsList.map((project, index) => (
-            <motion.article key={project.id} initial={reduceMotion ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: .35 }} className={`home-project ${index === 0 ? "is-lead" : ""}`}>
+            <motion.article key={project.id} initial={reduceMotion ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: .35 }} className="home-project">
               <Link to="/projects/$slug" params={{ slug: project.slug }} className="group block">
                 <div className="home-project-image">{project.cover_image ? <img src={project.cover_image} alt={project.title} loading="lazy" /> : <div className="grid h-full place-items-center p-6 text-center text-sm text-muted-foreground">{project.title}</div>}</div>
                 <div className="home-project-body"><span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">{project.is_featured ? "Featured production" : "SCCMU production"}</span><h3 className="home-project-title">{project.title}</h3><p className="home-project-summary">{project.summary}</p><span className="site-text-link mt-2">View project <ArrowUpRight className="h-3.5 w-3.5" /></span></div>
