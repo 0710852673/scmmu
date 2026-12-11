@@ -84,7 +84,7 @@ function Contact() {
     } catch (e: any) {
       setSending(false);
       setEmailError(e?.message || "Confirmation email failed");
-      toast.error("Message saved, but the confirmation email failed. You can retry.");
+      toast.error("Your message is saved. Please contact us through WhatsApp if the matter is urgent.");
     }
   }
 
@@ -139,12 +139,12 @@ function Contact() {
           </Button>
           {sent && !emailError && (
             <div role="status" className="flex items-center justify-center gap-2 text-sm font-semibold text-success">
-              <CheckCircle2 className="h-4 w-4" /> Message sent — confirmation email on its way.
+              <CheckCircle2 className="h-4 w-4" /> Message saved. We'll be in touch soon.
             </div>
           )}
           {emailError && (
             <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              <div className="font-semibold">Failed to send the confirmation email.</div>
+              <div className="font-semibold">We couldn't confirm the submission.</div>
               <div className="mt-1 text-xs">Your message has been saved. {emailError}</div>
               <Button variant="link" type="button" onClick={retryEmail} className="mt-2 px-0 text-xs font-bold">Retry</Button>
             </div>
