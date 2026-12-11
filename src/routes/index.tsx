@@ -16,6 +16,8 @@ export const Route = createFileRoute("/")({
     { name: "description", content: "Student-run media team of Sivali Central College. Photography, video, live broadcast and storytelling for every school event." },
     { property: "og:title", content: "SCCMU — Sivali Central College Media Unit" },
     { property: "og:description", content: "Student-run media team of Sivali Central College." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   errorComponent: HomeError,
   notFoundComponent: () => <SiteShell><div className="p-20 text-center">Not found.</div></SiteShell>,
@@ -65,16 +67,16 @@ function Home() {
         <div className="home-hero-orbit home-hero-orbit-one" aria-hidden="true" />
         <div className="home-hero-orbit home-hero-orbit-two" aria-hidden="true" />
         <div className="home-hero-layout mx-auto max-w-[88rem] px-5 sm:px-8 lg:px-12">
-          <motion.div initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55 }} className="home-hero-main min-w-0">
+          <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55 }} className="home-hero-main min-w-0">
             <div className="home-hero-kicker"><span className="home-kicker-label">{heroEyebrow}</span><span className="home-kicker-rule" /></div>
-            <h1 className="home-hero-title"><span>{heroLead || "Capturing"}</span><span className="home-hero-gradient">{heroHighlight}</span></h1>
+            <h1 className="home-hero-title">{heroLead && <span>{heroLead}{" "}</span>}<span className="home-hero-gradient">{heroHighlight}</span></h1>
             <div className="home-hero-actions">
-              <a href={heroCtaHref} className="home-button home-button-primary group">{heroCtaLabel}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></a>
-              <Link to="/book" className="home-button home-button-secondary">Request coverage</Link>
+              <Button asChild variant="brand" className="home-button home-button-primary group"><a href={heroCtaHref}>{heroCtaLabel}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></a></Button>
+              <Button asChild variant="outline" className="home-button home-button-secondary"><Link to="/book">Request coverage</Link></Button>
             </div>
             <div className="home-hero-scroll"><span className="home-scroll-line" /><span>Scroll to explore</span></div>
           </motion.div>
-          <motion.aside initial={reduceMotion ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .55, delay: reduceMotion ? 0 : .12 }} className="home-hero-aside">
+          <motion.aside initial={false} animate={{ opacity: 1, x: 0 }} transition={{ duration: .55, delay: reduceMotion ? 0 : .12 }} className="home-hero-aside">
             <h2>Defining<br /><span>Excellence.</span></h2>
             <p>{heroSub}</p>
             <div className="home-hero-index"><span>01</span><span>Photography · Film · Live production</span></div>
@@ -84,11 +86,11 @@ function Home() {
 
       {s && <section className="home-stats" aria-label="SCCMU statistics"><div className="home-stats-grid mx-auto max-w-[88rem]">{liveStats.map((stat) => <div key={stat.label} className="home-stat"><div className="home-stat-value"><AnimatedNumber value={stat.value} suffix={stat.suffix} /></div><div className="home-stat-label">{stat.label}</div></div>)}</div></section>}
 
-      <section className="site-section mx-auto max-w-[88rem] px-6 md:px-8 lg:px-12">
-        <div className="site-section-heading"><div><span className="site-eyebrow">Selected work</span><h2 className="mt-4 text-3xl font-bold tracking-[-.04em] md:text-5xl">Featured productions.</h2></div><Link to="/projects" className="site-text-link">All projects <ArrowUpRight className="h-4 w-4" /></Link></div>
+      <section className="home-featured-section site-section mx-auto max-w-[88rem] px-6 md:px-8 lg:px-12">
+        <div className="site-section-heading"><div><span className="site-eyebrow">Selected work</span><h2 className="mt-4 text-2xl font-bold md:text-3xl">Featured productions</h2></div><Link to="/projects" className="site-text-link">All projects <ArrowUpRight className="h-4 w-4" /></Link></div>
         {projects.isLoading ? <p role="status" className="border-y border-border py-10 text-muted-foreground">Loading productions…</p> : projects.isError || projects.data?.error ? <p role="alert" className="border-y border-border py-10 text-muted-foreground">Productions could not be loaded right now.</p> : projectsList.length === 0 ? <p className="border-y border-border py-10 text-muted-foreground">No published productions yet.</p> : null}
         <div className="home-project-grid">
-          {projectsList.map((project, index) => (
+          {projectsList.map((project) => (
             <motion.article key={project.id} initial={reduceMotion ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: .35 }} className="home-project">
               <Link to="/projects/$slug" params={{ slug: project.slug }} className="group block">
                 <div className="home-project-image">{project.cover_image ? <img src={project.cover_image} alt={project.title} loading="lazy" /> : <div className="grid h-full place-items-center p-6 text-center text-sm text-muted-foreground">{project.title}</div>}</div>

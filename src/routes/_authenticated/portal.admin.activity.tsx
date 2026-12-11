@@ -8,6 +8,15 @@ import { Input } from "@/components/ui/input";
 import { History } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/activity")({
+  head: () => ({ meta: [
+    {"title": "Activity \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Activity."} ,
+    {"property": "og:title", "content": "Activity \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Activity."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
     if (!access.roles.some((r) => ["administrator", "tic", "section_head", "executive_board"].includes(r)))

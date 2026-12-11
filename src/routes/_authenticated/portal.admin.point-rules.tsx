@@ -8,6 +8,15 @@ import { prettyLabel } from "@/lib/site-content";
 import { Save } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/point-rules")({
+  head: () => ({ meta: [
+    {"title": "Point Rules \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Point Rules."} ,
+    {"property": "og:title", "content": "Point Rules \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Point Rules."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id);
     if (!(data ?? []).some((r) => r.role === "administrator")) throw redirect({ to: "/portal" });

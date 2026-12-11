@@ -10,6 +10,15 @@ import { RotateCcw, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/trash")({
+  head: () => ({ meta: [
+    {"title": "Trash \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Trash."} ,
+    {"property": "og:title", "content": "Trash \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Trash."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
     if (!access.roles.some((r) => ["administrator", "tic", "section_head", "executive_board"].includes(r)))

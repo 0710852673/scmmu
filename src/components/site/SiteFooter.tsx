@@ -35,7 +35,7 @@ export function SiteFooter() {
           </div>
           <div className="md:col-span-3">
             <h2 className="text-xs font-semibold text-media-foreground">Explore</h2>
-            <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 text-sm text-media-muted md:grid-cols-1">
+            <ul className="site-footer-links mt-5 grid grid-cols-2 gap-x-5 gap-y-3 text-sm text-media-muted md:grid-cols-1">
               <li><Link to="/about">About</Link></li><li><Link to="/divisions">Divisions</Link></li><li><Link to="/projects">Projects</Link></li><li><Link to="/gallery">Gallery</Link></li><li><Link to="/leadership">Members</Link></li>
             </ul>
           </div>

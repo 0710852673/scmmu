@@ -17,6 +17,13 @@
 - [x] Responsive homepage hero and sign-in layout refresh; homepage uses approved SCCMU gallery photography where available and honours the configured hero title.
 - [x] Unit tests and disposable PostgreSQL migration validation in CI; latest successful validation is recorded in the PR checks.
 
+## Final focused polish pass
+- [x] Confirm GitHub branch latest commit matches the clean Lovable checkout.
+- [ ] Finish scoped editorial UI, compact featured shelf, and homepage settings feedback.
+- [ ] Verify public routes and reachable non-attendance portal states at phone/tablet/desktop sizes.
+- [ ] Run tests, inspect automatic preview validation, and commit UI-only work.
+- [ ] Report production-write-free verification limits and exact commit.
+
 ## Current visual polish and preview verification
 - [x] Verify the requested GitHub branch and exact synced commit.
 - [x] Audit public routes in both themes at phone, tablet and desktop widths.

@@ -8,6 +8,15 @@ import { getPermissionAdminAccess, savePermissionRole, deletePermissionRole, ass
 import { Plus, Save, Trash2, ShieldCheck, UserPlus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/permissions")({
+  head: () => ({ meta: [
+    {"title": "Permissions \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Permissions."} ,
+    {"property": "og:title", "content": "Permissions \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Permissions."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async () => {
     const access = await getPermissionAdminAccess();
     if (!access.ok) throw redirect({ to: "/portal" });

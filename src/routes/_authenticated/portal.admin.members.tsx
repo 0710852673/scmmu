@@ -15,6 +15,15 @@ import { MemberReportBuilder } from "@/components/portal/MemberReportBuilder";
 import { Plus, Trash2, X, Pencil, Search, Download, Loader2, FileDown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/members")({
+  head: () => ({ meta: [
+    {"title": "Member Directory \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Member Directory."} ,
+    {"property": "og:title", "content": "Member Directory \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Member Directory."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id);
     const roles = (data ?? []).map((r) => r.role as string);

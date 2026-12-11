@@ -7,6 +7,15 @@ import { PortalPage, Card } from "@/components/portal/PortalUI";
 import { askSccmuAssistant, generateSccmuDailyBriefing, getAssistantWorkspaceAccess } from "@/lib/assistant/assistant.functions";
 
 export const Route = createFileRoute("/_authenticated/portal/assistant")({
+  head: () => ({ meta: [
+    {"title": "AI Coordinator \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: AI Coordinator."} ,
+    {"property": "og:title", "content": "AI Coordinator \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: AI Coordinator."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async () => {
     const assistantAccess = await getAssistantWorkspaceAccess();
     if (!assistantAccess.allowed) throw redirect({ to: "/portal" });

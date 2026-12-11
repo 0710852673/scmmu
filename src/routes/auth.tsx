@@ -111,11 +111,11 @@ function Auth() {
             {notice && <div role="status" aria-live="polite" className="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success">{notice}</div>}
             <label className="block text-sm font-medium">
               <span className="mb-2 block">Email address</span>
-              <input type="email" required autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} aria-invalid={!!error} className={`h-12 w-full min-w-0 border px-4 text-sm ${error ? "border-destructive" : ""}`} />
+              <input aria-label="Email address" type="email" required autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} aria-invalid={!!error} className={`h-12 w-full min-w-0 border px-4 text-sm ${error ? "border-destructive" : ""}`} />
             </label>
             <label className="block text-sm font-medium">
-              <span className="mb-2 flex items-center justify-between gap-3"><span>Password</span><button type="button" onClick={forgotPassword} disabled={resetting || loading} className="min-h-8 text-xs font-semibold text-brand hover:underline disabled:opacity-50">{resetting ? "Sending…" : "Forgot password?"}</button></span>
-              <input type="password" required autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} aria-invalid={!!error} className={`h-12 w-full min-w-0 border px-4 text-sm ${error ? "border-destructive" : ""}`} />
+              <span className="mb-2 flex items-center justify-between gap-2"><span>Password</span><Button variant="link" type="button" onClick={forgotPassword} disabled={resetting || loading} className="min-h-11 px-0 text-xs font-semibold text-brand">{resetting ? "Sending…" : "Forgot password?"}</Button></span>
+              <input aria-label="Password" type="password" required autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} aria-invalid={!!error} className={`h-12 w-full min-w-0 border px-4 text-sm ${error ? "border-destructive" : ""}`} />
             </label>
             <Button type="submit" variant="brand" disabled={loading || checking} className="h-12 w-full rounded-lg">{loading ? "Signing in…" : checking ? "Checking session…" : <>Sign in <ArrowRight /></>}</Button>
           </form>

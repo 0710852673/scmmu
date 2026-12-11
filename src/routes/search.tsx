@@ -14,7 +14,11 @@ export const Route = createFileRoute("/search")({
   head: () => ({ meta: [
     { title: "Search — SCCMU" },
     { name: "description", content: "Search photos, projects, announcements and events across SCC Media Unit." },
-  ] }),
+        { property: "og:title", content: "Search — SCCMU" },
+      { property: "og:description", content: "Search photos, projects, announcements and events across SCC Media Unit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+] }),
   component: SearchPage,
 });
 

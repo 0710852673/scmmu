@@ -16,7 +16,9 @@ export const Route = createFileRoute("/book")({
       { name: "description", content: "Request SCCMU coverage for school clubs, departments, teacher events or inter-school occasions." },
       { property: "og:title", content: "Book SCCMU Coverage" },
       { property: "og:description", content: "Submit an event coverage request — internal or inter-school." },
-    ],
+          { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+],
   }),
   component: Book,
 });

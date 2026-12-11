@@ -9,6 +9,15 @@ import { REVIEW_CLASS, REVIEW_LABEL } from "@/lib/permissions";
 import { getPortalAccess, hasAnyPermission } from "@/lib/access";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/gallery")({
+  head: () => ({ meta: [
+    {"title": "Gallery Management \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Gallery Management."} ,
+    {"property": "og:title", "content": "Gallery Management \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Gallery Management."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
     if (!access.roles.some((role) => ["administrator", "tic", "section_head", "executive_board"].includes(role)) && !hasAnyPermission(access, ["gallery.create", "gallery.edit", "gallery.publish", "gallery.delete"]))

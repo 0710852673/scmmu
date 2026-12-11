@@ -11,6 +11,15 @@ import { COVERAGE_SERVICES } from "@/lib/coverage";
 import { Bell, Mail, Plus, Trash2, Save, Power } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/notification-rules")({
+  head: () => ({ meta: [
+    {"title": "Notification Rules \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Notification Rules."} ,
+    {"property": "og:title", "content": "Notification Rules \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Notification Rules."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id);
     if (!(data ?? []).some((r) => r.role === "administrator")) throw redirect({ to: "/portal" });

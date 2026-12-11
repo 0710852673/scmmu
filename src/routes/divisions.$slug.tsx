@@ -9,7 +9,11 @@ export const Route = createFileRoute("/divisions/$slug")({
     meta: [
       { title: `${params.slug.replace(/_/g, " ")} — SCCMU Division` },
       { name: "description", content: `Explore the ${params.slug.replace(/_/g, " ")} team and its role in SCCMU productions.` },
-    ],
+          { property: "og:title", content: `${params.slug.replace(/_/g, " ")} — SCCMU Division` },
+      { property: "og:description", content: `Explore the ${params.slug.replace(/_/g, " ")} team and its role in SCCMU productions.` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+],
   }),
   component: DivisionDetail,
   notFoundComponent: () => <SiteShell><div className="mx-auto max-w-xl px-6 py-24 text-center"><h1 className="font-display text-3xl font-bold">Division not found</h1><Link to="/divisions" className="mt-6 inline-flex rounded-full brand-gradient px-5 py-3 text-sm font-semibold text-white">All divisions</Link></div></SiteShell>,

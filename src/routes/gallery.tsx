@@ -22,7 +22,9 @@ export const Route = createFileRoute("/gallery")({
       { name: "description", content: "Photography, video and behind-the-scenes moments from the Sivali Central College Media Unit." },
       { property: "og:title", content: "SCCMU Gallery" },
       { property: "og:description", content: "A curated visual archive of SCCMU productions and school life." },
-    ],
+          { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+],
   }),
   component: Gallery,
 });

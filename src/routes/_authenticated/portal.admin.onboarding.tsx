@@ -10,6 +10,15 @@ import { BulkImport } from "@/components/portal/BulkImport";
 import { DIVISIONS, DIVISION_LABEL } from "@/lib/site-content";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/onboarding")({
+  head: () => ({ meta: [
+    {"title": "Onboarding \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Onboarding."} ,
+    {"property": "og:title", "content": "Onboarding \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Onboarding."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   component: OnboardingPage,
 });
 

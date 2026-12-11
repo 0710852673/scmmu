@@ -9,6 +9,15 @@ import { exportSectionsPdf } from "@/lib/pdf";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/portal/profile")({
+  head: () => ({ meta: [
+    {"title": "My Profile \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: My Profile."} ,
+    {"property": "og:title", "content": "My Profile \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: My Profile."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   component: ProfilePage,
 });
 

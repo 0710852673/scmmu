@@ -9,7 +9,11 @@ export const Route = createFileRoute("/projects/$slug")({
     meta: [
       { title: `${params.slug.replace(/-/g, " ")} — SCCMU Production` },
       { name: "description", content: `Published production by the Sivali Central College Media Unit: ${params.slug.replace(/-/g, " ")}.` },
-    ],
+          { property: "og:title", content: `${params.slug.replace(/-/g, " ")} — SCCMU Production` },
+      { property: "og:description", content: `Published production by the Sivali Central College Media Unit: ${params.slug.replace(/-/g, " ")}.` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+],
   }),
   component: ProjectDetail,
   errorComponent: ({ error }) => <SiteShell><div className="mx-auto max-w-xl px-6 py-24 text-center text-muted-foreground">{(error as Error).message}</div></SiteShell>,

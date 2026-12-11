@@ -11,6 +11,15 @@ import {
 import { PortalPage, Card, SectionTitle, Empty } from "@/components/portal/PortalUI";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/awards")({
+  head: () => ({ meta: [
+    {"title": "Awards \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Awards."} ,
+    {"property": "og:title", "content": "Awards \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Awards."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
     if (!access.roles.some((r) => ["administrator", "tic", "section_head", "executive_board"].includes(r)))
