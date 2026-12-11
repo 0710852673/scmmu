@@ -97,7 +97,7 @@ function Book() {
     } catch (e: any) {
       setSubmitting(false);
       setEmailError(e?.message || "Confirmation email failed to send");
-      toast.error("Request saved, but email failed. You can retry below.");
+      toast.error("Your request is saved. Our team will review it in the portal.");
     }
   }
 
@@ -201,14 +201,14 @@ function Book() {
           {justSent && !emailError && (
             <div className="flex items-center justify-center gap-2 text-emerald-600 text-sm font-semibold">
               <CheckCircle2 className="h-4 w-4" />
-              Request sent successfully — check your email for confirmation.
+              Request sent successfully — our team will contact you through WhatsApp.
             </div>
           )}
           {emailError && (
             <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-              <div className="font-semibold">Failed to send confirmation email.</div>
+              <div className="font-semibold">We couldn't confirm the submission.</div>
               <div className="text-xs mt-1">Your request has been saved. {emailError}</div>
-              <button type="button" onClick={retryEmail} className="mt-2 text-xs font-bold underline">Retry sending email</button>
+              <button type="button" onClick={retryEmail} className="mt-2 text-xs font-bold underline">Retry</button>
             </div>
           )}
         </form>
