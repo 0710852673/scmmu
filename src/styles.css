@@ -1186,3 +1186,18 @@ body [role="dialog"] { overscroll-behavior: contain; }
   .portal-app-shell .portal-stat-card,
   .portal-app-shell .portal-quick-link { transition:none; }
 }
+
+.portal-app-shell .brand-gradient {
+  background:linear-gradient(105deg,#f04a27 0%,#f66a22 54%,#ff9700 100%);
+  color:#fff;
+}
+.portal-app-shell .portal-sidebar :where(a,button):focus-visible {
+  outline-offset:2px;
+}
+.portal-app-shell .portal-page-content :where(.rounded-xl,.rounded-2xl,.rounded-3xl) {
+  border-color:var(--border);
+}
+.portal-app-shell .portal-page-content :where(button:not(:disabled)) {
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.portal-app-shell .portal-page-content :where(button:not(:disabled):active) { transform:translateY(1px); }
