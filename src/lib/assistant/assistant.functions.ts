@@ -27,7 +27,7 @@ type LeadershipTermRow = {
 
 type LeadershipAssignmentRow = {
   term_id: string;
-  member_id?: string;
+  member_id: string;
   position: string;
   starts_on?: string;
   ends_on?: string | null;
