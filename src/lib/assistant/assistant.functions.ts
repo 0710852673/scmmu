@@ -493,7 +493,11 @@ export const executeNovaOperatorAction = createServerFn({ method: "POST" })
     }
 
     if (data.type === "contribution_review") {
-      await requirePortalPermission(context, "content.review");
+      const reviewAccess = await requirePortalPermission(context, "content.review");
+      const canReviewUnitWide = reviewAccess.isSuperAdmin ||
+        reviewAccess.normalizedRoles.includes("admin") ||
+        reviewAccess.customPermissions.includes("content.review");
+      if (!canReviewUnitWide) throw new Error("FORBIDDEN");
       const { data: current, error: currentError } = await admin.from("contributions")
         .select("id,user_id,kind,status,division").eq("id", data.id).maybeSingle();
       if (currentError || !current) throw new Error("Contribution not found. Refresh the queue and try again.");
