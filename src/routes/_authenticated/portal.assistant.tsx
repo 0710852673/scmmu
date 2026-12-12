@@ -30,6 +30,7 @@ const TOPICS = [
 ] as const;
 type Topic = (typeof TOPICS)[number]["value"];
 type Mode = "assistant" | "coordinator" | "operator";
+type NovaMessage = { role: "user" | "assistant"; content: string; asOf?: string };
 const BRIEFING_COUNT_LABELS: Record<string, string> = {
   upcomingEvents: "Upcoming events", activeBookings: "Active bookings", openIncidents: "Open incidents",
   pendingContent: "Pending content", activeLeadershipTerms: "Active leadership terms",
@@ -40,8 +41,7 @@ function AssistantPage() {
   const [prompt, setPrompt] = useState("");
   const [topic, setTopic] = useState<Topic>("procedures");
   const [mode, setMode] = useState<Mode>("assistant");
-  const [answer, setAnswer] = useState("");
-  const [answerAsOf, setAnswerAsOf] = useState<string | null>(null);
+  const [messages, setMessages] = useState<NovaMessage[]>([]);
   const [briefing, setBriefing] = useState("");
   const [briefingDate, setBriefingDate] = useState("");
   const [briefingCounts, setBriefingCounts] = useState<Record<string, number> | null>(null);
@@ -71,11 +71,10 @@ function AssistantPage() {
     .filter((item) => item.value !== "leadership_status" || canViewLeadership);
 
   const ask = useMutation({
-    mutationFn: async () => askSccmuAssistant({ data: { prompt: prompt.trim(), topic, mode } }),
+    mutationFn: async () => askSccmuAssistant({ data: { prompt: prompt.trim(), topic, mode, history: messages.slice(-8).map(({ role, content }) => ({ role, content })) } }),
     onSuccess: (result) => {
       if (!result.ok) { toast.error(result.error); return; }
-      setAnswer(result.answer);
-      setAnswerAsOf(result.asOf);
+      setMessages((current) => [...current, { role: "assistant", content: result.answer, asOf: result.asOf }]);
       setPrompt("");
     },
     onError: () => toast.error("Nova couldn't complete that request. Please try again."),
@@ -113,7 +112,7 @@ function AssistantPage() {
 
   function submitPrompt() {
     if (!prompt.trim() || ask.isPending) return;
-    setAnswer("");
+    setMessages((current) => [...current, { role: "user", content: prompt.trim() }]);
     ask.mutate();
   }
 
@@ -146,7 +145,7 @@ function AssistantPage() {
                 { id: "coordinator", label: "Coordinator", icon: Workflow },
                 { id: "operator", label: "Operator", icon: Wrench },
               ] as const).map((item) => (
-                <button key={item.id} type="button" onClick={() => { setMode(item.id); setAnswer(""); }}
+                <button key={item.id} type="button" onClick={() => { setMode(item.id); setMessages([]); }}
                   aria-pressed={mode === item.id}
                   className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-2 py-3 text-xs font-semibold transition sm:text-sm ${mode === item.id ? "border-brand/50 bg-brand/10 text-brand ring-1 ring-brand/20" : "border-border text-muted-foreground hover:bg-muted/60"}`}>
                   <item.icon className="h-4 w-4" />{item.label}
@@ -223,12 +222,16 @@ function AssistantPage() {
               </div>
             </form>
 
-            {answer && <section aria-live="polite" className="rounded-xl border border-brand/20 bg-muted/35 p-4 sm:p-5">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand"><Sparkles className="h-4 w-4" /> Nova</div>
-                {answerAsOf && <span className="text-[10px] text-muted-foreground">Context as of {new Date(answerAsOf).toLocaleString()}</span>}
+            {messages.length > 0 && <section aria-live="polite" aria-label="Conversation with Nova" className="space-y-3 rounded-xl border border-brand/20 bg-muted/20 p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand"><Sparkles className="h-4 w-4" /> Conversation</div>
+                <button type="button" onClick={() => setMessages([])} className="text-[10px] font-semibold text-muted-foreground hover:text-foreground">New conversation</button>
               </div>
-              <div className="whitespace-pre-wrap break-words text-sm leading-7">{answer}</div>
+              {messages.map((message, index) => <div key={index} className={`max-w-[95%] rounded-xl p-3 sm:max-w-[88%] ${message.role === "user" ? "ml-auto bg-brand text-brand-foreground" : "mr-auto border border-border bg-card"}`}>
+                <div className={`mb-1 text-[9px] font-bold uppercase tracking-[0.16em] ${message.role === "user" ? "opacity-75" : "text-brand"}`}>{message.role === "user" ? "You" : "Nova"}</div>
+                <div className="whitespace-pre-wrap break-words text-sm leading-6">{message.content}</div>
+                {message.asOf && <div className="mt-2 text-[9px] opacity-60">Portal context checked {new Date(message.asOf).toLocaleString()}</div>}
+              </div>)}
             </section>}
           </div>
         </Card>
