@@ -90,6 +90,7 @@ Variables confirmed by the current source:
 - `VITE_SUPABASE_URL`: build-time/browser Supabase URL.
 - `VITE_SUPABASE_PUBLISHABLE_KEY`: build-time/browser publishable/anon key.
 - `LOVABLE_DB_MIGRATION_URL`: used by `drizzle.config.ts` as the Drizzle migration connection URL. Set only in a controlled migration environment, never in browser variables.
+- `LOVABLE_API_KEY`: server-only key used by the Nova AI gateway. Never prefix it with `VITE_` or expose it to the browser.
 
 The CI build uses placeholder Supabase values only to compile. That does not validate real authentication or database connectivity.
 

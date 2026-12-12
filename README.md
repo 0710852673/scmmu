@@ -12,7 +12,7 @@ This repository contains the React/TanStack Start application, server functions,
 - The application is **not yet an independently hosted, production-ready deployment**. It still depends on the existing Supabase/Lovable backend configuration until the receiving developer completes and verifies the migration.
 - No production database migration, production data write, or deployment is authorized by this repository handover.
 
-Read **[docs/DEVELOPER_HANDOVER.md](docs/DEVELOPER_HANDOVER.md)** before changing infrastructure. It documents the architecture, local setup, environment configuration, database migration risks, security checks, and handover checklist.
+Read **[docs/DEVELOPER_HANDOVER.md](docs/DEVELOPER_HANDOVER.md)** before changing infrastructure. The Nova AI workspace and its three modes are documented in **[docs/NOVA_V1.md](docs/NOVA_V1.md)**. It documents the architecture, local setup, environment configuration, database migration risks, security checks, and handover checklist.
 
 ## Technology
 
