@@ -413,7 +413,7 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
     const [incidents, contributions] = await Promise.all([
       incidentsPromise,
       can("content.review")
-        ? supabaseAdmin.from("contributions").select("id,user_id,kind,status,created_at,division").eq("status", "pending").order("created_at", { ascending: false }).limit(50)
+        ? supabaseAdmin.from("contributions").select("id,user_id,kind,status,created_at,division").order("created_at", { ascending: false }).limit(50)
         : Promise.resolve({ data: [], error: null }),
     ]);
     if (incidents.error || contributions.error) throw new Error("Could not load Nova action targets.");
