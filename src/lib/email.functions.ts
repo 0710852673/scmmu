@@ -8,23 +8,21 @@ function requireUuid(value: unknown, label: string): string {
 }
 
 /**
- * Public booking submissions may create in-portal notifications, but must never
- * send email. The requester's email is unverified public input and must not be
+ * Only verified staff may route bookings and create assignment notifications.
+ * The requester's email is unverified public input and must not be
  * used as an outbound recipient. This prevents the site being abused as a mail
  * relay for spam or phishing.
  */
 export const notifyBookingSubmitted = createServerFn({ method: "POST" })
   .inputValidator((d: { bookingId: string }) => ({ bookingId: requireUuid(d?.bookingId, "booking ID") }))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getCaller, isFresh } = await import("@/lib/caller.server");
+    const { getCaller } = await import("@/lib/caller.server");
     const caller = await getCaller();
+    if (!caller.userId || !caller.staff) return { ok: false as const, reason: "forbidden" as const };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: booking, error: bookingError } = await supabaseAdmin
       .from("bookings").select("*").eq("id", data.bookingId).maybeSingle();
     if (bookingError || !booking) return { ok: false as const, reason: "not_found" as const };
-    if (!caller.staff && !(isFresh(booking.created_at) && booking.status === "new")) {
-      return { ok: false as const, reason: "forbidden" as const };
-    }
 
     const { data: serviceRows } = await supabaseAdmin
       .from("services").select("key,division").eq("active", true);
@@ -108,7 +106,7 @@ export const notifyBookingSubmitted = createServerFn({ method: "POST" })
  * manually after reviewing the booking.
  */
 export const notifyBookingStatus = createServerFn({ method: "POST" })
-  .inputValidator((d: { bookingId: string; status: string }) => ({
+  .inputValidator((d: { bookingId: string; status: string; reason?: string }) => ({
     bookingId: requireUuid(d?.bookingId, "booking ID"),
     status: typeof d?.status === "string" ? d.status.slice(0, 32) : "",
   }))

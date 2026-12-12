@@ -77,8 +77,8 @@ export const secureSignIn = createServerFn({ method: "POST" })
         console.error("[Auth] Failed to record login attempt:", logError.message);
         return { ok: false, message: "Sign-in is temporarily unavailable. Please try again shortly." };
       }
-      const left = MAX_FAILS - count - 1;
-      return { ok: false, message: left > 0 ? `Incorrect password. ${left} attempt${left === 1 ? "" : "s"} left.` : "Incorrect password. Account temporarily locked." };
+      // Match missing, inactive and unconfirmed accounts: never reveal existence.
+      return { ok: false, message: "Invalid email or password." };
     }
     const { error: successLogError } = await log(true, "ok");
     if (successLogError) console.error("[Auth] Failed to record successful login:", successLogError.message);

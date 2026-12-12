@@ -1,5 +1,14 @@
 # SCCMU 2.0 — Handover status
 
+## Selected security fixes — 12 December 2026
+
+- [x] Verify sign-in privacy, member patch validation, rankings privacy, and booking/notification authorization fixes (101 tests passed; automatic preview build OK).
+- [ ] Apply selected access-policy fixes only after explicit production migration authorization (projects, bookings, participation, contributions, profile activation, role helpers).
+- [ ] Obtain confirmation before introducing independent approval for staff achievements and administrator contributions.
+- [ ] Attendance finding remains blocked by the standing instruction not to modify attendance.
+
+Details and the exact remaining selected issues: `docs/SELECTED_SECURITY_FIXES.md`.
+
 Last updated: 11 December 2026
 
 This tracker distinguishes code present in the repository from work that still requires real infrastructure, staging data, credentials, or human verification. A checked item means the implementation exists in the current handover branch; it does not mean production acceptance is complete.

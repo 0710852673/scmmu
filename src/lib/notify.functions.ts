@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { NOTIFICATION_TRIGGERS } from "@/lib/permissions";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type DispatchInput = {
   trigger: string;
@@ -149,8 +150,9 @@ async function deliverNotification(supabaseAdmin: any, input: DispatchInput, opt
  * must use notifyContentSubmission so the submitted row is verified server-side.
  */
 export const dispatchNotification = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: DispatchInput) => data)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     if (!VALID.has(data.trigger)) return { delivered: 0, emails: 0, error: "Unknown trigger" };
     if (data.trigger === "content.submitted") {
       return { delivered: 0, emails: 0, error: "Use the verified content-submission endpoint" };
@@ -161,8 +163,12 @@ export const dispatchNotification = createServerFn({ method: "POST" })
     if (!caller.userId) return { delivered: 0, emails: 0, error: "Unauthorized" };
     if (!caller.staff) return { delivered: 0, emails: 0, error: "Forbidden" };
 
+    const { getPortalAuthorization } = await import("@/lib/security/authorization.server");
+    const access = await getPortalAuthorization(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const result = await deliverNotification(supabaseAdmin, data);
+    const result = await deliverNotification(supabaseAdmin, data, {
+      allowEmail: access.isSuperAdmin || access.roles.includes("administrator"),
+    });
     return { ...result, error: null as string | null };
   });
 

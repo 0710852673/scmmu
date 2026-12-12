@@ -7,6 +7,7 @@ import {
 } from "@/lib/security/authorization.server";
 import { canManageMemberAccount } from "@/lib/security/authorization";
 import { recordActivity } from "@/lib/audit.server";
+import { memberProfilePatchSchema } from "@/lib/security/member-profile-patch";
 
 type MemberRole = "member" | "section_head" | "executive_board" | "tic" | "administrator";
 type BoardCategory = "tic" | "executive" | "section_head" | "member";
@@ -216,7 +217,7 @@ export const adminCreateMember = createServerFn({ method: "POST" })
 
 export const adminUpdateMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: UpdateInput) => d)
+  .inputValidator((d: UpdateInput) => ({ ...d, patch: memberProfilePatchSchema.parse(d?.patch) }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
