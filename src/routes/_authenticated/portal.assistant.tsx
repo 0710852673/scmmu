@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Bot, CalendarDays, ClipboardList, FileCheck2, Send, Sparkles, RefreshCw, ShieldCheck, ShieldAlert, UsersRound, Workflow, Wrench, MessageCircle, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { PortalPage, Card } from "@/components/portal/PortalUI";
+import { hasPermission } from "@/lib/security/authorization";
 import { askSccmuAssistant, generateSccmuDailyBriefing, getAssistantWorkspaceAccess, getNovaOperatorOptions, executeNovaOperatorAction } from "@/lib/assistant/assistant.functions";
 
 export const Route = createFileRoute("/_authenticated/portal/assistant")({
@@ -171,7 +172,7 @@ function AssistantPage() {
                     </div>}
                     <div className="flex flex-col gap-2 border-t border-border/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
                       <p className="text-[10px] leading-relaxed text-muted-foreground">Execution is immediate after confirmation. The action and approving account are audited.</p>
-                      <button type="button" disabled={operator.isPending || (operatorAction === "booking_status" && !operatorOptions.data?.canManageBookings) || ((operatorAction === "incident_create" || operatorAction === "incident_status") && !operatorOptions.data?.canWriteIncidents) || (operatorAction === "incident_create" && incidentTitle.trim().length < 3)} onClick={() => { if (window.confirm("Confirm this SCCMU portal action? This will update the live record and create an audit entry.")) operator.mutate(); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground disabled:opacity-50">
+                      <button type="button" disabled={operator.isPending || (operatorAction === "booking_status" && !operatorOptions.data?.canManageBookings) || ((operatorAction === "incident_create" || operatorAction === "incident_status") && !operatorOptions.data?.canWriteIncidents) || (operatorAction === "incident_create" && incidentTitle.trim().length < 3) || (operatorAction === "booking_status" && bookingStatus === "rejected" && !rejectionReason.trim())} onClick={() => { if (window.confirm("Confirm this SCCMU portal action? This will update the live record and create an audit entry.")) operator.mutate(); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground disabled:opacity-50">
                         <ShieldCheck className="h-4 w-4" />{operator.isPending ? "Applying…" : "Review & confirm action"}
                       </button>
                     </div>
