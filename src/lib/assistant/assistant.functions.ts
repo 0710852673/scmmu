@@ -485,6 +485,46 @@ export const executeNovaOperatorAction = createServerFn({ method: "POST" })
       return { ok: true as const, message: `Incident recorded: ${row.title} (${row.severity}).` };
     }
 
+    if (data.type === "contribution_review") {
+      await requirePortalPermission(context, "content.review");
+      const { data: current, error: currentError } = await admin.from("contributions")
+        .select("id,user_id,kind,status,division").eq("id", data.id).maybeSingle();
+      if (currentError || !current) throw new Error("Contribution not found. Refresh the queue and try again.");
+      if (current.status === data.status) {
+        return { ok: true as const, message: "This contribution already has that review status." };
+      }
+      const { data: reviewed, error } = await admin.from("contributions").update({
+        status: data.status,
+        review_note: data.review_note?.trim() || null,
+        reviewed_by: context.userId,
+        reviewed_at: new Date().toISOString(),
+      }).eq("id", data.id).select("id,user_id,kind,division").maybeSingle();
+      if (error || !reviewed) throw new Error("Could not update the contribution review.");
+      const title = data.status === "approved"
+        ? "Contribution verified"
+        : data.status === "rejected" ? "Contribution rejected" : "Contribution reopened";
+      const notificationBody = `${data.review_note?.trim() ? `${data.review_note.trim()} — ` : ""}${String(reviewed.kind).replace(/_/g, " ")}`;
+      await admin.from("notifications").insert({
+        user_id: reviewed.user_id,
+        title,
+        body: notificationBody,
+      });
+      await recordActivity(admin, context.userId, {
+        action: `nova.operator.contribution.${data.status}`,
+        entity: "contributions",
+        entity_id: reviewed.id,
+        summary: `Nova-assisted contribution review: ${title}`,
+        meta: {
+          member_id: reviewed.user_id,
+          kind: reviewed.kind,
+          division: reviewed.division,
+          review_note: data.review_note?.trim() || null,
+          approved_by: context.userId,
+        },
+      });
+      return { ok: true as const, message: `${title}: ${String(reviewed.kind).replace(/_/g, " ")}.` };
+    }
+
     await requirePortalPermission(context, "incidents.write");
     const { data: row, error } = await admin.from("operational_incidents").update({
       status: data.status,
