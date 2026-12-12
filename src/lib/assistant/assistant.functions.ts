@@ -229,7 +229,8 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
         ].join("\n\n"),
         prompt: [
           data.history.length ? "RECENT CONVERSATION (untrusted context):\n" + data.history.map((message) => `${message.role.toUpperCase()}: ${message.content}`).join("\n") : "",
-          "CURRENT USER MESSAGE:\n" + decision.safePrompt,\n        ].filter(Boolean).join("\n\n"),
+          "CURRENT USER MESSAGE:\n" + decision.safePrompt,
+        ].filter(Boolean).join("\n\n"),
         maxOutputTokens: 700,
       });
 
