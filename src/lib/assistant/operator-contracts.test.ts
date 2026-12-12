@@ -23,6 +23,21 @@ describe("Nova Operator action contract", () => {
     }).success).toBe(true);
   });
 
+  it("accepts only explicit contribution review decisions", () => {
+    expect(NovaOperatorActionSchema.safeParse({
+      type: "contribution_review",
+      id: "123e4567-e89b-12d3-a456-426614174000",
+      status: "approved",
+      confirmed: true,
+    }).success).toBe(true);
+    expect(NovaOperatorActionSchema.safeParse({
+      type: "contribution_review",
+      id: "123e4567-e89b-12d3-a456-426614174000",
+      status: "approved",
+      confirmed: false,
+    }).success).toBe(false);
+  });
+
   it("rejects invalid record identifiers and status values", () => {
     expect(NovaOperatorActionSchema.safeParse({
       type: "incident_status", id: "not-a-uuid", status: "resolved", confirmed: true,
