@@ -15,7 +15,7 @@ This tracker distinguishes code present in the repository from work that still r
 - [x] Role-scoped report exports with field allowlists and CSV formula-injection protection.
 - [x] Content-submission notification verification, idempotency, retryable claims, and portal notifications.
 - [x] Nova AI workspace with Assistant, Coordinator and Operator modes, role-scoped portal context, mode-specific personality and keyboard send.
-- [x] Nova Operator console for explicitly confirmed booking-status and incident actions with server-side permission checks and audit events.
+- [x] Nova Operator console for explicitly confirmed booking-status, incident and contribution-review actions with server-side permission checks and audit events.
 - [x] Nova access for Super Admin, Admin, Head, TIC and Member; operational topics and actions remain permission-scoped.
 - [x] Booking status/delete server mutations with validation, authorization checks, and audit events.
 - [x] Custom permission-role administration restricted to the configured Super Admin.
