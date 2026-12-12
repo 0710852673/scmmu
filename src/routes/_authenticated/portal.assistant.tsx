@@ -48,10 +48,13 @@ function AssistantPage() {
   const { assistantAccess } = Route.useRouteContext();
   const roles = assistantAccess.roles;
   const isAdministrator = roles.includes("administrator") || assistantAccess.isSuperAdmin;
-  const canReview = assistantAccess.normalizedRoles.some((role) => ["admin", "head"].includes(role)) || assistantAccess.customPermissions.includes("content.review");
-  const canViewCoverage = isAdministrator || assistantAccess.normalizedRoles.includes("head") || assistantAccess.customPermissions.includes("coverage.manage");
-  const canViewIncidents = assistantAccess.normalizedRoles.some((role) => ["super_admin", "admin", "head", "tic"].includes(role)) || assistantAccess.customPermissions.includes("incidents.read");
-  const canViewLeadership = assistantAccess.normalizedRoles.some((role) => ["super_admin", "admin", "head", "tic", "member"].includes(role)) || assistantAccess.customPermissions.includes("board.read");
+  const can = (permission: "content.review" | "coverage.manage" | "incidents.read" | "board.read") =>
+    assistantAccess.normalizedRoles.some((role) => hasPermission({ userId: "current", role }, permission)) ||
+    assistantAccess.customPermissions.includes(permission);
+  const canReview = can("content.review");
+  const canViewCoverage = can("coverage.manage");
+  const canViewIncidents = can("incidents.read");
+  const canViewLeadership = can("board.read");
   const availableTopics = TOPICS.filter((item) => item.value !== "coverage_overview" || canViewCoverage)
     .filter((item) => item.value !== "pending_content" || canReview)
     .filter((item) => item.value !== "open_incidents" || canViewIncidents)
