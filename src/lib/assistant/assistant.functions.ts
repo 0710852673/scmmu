@@ -387,19 +387,35 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
       access.normalizedRoles.some((role) => hasPermission({ userId: context.userId, role }, permission)) ||
       access.customPermissions.includes(permission);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [bookings, incidents] = await Promise.all([
-      can("coverage.manage")
-        ? supabaseAdmin.from("bookings").select("id,event_name,event_date,status").order("event_date", { ascending: true }).limit(50)
-        : Promise.resolve({ data: [], error: null }),
-      can("incidents.read")
-        ? (supabaseAdmin as any).from("operational_incidents").select("id,title,severity,status,created_at").in("status", ["open", "acknowledged"]).order("created_at", { ascending: false }).limit(50)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-    if (bookings.error || incidents.error) throw new Error("Could not load Nova action targets.");
+    const incidentsPromise = can("incidents.read")
+      ? (supabaseAdmin as any).from("operational_incidents").select("id,title,severity,status,created_at").in("status", ["open", "acknowledged"]).order("created_at", { ascending: false }).limit(50)
+      : Promise.resolve({ data: [], error: null });
+    let bookingRows: any[] = [];
+    if (can("coverage.manage")) {
+      if (access.isSuperAdmin || access.roles.includes("administrator")) {
+        const { data, error } = await supabaseAdmin.from("bookings")
+          .select("id,event_name,event_date,status").order("event_date", { ascending: true }).limit(50);
+        if (error) throw new Error("Could not load Nova booking targets.");
+        bookingRows = data ?? [];
+      } else {
+        const { data: assignments, error: assignmentError } = await supabaseAdmin
+          .from("coverage_assignments").select("booking_id").eq("user_id", context.userId).limit(100);
+        if (assignmentError) throw new Error("Could not load your assigned booking targets.");
+        const ids = [...new Set((assignments ?? []).map((item) => item.booking_id))];
+        if (ids.length) {
+          const { data, error } = await supabaseAdmin.from("bookings")
+            .select("id,event_name,event_date,status").in("id", ids).order("event_date", { ascending: true }).limit(50);
+          if (error) throw new Error("Could not load your assigned booking targets.");
+          bookingRows = data ?? [];
+        }
+      }
+    }
+    const incidents = await incidentsPromise;
+    if (incidents.error) throw new Error("Could not load Nova incident targets.");
     return {
       canManageBookings: can("coverage.manage"),
       canWriteIncidents: can("incidents.write"),
-      bookings: bookings.data ?? [],
+      bookings: bookingRows,
       incidents: incidents.data ?? [],
     };
   });
