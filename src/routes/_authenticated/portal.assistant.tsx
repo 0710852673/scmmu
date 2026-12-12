@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Bot, CalendarDays, ClipboardList, FileCheck2, Send, Sparkles, RefreshCw, ShieldCheck, ShieldAlert, UsersRound, Workflow, Wrench, MessageCircle, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { PortalPage, Card } from "@/components/portal/PortalUI";
 import { hasPermission } from "@/lib/security/authorization";
 import { askSccmuAssistant, generateSccmuDailyBriefing, getAssistantWorkspaceAccess, getNovaOperatorOptions, executeNovaOperatorAction } from "@/lib/assistant/assistant.functions";
@@ -123,7 +124,14 @@ function AssistantPage() {
         : operatorAction === "contribution_review"
           ? `${contributionStatus} contribution: ${contributionName}?`
           : `Change "${incidentName}" to status: ${incidentStatus}?`;
-    if (window.confirm(`${summary}\n\nThis updates the live SCCMU portal and records an audit entry. Continue?`)) operator.mutate();
+    const details = operatorAction === "booking_status" && bookingStatus === "rejected"
+      ? `\nReason: ${rejectionReason}`
+      : operatorAction === "incident_create"
+        ? `\nDetails: ${incidentDescription || "None"}`
+        : operatorAction === "contribution_review"
+          ? `\nReview note: ${contributionNote.trim() || "None"}`
+          : "";
+    if (window.confirm(`${summary}${details}\n\nThis updates the live SCCMU portal and records an audit entry. Continue?`)) operator.mutate();
   }
 
   const modeCopy = {
@@ -140,56 +148,54 @@ function AssistantPage() {
 
   return (
     <PortalPage eyebrow="SCCMU INTELLIGENCE" title="Nova">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <Card className="overflow-hidden border-brand/20 p-0">
-          <div className="relative overflow-hidden border-b border-border bg-gradient-to-br from-brand/15 via-background to-amber/10 p-6 sm:p-9">
-            <div className="absolute -right-12 -top-20 h-64 w-64 rounded-full bg-brand/10 blur-3xl" />
-            <div className="relative flex items-start gap-4">
-              <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-brand/25 bg-background/80 text-brand shadow-lg shadow-brand/10">
+      <div className="nova-workspace mx-auto min-w-0 max-w-5xl space-y-5">
+        <Card className="nova-main overflow-hidden border-border p-0">
+          <div className="nova-intro relative border-b border-border p-5 sm:p-8">
+            <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-5">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-brand/25 bg-background/80 text-brand sm:h-14 sm:w-14">
                 <Bot className="h-7 w-7" />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand">SCCMU AI ASSISTANT</p>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Ready to help</span>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-brand">SCCMU AI ASSISTANT</p>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-success/25 bg-success/10 px-2 py-1 text-[10px] font-semibold text-success"><span className="h-1.5 w-1.5 rounded-full bg-success" /> Ready to help</span>
                 </div>
-                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Hey, I’m Nova.</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">SCCMU’s new AI assistant. I’m here to help you get things done, keep operations organised and find the information you need.</p>
-                <p className="mt-2 text-sm font-medium">How can I help today?</p>
+                <h2 className="mt-2 font-display text-2xl font-semibold tracking-normal sm:text-3xl">Hey, I’m Nova.</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">SCCMU’s new AI assistant. How can I help today?</p>
               </div>
             </div>
           </div>
 
-          <div className="space-y-5 p-4 sm:p-7">
-            <div className="grid grid-cols-3 gap-2">
+          <div className="space-y-6 p-4 sm:p-7">
+            <div role="group" aria-label="Nova mode" className="nova-mode-grid grid grid-cols-3 gap-1.5 rounded-lg border border-border bg-background/60 p-1.5">
               {([
                 { id: "assistant", label: "Assistant", icon: MessageCircle },
                 { id: "coordinator", label: "Coordinator", icon: Workflow },
                 { id: "operator", label: "Operator", icon: Wrench },
               ] as const).map((item) => (
-                <button key={item.id} type="button" onClick={() => { setMode(item.id); setMessages([]); }}
+                <Button variant="outline" key={item.id} type="button" onClick={() => { setMode(item.id); setMessages([]); }}
                   aria-pressed={mode === item.id}
-                  className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-2 py-3 text-xs font-semibold transition sm:text-sm ${mode === item.id ? "border-brand/50 bg-brand/10 text-brand ring-1 ring-brand/20" : "border-border text-muted-foreground hover:bg-muted/60"}`}>
+                  className={`nova-mode flex h-auto min-h-12 min-w-0 flex-col items-center justify-center gap-1.5 whitespace-normal rounded-md border px-1 py-2 text-[11px] font-semibold sm:flex-row sm:gap-2 sm:text-sm ${mode === item.id ? "border-brand/40 bg-brand/10 text-foreground ring-1 ring-brand/20" : "border-border text-muted-foreground hover:bg-muted/60"}`}>
                   <item.icon className="h-4 w-4" />{item.label}
-                </button>
+                </Button>
               ))}
             </div>
-            <div className="rounded-xl border border-border/70 bg-muted/25 p-3 text-xs leading-relaxed text-muted-foreground">{modeCopy}</div>
+            <div className="border-l-2 border-brand/40 pl-3 text-sm leading-6 text-muted-foreground">{modeCopy}</div>
 
             {mode === "operator" && (
-              <section className="space-y-4 rounded-2xl border border-brand/20 bg-gradient-to-br from-brand/5 to-transparent p-4 sm:p-5">
+              <section className="nova-operator space-y-4 rounded-lg border border-border bg-background/50 p-4 sm:p-5">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">Approved actions</p>
                   <h3 className="mt-1 font-display text-lg font-bold">Operator console</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Choose an available portal action, review the details and confirm. Nova checks your permissions again on the server and records the action.</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Review and confirm an authorised portal action.</p>
                 </div>
-                {operatorOptions.isLoading ? <p className="text-xs text-muted-foreground">Loading permitted actions…</p> : operatorOptions.isError ? <p className="text-xs text-destructive">Could not load available actions. Refresh the page and try again.</p> : (
+                {operatorOptions.isLoading ? <p role="status" className="text-sm text-muted-foreground">Loading permitted actions…</p> : operatorOptions.isError ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive"><p>Could not load available actions.</p><Button type="button" variant="outline" onClick={() => operatorOptions.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div> : (
                   <>
                     <div className="grid gap-2 sm:grid-cols-3">
-                      {operatorOptions.data?.canManageBookings && <button type="button" onClick={() => setOperatorAction("booking_status")} className={`rounded-xl border p-3 text-left text-xs font-semibold ${operatorAction === "booking_status" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Update booking</button>}
-                      {operatorOptions.data?.canWriteIncidents && <button type="button" onClick={() => setOperatorAction("incident_create")} className={`rounded-xl border p-3 text-left text-xs font-semibold ${operatorAction === "incident_create" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Record incident</button>}
-                      {operatorOptions.data?.canWriteIncidents && <button type="button" onClick={() => setOperatorAction("incident_status")} className={`rounded-xl border p-3 text-left text-xs font-semibold ${operatorAction === "incident_status" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Update incident</button>}
-                      {operatorOptions.data?.canReviewContributions && <button type="button" onClick={() => setOperatorAction("contribution_review")} className={`rounded-xl border p-3 text-left text-xs font-semibold ${operatorAction === "contribution_review" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Review contribution</button>}
+                      {operatorOptions.data?.canManageBookings && <Button variant="outline" type="button" onClick={() => setOperatorAction("booking_status")} className={`h-auto min-h-11 justify-start whitespace-normal rounded-md border p-3 text-left text-xs font-semibold ${operatorAction === "booking_status" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Update booking</Button>}
+                      {operatorOptions.data?.canWriteIncidents && <Button variant="outline" type="button" onClick={() => setOperatorAction("incident_create")} className={`h-auto min-h-11 justify-start whitespace-normal rounded-md border p-3 text-left text-xs font-semibold ${operatorAction === "incident_create" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Record incident</Button>}
+                      {operatorOptions.data?.canWriteIncidents && <Button variant="outline" type="button" onClick={() => setOperatorAction("incident_status")} className={`h-auto min-h-11 justify-start whitespace-normal rounded-md border p-3 text-left text-xs font-semibold ${operatorAction === "incident_status" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Update incident</Button>}
+                      {operatorOptions.data?.canReviewContributions && <Button variant="outline" type="button" onClick={() => setOperatorAction("contribution_review")} className={`h-auto min-h-11 justify-start whitespace-normal rounded-md border p-3 text-left text-xs font-semibold ${operatorAction === "contribution_review" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Review contribution</Button>}
                     </div>
                     {operatorAction === "booking_status" && operatorOptions.data?.canManageBookings && <div className="grid gap-3 sm:grid-cols-2">
                       <label className="text-xs font-medium">Booking<select value={bookingId} onChange={(e) => setBookingId(e.target.value)} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3"><option value="">Select a booking…</option>{operatorOptions.data.bookings.map((b: any) => <option key={b.id} value={b.id}>{b.event_name} · {b.event_date} · {b.status}</option>)}</select></label>
@@ -211,10 +217,10 @@ function AssistantPage() {
                       <label className="text-xs font-medium">New status<select value={incidentStatus} onChange={(e) => setIncidentStatus(e.target.value as typeof incidentStatus)} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3"><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option></select></label>
                     </div>}
                     <div className="flex flex-col gap-2 border-t border-border/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-[10px] leading-relaxed text-muted-foreground">Execution is immediate after confirmation. The action and approving account are audited.</p>
-                      <button type="button" disabled={operator.isPending || (operatorAction === "booking_status" && (!operatorOptions.data?.canManageBookings || !bookingId)) || ((operatorAction === "incident_create" || operatorAction === "incident_status") && !operatorOptions.data?.canWriteIncidents || (operatorAction === "contribution_review" && !operatorOptions.data?.canReviewContributions)) || (operatorAction === "incident_create" && incidentTitle.trim().length < 3) || (operatorAction === "incident_status" && !incidentId) || (operatorAction === "contribution_review" && !contributionId) || (operatorAction === "booking_status" && bookingStatus === "rejected" && !rejectionReason.trim())} onClick={requestOperatorConfirmation} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground disabled:opacity-50">
+                      <p className="text-xs leading-relaxed text-muted-foreground">Execution is immediate after confirmation. The action and approving account are audited.</p>
+                      <Button variant="outline" type="button" disabled={operator.isPending || (operatorAction === "booking_status" && (!operatorOptions.data?.canManageBookings || !bookingId)) || ((operatorAction === "incident_create" || operatorAction === "incident_status") && !operatorOptions.data?.canWriteIncidents || (operatorAction === "contribution_review" && !operatorOptions.data?.canReviewContributions)) || (operatorAction === "incident_create" && incidentTitle.trim().length < 3) || (operatorAction === "incident_status" && !incidentId) || (operatorAction === "contribution_review" && !contributionId) || (operatorAction === "booking_status" && bookingStatus === "rejected" && !rejectionReason.trim())} onClick={requestOperatorConfirmation} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md brand-gradient px-5 py-2.5 text-sm font-semibold text-brand-foreground disabled:opacity-50">
                         <ShieldCheck className="h-4 w-4" />{operator.isPending ? "Applying…" : "Confirm & execute"}
-                      </button>
+                      </Button>
                     </div>
                     {!operatorOptions.data?.canManageBookings && !operatorOptions.data?.canWriteIncidents && !operatorOptions.data?.canReviewContributions && <p className="text-xs text-muted-foreground">Your account has no actions enabled in this workspace. You can still ask Nova to prepare plans and drafts.</p>}
                   </>
@@ -225,59 +231,59 @@ function AssistantPage() {
             {mode !== "assistant" && (
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {availableTopics.map((item) => (
-                  <button key={item.value} type="button" onClick={() => setTopic(item.value)} aria-pressed={topic === item.value}
-                    className={`flex min-w-0 items-start gap-3 rounded-xl border p-3 text-left transition ${topic === item.value ? "border-brand/50 bg-brand/5 ring-1 ring-brand/20" : "border-border hover:bg-muted/60"}`}>
+                  <Button variant="outline" key={item.value} type="button" onClick={() => setTopic(item.value)} aria-pressed={topic === item.value}
+                    className={`flex h-auto min-h-16 min-w-0 items-start justify-start gap-3 whitespace-normal rounded-lg border p-3 text-left ${topic === item.value ? "border-brand/50 bg-brand/5 ring-1 ring-brand/20" : "border-border hover:bg-muted/60"}`}>
                     <item.icon className={`mt-0.5 h-4 w-4 shrink-0 ${topic === item.value ? "text-brand" : "text-muted-foreground"}`} />
-                    <span className="min-w-0"><span className="block text-xs font-semibold">{item.label}</span><span className="mt-1 block text-[10px] leading-relaxed text-muted-foreground">{item.description}</span></span>
-                  </button>
+                    <span className="min-w-0"><span className="block text-xs font-semibold">{item.label}</span><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{item.description}</span></span>
+                  </Button>
                 ))}
               </div>
             )}
 
-            <form onSubmit={(event) => { event.preventDefault(); submitPrompt(); }} className="space-y-3">
+            {messages.length > 0 && <section aria-live="polite" aria-label="Conversation with Nova" className="nova-transcript space-y-4 border-t border-border pt-5">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-muted-foreground"><Sparkles className="h-4 w-4" /> Conversation</div>
+                <Button variant="outline" type="button" onClick={() => setMessages([])} disabled={ask.isPending} className="min-h-11 whitespace-normal px-3 text-xs font-medium text-muted-foreground hover:text-foreground">New conversation</Button>
+              </div>
+              {messages.map((message, index) => <div key={index} className={`min-w-0 max-w-[95%] rounded-lg p-4 sm:max-w-[88%] ${message.role === "user" ? "ml-auto border border-brand/25 bg-brand/10 text-foreground" : "mr-auto border border-border bg-card"}`}>
+                <div className={`mb-1 text-[9px] font-bold uppercase tracking-[0.16em] ${message.role === "user" ? "opacity-75" : "text-brand"}`}>{message.role === "user" ? "You" : "Nova"}</div>
+                <div className="whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-6">{message.content}</div>
+                {message.asOf && <div className="mt-2 text-[11px] text-muted-foreground">Portal context checked {new Date(message.asOf).toLocaleString()}</div>}
+              </div>)}
+            </section>}
+
+            <form onSubmit={(event) => { event.preventDefault(); submitPrompt(); }} className="nova-composer space-y-3 rounded-lg border border-border bg-background/60 p-3 sm:p-4">
               <label htmlFor="nova-prompt" className="text-xs font-semibold">Message Nova</label>
               <textarea id="nova-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)}
                 onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); submitPrompt(); } }}
-                maxLength={2000} rows={4} placeholder={mode === "assistant" ? "Type your message…" : mode === "coordinator" ? "What should I review or help coordinate?" : "Describe the task you want me to prepare…"}
-                className="w-full resize-y rounded-xl border border-border bg-background p-4 text-sm leading-relaxed outline-none transition placeholder:text-muted-foreground/70 focus:border-brand/60 focus:ring-2 focus:ring-brand/15" />
+                aria-describedby="nova-prompt-count" aria-busy={ask.isPending} maxLength={2000} rows={3} placeholder={mode === "assistant" ? "Type your message…" : mode === "coordinator" ? "What should I review or help coordinate?" : "Describe the task you want me to prepare…"}
+                className="min-h-28 w-full resize-y rounded-md border border-input bg-background p-3 text-sm leading-relaxed outline-none transition placeholder:text-muted-foreground/70 focus:border-brand/60 focus:ring-2 focus:ring-brand/15" />
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[10px] text-muted-foreground">Enter to send · Shift + Enter for a new line · {prompt.length}/2,000</p>
-                <button type="submit" disabled={!prompt.trim() || ask.isPending}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                  {ask.isPending ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                <p id="nova-prompt-count" className="text-xs tabular-nums text-muted-foreground">{prompt.length.toLocaleString()}/2,000</p>
+                <Button variant="outline" type="submit" disabled={!prompt.trim() || ask.isPending}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md brand-gradient px-5 py-2.5 text-sm font-semibold text-brand-foreground transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
+                  {ask.isPending ? <RefreshCw className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Send className="h-4 w-4" />}
                   {ask.isPending ? "Nova is thinking…" : "Send message"}
-                </button>
+                </Button>
               </div>
             </form>
-
-            {messages.length > 0 && <section aria-live="polite" aria-label="Conversation with Nova" className="space-y-3 rounded-xl border border-brand/20 bg-muted/20 p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand"><Sparkles className="h-4 w-4" /> Conversation</div>
-                <button type="button" onClick={() => setMessages([])} className="text-[10px] font-semibold text-muted-foreground hover:text-foreground">New conversation</button>
-              </div>
-              {messages.map((message, index) => <div key={index} className={`max-w-[95%] rounded-xl p-3 sm:max-w-[88%] ${message.role === "user" ? "ml-auto bg-brand text-brand-foreground" : "mr-auto border border-border bg-card"}`}>
-                <div className={`mb-1 text-[9px] font-bold uppercase tracking-[0.16em] ${message.role === "user" ? "opacity-75" : "text-brand"}`}>{message.role === "user" ? "You" : "Nova"}</div>
-                <div className="whitespace-pre-wrap break-words text-sm leading-6">{message.content}</div>
-                {message.asOf && <div className="mt-2 text-[9px] opacity-60">Portal context checked {new Date(message.asOf).toLocaleString()}</div>}
-              </div>)}
-            </section>}
           </div>
         </Card>
 
-        {isAdministrator && <Card>
+        {isAdministrator && <Card className="nova-briefing">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">Coordinator tools</p><h3 className="mt-1 font-display text-lg font-bold">Daily operations briefing</h3><p className="mt-1 text-xs leading-relaxed text-muted-foreground">A verified snapshot of events, bookings, incidents, pending content and leadership handovers.</p></div>
-            <button type="button" onClick={() => daily.mutate()} disabled={daily.isPending} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-border px-4 py-2.5 text-sm font-semibold transition hover:bg-muted disabled:opacity-50">
-              <RefreshCw className={`h-4 w-4 ${daily.isPending ? "animate-spin" : ""}`} />{daily.isPending ? "Preparing…" : "Generate briefing"}<ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
+            <Button variant="outline" type="button" onClick={() => daily.mutate()} disabled={daily.isPending} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-semibold transition hover:bg-muted disabled:opacity-50">
+              <RefreshCw className={`h-4 w-4 ${daily.isPending ? "animate-spin motion-reduce:animate-none" : ""}`} />{daily.isPending ? "Preparing…" : "Generate briefing"}<ArrowUpRight className="h-3.5 w-3.5" />
+            </Button>
           </div>
           {briefing && <div aria-live="polite" className="mt-5 rounded-xl border border-border bg-muted/30 p-4 sm:p-5">
             <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Generated {briefingDate}</div>
-            {briefingCounts && <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{Object.entries(briefingCounts).map(([key, value]) => <div key={key} className="min-w-0 rounded-lg border border-border/70 bg-background/60 p-3"><div className="text-[9px] font-semibold leading-relaxed text-muted-foreground">{BRIEFING_COUNT_LABELS[key] ?? key}</div><div className="mt-1 text-xl font-bold tabular-nums">{value}</div></div>)}</div>}
-            <div className="whitespace-pre-wrap break-words text-sm leading-7">{briefing}</div>
+            {briefingCounts && <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{Object.entries(briefingCounts).map(([key, value]) => <div key={key} className="min-w-0 rounded-lg border border-border/70 bg-background/60 p-3"><div className="text-xs font-medium leading-relaxed text-muted-foreground">{BRIEFING_COUNT_LABELS[key] ?? key}</div><div className="mt-1 text-xl font-bold tabular-nums">{value}</div></div>)}</div>}
+            <div className="whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-7">{briefing}</div>
           </div>}
         </Card>}
-        <p className="px-1 text-[10px] leading-relaxed text-muted-foreground">Nova respects your portal permissions. AI responses can be incomplete or mistaken; verify important details in the relevant SCCMU module. Nova does not bypass approval or permission checks.</p>
+        <p className="px-1 text-xs leading-relaxed text-muted-foreground">Nova respects your portal permissions. AI responses can be incomplete or mistaken; verify important details in the relevant SCCMU module. Nova does not bypass approval or permission checks.</p>
       </div>
     </PortalPage>
   );
