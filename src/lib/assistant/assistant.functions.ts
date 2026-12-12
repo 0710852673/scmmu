@@ -11,6 +11,8 @@ import { hasPermission } from "@/lib/security/authorization";
 import { recordActivity } from "@/lib/audit.server";
 import { authorizeAssistantRequest, buildAssistantSystemBoundary } from "./coordination-contracts";
 import { createLovableAiGatewayProvider } from "../ai-gateway.server";
+import { createSafeIncident, INCIDENT_SEVERITIES, INCIDENT_STATUSES } from "../incident/contracts";
+import { BOOKING_STATUSES, validateBookingId, validateBookingStatusInput } from "../bookings/booking-validation";
 
 const AssistantInput = z.object({
   prompt: z.string().trim().min(1).max(2000),
@@ -345,4 +347,114 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
       meta: { ...counts, as_of: today },
     });
     return { ok: true as const, asOf: today, through, counts, summary: result.text };
+  });
+
+
+const NovaOperatorAction = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("booking_status"),
+    id: z.string().uuid(),
+    status: z.enum(BOOKING_STATUSES),
+    reason: z.string().max(500).optional(),
+    confirmed: z.literal(true),
+  }),
+  z.object({
+    type: z.literal("incident_create"),
+    title: z.string().trim().min(3).max(160),
+    description: z.string().max(1000).default(""),
+    severity: z.enum(INCIDENT_SEVERITIES),
+    confirmed: z.literal(true),
+  }),
+  z.object({
+    type: z.literal("incident_status"),
+    id: z.string().uuid(),
+    status: z.enum(INCIDENT_STATUSES),
+    confirmed: z.literal(true),
+  }),
+]);
+
+/** Return only action targets the signed-in user is permitted to operate. */
+export const getNovaOperatorOptions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const access = await getPortalAuthorization(context);
+    const can = (permission: "coverage.manage" | "incidents.read" | "incidents.write") =>
+      access.normalizedRoles.some((role) => hasPermission({ userId: context.userId, role }, permission)) ||
+      access.customPermissions.includes(permission);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [bookings, incidents] = await Promise.all([
+      can("coverage.manage")
+        ? supabaseAdmin.from("bookings").select("id,event_name,event_date,status").order("event_date", { ascending: true }).limit(50)
+        : Promise.resolve({ data: [], error: null }),
+      can("incidents.read")
+        ? (supabaseAdmin as any).from("operational_incidents").select("id,title,severity,status,created_at").in("status", ["open", "acknowledged"]).order("created_at", { ascending: false }).limit(50)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (bookings.error || incidents.error) throw new Error("Could not load Nova action targets.");
+    return {
+      canManageBookings: can("coverage.manage"),
+      canWriteIncidents: can("incidents.write"),
+      bookings: bookings.data ?? [],
+      incidents: incidents.data ?? [],
+    };
+  });
+
+/** Execute only a narrow, explicitly confirmed action; permissions are rechecked server-side. */
+export const executeNovaOperatorAction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => NovaOperatorAction.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as any;
+
+    if (data.type === "booking_status") {
+      await requirePortalPermission(context, "coverage.manage");
+      const validated = validateBookingStatusInput(data);
+      const { data: row, error } = await admin.from("bookings").update({
+        status: validated.status,
+        rejection_reason: validated.status === "rejected" ? validated.reason : null,
+        updated_at: new Date().toISOString(),
+      }).eq("id", validateBookingId(validated.id)).select("id,event_name,status").maybeSingle();
+      if (error || !row) throw new Error("Could not update that booking. Refresh the list and try again.");
+      await recordActivity(admin, context.userId, {
+        action: "nova.operator.booking_status_changed", entity: "booking", entity_id: row.id,
+        summary: `Nova-assisted booking status changed to ${row.status}`,
+        meta: { status: row.status, approved_by: context.userId },
+      });
+      return { ok: true as const, message: `${row.event_name}: booking marked ${row.status}.` };
+    }
+
+    if (data.type === "incident_create") {
+      await requirePortalPermission(context, "incidents.write");
+      const safe = createSafeIncident({
+        id: crypto.randomUUID(), title: data.title, description: data.description,
+        severity: data.severity, createdAt: new Date().toISOString(), createdBy: context.userId,
+      });
+      const { data: row, error } = await admin.from("operational_incidents").insert({
+        title: safe.title, description: safe.description, severity: safe.severity,
+        status: "open", metadata: safe.metadata, created_by: context.userId,
+      }).select("id,title,severity").single();
+      if (error || !row) throw new Error("Could not create the incident.");
+      await recordActivity(admin, context.userId, {
+        action: "nova.operator.incident_created", entity: "operational_incident", entity_id: row.id,
+        summary: "Nova-assisted operational incident created",
+        meta: { severity: row.severity, approved_by: context.userId },
+      });
+      return { ok: true as const, message: `Incident recorded: ${row.title} (${row.severity}).` };
+    }
+
+    await requirePortalPermission(context, "incidents.write");
+    const { data: row, error } = await admin.from("operational_incidents").update({
+      status: data.status,
+      updated_at: new Date().toISOString(),
+      resolved_by: data.status === "resolved" ? context.userId : null,
+      resolved_at: data.status === "resolved" ? new Date().toISOString() : null,
+    }).eq("id", data.id).select("id,title,status").maybeSingle();
+    if (error || !row) throw new Error("Could not update that incident. Refresh the list and try again.");
+    await recordActivity(admin, context.userId, {
+      action: "nova.operator.incident_status_changed", entity: "operational_incident", entity_id: row.id,
+      summary: `Nova-assisted incident status changed to ${row.status}`,
+      meta: { status: row.status, approved_by: context.userId },
+    });
+    return { ok: true as const, message: `${row.title}: incident marked ${row.status}.` };
   });
