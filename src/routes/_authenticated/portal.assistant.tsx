@@ -45,7 +45,7 @@ function AssistantPage() {
   const [briefing, setBriefing] = useState("");
   const [briefingDate, setBriefingDate] = useState("");
   const [briefingCounts, setBriefingCounts] = useState<Record<string, number> | null>(null);
-  const [operatorAction, setOperatorAction] = useState<"booking_status" | "incident_create" | "incident_status">("booking_status");
+  const [operatorAction, setOperatorAction] = useState<"booking_status" | "incident_create" | "incident_status" | "contribution_review">("booking_status");
   const [bookingId, setBookingId] = useState("");
   const [bookingStatus, setBookingStatus] = useState<"contacted" | "confirmed" | "completed" | "rejected">("confirmed");
   const [rejectionReason, setRejectionReason] = useState("");
@@ -54,6 +54,9 @@ function AssistantPage() {
   const [incidentTitle, setIncidentTitle] = useState("");
   const [incidentDescription, setIncidentDescription] = useState("");
   const [incidentSeverity, setIncidentSeverity] = useState<"low" | "medium" | "high" | "critical">("medium");
+  const [contributionId, setContributionId] = useState("");
+  const [contributionStatus, setContributionStatus] = useState<"approved" | "rejected" | "pending">("approved");
+  const [contributionNote, setContributionNote] = useState("");
   const operatorOptions = useQuery({ queryKey: ["nova-operator-options"], queryFn: () => getNovaOperatorOptions(), enabled: mode === "operator" });
   const { assistantAccess } = Route.useRouteContext();
   const roles = assistantAccess.roles;
@@ -85,6 +88,10 @@ function AssistantPage() {
         if (!bookingId) throw new Error("Select a booking first.");
         return executeNovaOperatorAction({ data: { type: "booking_status", id: bookingId, status: bookingStatus, ...(bookingStatus === "rejected" ? { reason: rejectionReason } : {}), confirmed: true } });
       }
+      if (operatorAction === "contribution_review") {
+        if (!contributionId) throw new Error("Select a contribution first.");
+        return executeNovaOperatorAction({ data: { type: "contribution_review", id: contributionId, status: contributionStatus, ...(contributionNote.trim() ? { review_note: contributionNote.trim() } : {}), confirmed: true } });
+      }
       if (operatorAction === "incident_create") {
         return executeNovaOperatorAction({ data: { type: "incident_create", title: incidentTitle, description: incidentDescription, severity: incidentSeverity, confirmed: true } });
       }
@@ -107,11 +114,15 @@ function AssistantPage() {
   function requestOperatorConfirmation() {
     const bookingName = operatorOptions.data?.bookings.find((item: any) => item.id === bookingId)?.event_name ?? "Selected booking";
     const incidentName = operatorOptions.data?.incidents.find((item: any) => item.id === incidentId)?.title ?? "Selected incident";
+    const contribution = operatorOptions.data?.contributions.find((item: any) => item.id === contributionId);
+    const contributionName = contribution ? `${contribution.member_name} · ${String(contribution.kind).replace(/_/g, " ")}` : "Selected contribution";
     const summary = operatorAction === "booking_status"
       ? `Update "${bookingName}" to status: ${bookingStatus}?`
       : operatorAction === "incident_create"
         ? `Create incident "${incidentTitle}" with severity ${incidentSeverity}?`
-        : `Change "${incidentName}" to status: ${incidentStatus}?`;
+        : operatorAction === "contribution_review"
+          ? `${contributionStatus} contribution: ${contributionName}?`
+          : `Change "${incidentName}" to status: ${incidentStatus}?`;
     if (window.confirm(`${summary}\n\nThis updates the live SCCMU portal and records an audit entry. Continue?`)) operator.mutate();
   }
 
@@ -177,7 +188,8 @@ function AssistantPage() {
                     <div className="grid gap-2 sm:grid-cols-3">
                       {operatorOptions.data?.canManageBookings && <button type="button" onClick={() => setOperatorAction("booking_status")} className={`rounded-xl border p-3 text-left text-xs font-semibold ${operatorAction === "booking_status" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Update booking</button>}
                       {operatorOptions.data?.canWriteIncidents && <button type="button" onClick={() => setOperatorAction("incident_create")} className={`rounded-xl border p-3 text-left text-xs font-semibold ${operatorAction === "incident_create" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Record incident</button>}
-                      {operatorOptions.data?.canWriteIncidents && <button type="button" onClick={() => setOperatorAction("incident_status")} className={`rounded-xl border p-3 text-left text-xs font-semibold ${operatorAction === "incident_status" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Update incident</button>}
+                      {operatorOptions.data?.canWriteIncidents && <button type="button" onClick={() => setOperatorAction("incident_status")} className={`rounded-xl border p-3 text-left text-xs font-semibold ${operatorAction === "incident_status" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Update incident</button>
+                      {operatorOptions.data?.canReviewContributions && <button type="button" onClick={() => setOperatorAction("contribution_review")} className={`rounded-xl border p-3 text-left text-xs font-semibold ${operatorAction === "contribution_review" ? "border-brand bg-brand/10 text-brand" : "border-border"}`}>Review contribution</button>}}
                     </div>
                     {operatorAction === "booking_status" && operatorOptions.data?.canManageBookings && <div className="grid gap-3 sm:grid-cols-2">
                       <label className="text-xs font-medium">Booking<select value={bookingId} onChange={(e) => setBookingId(e.target.value)} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3"><option value="">Select a booking…</option>{operatorOptions.data.bookings.map((b: any) => <option key={b.id} value={b.id}>{b.event_name} · {b.event_date} · {b.status}</option>)}</select></label>
@@ -189,17 +201,22 @@ function AssistantPage() {
                       <label className="text-xs font-medium">Severity<select value={incidentSeverity} onChange={(e) => setIncidentSeverity(e.target.value as typeof incidentSeverity)} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
                       <label className="text-xs font-medium sm:col-span-2">Details<textarea value={incidentDescription} onChange={(e) => setIncidentDescription(e.target.value)} maxLength={1000} rows={3} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3" /></label>
                     </div>}
+                    {operatorAction === "contribution_review" && operatorOptions.data?.canReviewContributions && <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="text-xs font-medium sm:col-span-2">Pending contribution<select value={contributionId} onChange={(e) => setContributionId(e.target.value)} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3"><option value="">Select a contribution…</option>{operatorOptions.data.contributions.map((item: any) => <option key={item.id} value={item.id}>{item.member_name} · {String(item.kind).replace(/_/g, " ")} · {new Date(item.created_at).toLocaleDateString()}</option>)}</select></label>
+                      <label className="text-xs font-medium">Review decision<select value={contributionStatus} onChange={(e) => setContributionStatus(e.target.value as typeof contributionStatus)} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3"><option value="approved">Approve</option><option value="rejected">Reject</option><option value="pending">Reopen</option></select></label>
+                      <label className="text-xs font-medium sm:col-span-2">Review note (optional)<textarea value={contributionNote} onChange={(e) => setContributionNote(e.target.value)} maxLength={500} rows={2} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3" /></label>
+                    </div>}
                     {operatorAction === "incident_status" && operatorOptions.data?.canWriteIncidents && <div className="grid gap-3 sm:grid-cols-2">
                       <label className="text-xs font-medium">Open incident<select value={incidentId} onChange={(e) => setIncidentId(e.target.value)} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3"><option value="">Select an incident…</option>{operatorOptions.data.incidents.map((i: any) => <option key={i.id} value={i.id}>{i.title} · {i.severity}</option>)}</select></label>
                       <label className="text-xs font-medium">New status<select value={incidentStatus} onChange={(e) => setIncidentStatus(e.target.value as typeof incidentStatus)} className="mt-1.5 w-full rounded-lg border border-border bg-background p-3"><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option></select></label>
                     </div>}
                     <div className="flex flex-col gap-2 border-t border-border/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
                       <p className="text-[10px] leading-relaxed text-muted-foreground">Execution is immediate after confirmation. The action and approving account are audited.</p>
-                      <button type="button" disabled={operator.isPending || (operatorAction === "booking_status" && (!operatorOptions.data?.canManageBookings || !bookingId)) || ((operatorAction === "incident_create" || operatorAction === "incident_status") && !operatorOptions.data?.canWriteIncidents) || (operatorAction === "incident_create" && incidentTitle.trim().length < 3) || (operatorAction === "incident_status" && !incidentId) || (operatorAction === "booking_status" && bookingStatus === "rejected" && !rejectionReason.trim())} onClick={requestOperatorConfirmation} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground disabled:opacity-50">
+                      <button type="button" disabled={operator.isPending || (operatorAction === "booking_status" && (!operatorOptions.data?.canManageBookings || !bookingId)) || ((operatorAction === "incident_create" || operatorAction === "incident_status") && !operatorOptions.data?.canWriteIncidents || (operatorAction === "contribution_review" && !operatorOptions.data?.canReviewContributions)) || (operatorAction === "incident_create" && incidentTitle.trim().length < 3) || (operatorAction === "incident_status" && !incidentId) || (operatorAction === "contribution_review" && !contributionId) || (operatorAction === "booking_status" && bookingStatus === "rejected" && !rejectionReason.trim())} onClick={requestOperatorConfirmation} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground disabled:opacity-50">
                         <ShieldCheck className="h-4 w-4" />{operator.isPending ? "Applying…" : "Confirm & execute"}
                       </button>
                     </div>
-                    {!operatorOptions.data?.canManageBookings && !operatorOptions.data?.canWriteIncidents && <p className="text-xs text-muted-foreground">Your account has no actions enabled in this workspace. You can still ask Nova to prepare plans and drafts.</p>}
+                    {!operatorOptions.data?.canManageBookings && !operatorOptions.data?.canWriteIncidents && !operatorOptions.data?.canReviewContributions && <p className="text-xs text-muted-foreground">Your account has no actions enabled in this workspace. You can still ask Nova to prepare plans and drafts.</p>}
                   </>
                 )}
               </section>
