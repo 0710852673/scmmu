@@ -145,7 +145,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
     } else if (data.topic === "coverage_overview") {
       if (!allowedTopics.includes("coverage overview")) throw new Error("FORBIDDEN");
       await requirePortalPermission(context, "coverage.manage");
-      if (access.isSuperAdmin || access.roles.includes("administrator")) {
+      if (access.isSuperAdmin || access.normalizedRoles.includes("admin")) {
         const { data: bookings, error } = await supabaseAdmin.from("bookings")
           .select("event_name,event_date,status,priority,assigned_divisions")
           .order("event_date", { ascending: true }).limit(25);
@@ -429,13 +429,19 @@ export const executeNovaOperatorAction = createServerFn({ method: "POST" })
     const admin = supabaseAdmin as any;
 
     if (data.type === "booking_status") {
-      await requirePortalPermission(context, "coverage.manage");
+      const bookingAccess = await requirePortalPermission(context, "coverage.manage");
       const validated = validateBookingStatusInput(data);
+      const bookingId = validateBookingId(validated.id);
+      if (!bookingAccess.isSuperAdmin && !bookingAccess.normalizedRoles.includes("admin")) {
+        const { data: assignment, error: assignmentError } = await admin.from("coverage_assignments")
+          .select("booking_id").eq("booking_id", bookingId).eq("user_id", context.userId).maybeSingle();
+        if (assignmentError || !assignment) throw new Error("FORBIDDEN");
+      }
       const { data: row, error } = await admin.from("bookings").update({
         status: validated.status,
         rejection_reason: validated.status === "rejected" ? validated.reason : null,
         updated_at: new Date().toISOString(),
-      }).eq("id", validateBookingId(validated.id)).select("id,event_name,status").maybeSingle();
+      }).eq("id", bookingId).select("id,event_name,status").maybeSingle();
       if (error || !row) throw new Error("Could not update that booking. Refresh the list and try again.");
       await recordActivity(admin, context.userId, {
         action: "nova.operator.booking_status_changed", entity: "booking", entity_id: row.id,
