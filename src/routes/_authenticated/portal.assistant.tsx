@@ -57,7 +57,7 @@ function AssistantPage() {
     .filter((item) => item.value !== "leadership_status" || canViewLeadership);
 
   const ask = useMutation({
-    mutationFn: async () => askSccmuAssistant({ data: { prompt: prompt.trim(), topic } }),
+    mutationFn: async () => askSccmuAssistant({ data: { prompt: prompt.trim(), topic, mode } }),
     onSuccess: (result) => {
       if (!result.ok) { toast.error(result.error); return; }
       setAnswer(result.answer);
