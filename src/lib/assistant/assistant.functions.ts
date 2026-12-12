@@ -383,7 +383,7 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const access = await getPortalAuthorization(context);
-    const can = (permission: "coverage.manage" | "incidents.read" | "incidents.write") =>
+    const can = (permission: "coverage.manage" | "incidents.read" | "incidents.write" | "content.review") =>
       access.normalizedRoles.some((role) => hasPermission({ userId: context.userId, role }, permission)) ||
       access.customPermissions.includes(permission);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -392,7 +392,7 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
       : Promise.resolve({ data: [], error: null });
     let bookingRows: any[] = [];
     if (can("coverage.manage")) {
-      if (access.isSuperAdmin || access.roles.includes("administrator")) {
+      if (access.isSuperAdmin || access.normalizedRoles.includes("admin")) {
         const { data, error } = await supabaseAdmin.from("bookings")
           .select("id,event_name,event_date,status").order("event_date", { ascending: true }).limit(50);
         if (error) throw new Error("Could not load Nova booking targets.");
@@ -410,13 +410,28 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
         }
       }
     }
-    const incidents = await incidentsPromise;
-    if (incidents.error) throw new Error("Could not load Nova incident targets.");
+    const [incidents, contributions] = await Promise.all([
+      incidentsPromise,
+      can("content.review")
+        ? supabaseAdmin.from("contributions").select("id,user_id,kind,status,created_at,division").eq("status", "pending").order("created_at", { ascending: false }).limit(50)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (incidents.error || contributions.error) throw new Error("Could not load Nova action targets.");
+    const memberIds = [...new Set((contributions.data ?? []).map((item: any) => item.user_id))];
+    const profiles = memberIds.length
+      ? await supabaseAdmin.from("profiles").select("id,full_name").in("id", memberIds)
+      : { data: [], error: null };
+    if (profiles.error) throw new Error("Could not load contribution member names.");
+    const memberNames = new Map((profiles.data ?? []).map((profile: any) => [profile.id, profile.full_name ?? "Member"]));
     return {
       canManageBookings: can("coverage.manage"),
       canWriteIncidents: can("incidents.write"),
+      canReviewContributions: can("content.review"),
       bookings: bookingRows,
       incidents: incidents.data ?? [],
+      contributions: (contributions.data ?? []).map((item: any) => ({
+        ...item, member_name: memberNames.get(item.user_id) ?? "Member",
+      })),
     };
   });
 
