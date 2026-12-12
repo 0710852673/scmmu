@@ -74,7 +74,7 @@ function AdminBookings() {
       return toast.error(error?.message || "Could not update booking");
     }
     qc.invalidateQueries({ queryKey: ["admin-bookings"] });
-    await runEmail(id, () => notifyBookingStatus({ data: { bookingId: id, status, reason } }), `Marked ${status} · requester notified`);
+    await runEmail(id, () => notifyBookingStatus({ data: { bookingId: id, status } }), `Marked ${status} · portal updated`);
   }
 
   function onReject(id: string) {
