@@ -43,7 +43,7 @@ type LeadershipAssignmentRow = {
 const ROLE_TOPICS = {
   super_admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "open incidents", "leadership status", "security and permissions"],
   admin: ["SCCMU procedures", "administration", "content review", "coverage overview", "upcoming events", "open incidents", "leadership status"],
-  head: ["SCCMU procedures", "department coordination", "content review", "coverage overview", "upcoming events", "event production", "open incidents", "leadership status"],
+  head: ["SCCMU procedures", "department coordination", "content review", "coverage overview", "upcoming events", "event production"],
   tic: ["SCCMU procedures", "upcoming events"],
   member: ["member procedures", "upcoming events"],
 } as const;
@@ -87,7 +87,8 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => AssistantInput.parse(input))
   .handler(async ({ data, context }) => {
     const access = await requirePortalPermission(context, "assistant.use");
-    const role = access.normalizedRoles[0] ?? "member"; 
+    const role = access.normalizedRoles[0] ?? "member";
+    const isUnitAdmin = access.isSuperAdmin || access.normalizedRoles.includes("admin");
     const addressPreference = role === "super_admin"
       ? "Address the Super Admin as Sir when a form of address is useful."
       : role === "admin"
@@ -104,8 +105,8 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
       ...ROLE_TOPICS[role],
       ...(can("content.review") ? ["content review"] : []),
       ...(can("coverage.manage") ? ["coverage overview"] : []),
-      ...(can("incidents.read") ? ["open incidents"] : []),
-      ...(can("board.read") ? ["leadership status"] : []),
+      ...(can("incidents.read") && (isUnitAdmin || access.customPermissions.includes("incidents.read")) ? ["open incidents"] : []),
+      ...(can("board.read") && (isUnitAdmin || access.customPermissions.includes("board.read")) ? ["leadership status"] : []),
     ];
     const requestId = crypto.randomUUID();
     const decision = authorizeAssistantRequest({
@@ -176,7 +177,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
         };
       }
     } else if (data.topic === "open_incidents") {
-      if (!allowedTopics.includes("open incidents")) throw new Error("FORBIDDEN");
+      if (!allowedTopics.includes("open incidents") || (!isUnitAdmin && !access.customPermissions.includes("incidents.read"))) throw new Error("FORBIDDEN");
       await requirePortalPermission(context, "incidents.read");
       const { data: incidents, error } = await (supabaseAdmin as any)
         .from("operational_incidents")
@@ -187,7 +188,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
       if (error) throw new Error("Could not load incident overview.");
       verifiedContext = { topic: data.topic, incidents: incidents ?? [] };
     } else if (data.topic === "leadership_status") {
-      if (!allowedTopics.includes("leadership status")) throw new Error("FORBIDDEN");
+      if (!allowedTopics.includes("leadership status") || (!isUnitAdmin && !access.customPermissions.includes("board.read"))) throw new Error("FORBIDDEN");
       await requirePortalPermission(context, "board.read");
       const [terms, assignments, profiles] = await Promise.all([
         (supabaseAdmin as any).from("leadership_terms").select("id,academic_year,starts_on,ends_on,status").order("starts_on", { ascending: false }).limit(12),
@@ -382,12 +383,18 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
 export const getNovaOperatorOptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const access = await getPortalAuthorization(context);
+    const access = await requirePortalPermission(context, "assistant.use");
+    const isUnitAdmin = access.isSuperAdmin || access.normalizedRoles.includes("admin");
     const can = (permission: "coverage.manage" | "incidents.read" | "incidents.write" | "content.review") =>
       access.normalizedRoles.some((role) => hasPermission({ userId: context.userId, role }, permission)) ||
       access.customPermissions.includes(permission);
+    // Unit-wide operational queues are restricted to administrators or users
+    // explicitly granted the corresponding custom permission. Heads retain
+    // only their own assigned booking targets; members receive no targets.
+    const canReadIncidents = can("incidents.read") && (isUnitAdmin || access.customPermissions.includes("incidents.read"));
+    const canReviewContributions = can("content.review") && (isUnitAdmin || access.customPermissions.includes("content.review"));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const incidentsPromise = can("incidents.read")
+    const incidentsPromise = canReadIncidents
       ? (supabaseAdmin as any).from("operational_incidents").select("id,title,severity,status,created_at").in("status", ["open", "acknowledged"]).order("created_at", { ascending: false }).limit(50)
       : Promise.resolve({ data: [], error: null });
     let bookingRows: any[] = [];
@@ -412,7 +419,7 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
     }
     const [incidents, contributions] = await Promise.all([
       incidentsPromise,
-      can("content.review")
+      canReviewContributions
         ? supabaseAdmin.from("contributions").select("id,user_id,kind,status,created_at,division").order("created_at", { ascending: false }).limit(50)
         : Promise.resolve({ data: [], error: null }),
     ]);
@@ -425,8 +432,8 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
     const memberNames = new Map((profiles.data ?? []).map((profile: any) => [profile.id, profile.full_name ?? "Member"]));
     return {
       canManageBookings: can("coverage.manage"),
-      canWriteIncidents: can("incidents.write"),
-      canReviewContributions: can("content.review"),
+      canWriteIncidents: can("incidents.write") && canReadIncidents,
+      canReviewContributions,
       bookings: bookingRows,
       incidents: incidents.data ?? [],
       contributions: (contributions.data ?? []).map((item: any) => ({
@@ -486,7 +493,11 @@ export const executeNovaOperatorAction = createServerFn({ method: "POST" })
     }
 
     if (data.type === "contribution_review") {
-      await requirePortalPermission(context, "content.review");
+      const reviewAccess = await requirePortalPermission(context, "content.review");
+      const canReviewUnitWide = reviewAccess.isSuperAdmin ||
+        reviewAccess.normalizedRoles.includes("admin") ||
+        reviewAccess.customPermissions.includes("content.review");
+      if (!canReviewUnitWide) throw new Error("FORBIDDEN");
       const { data: current, error: currentError } = await admin.from("contributions")
         .select("id,user_id,kind,status,division").eq("id", data.id).maybeSingle();
       if (currentError || !current) throw new Error("Contribution not found. Refresh the queue and try again.");
