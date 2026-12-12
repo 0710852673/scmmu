@@ -104,6 +104,17 @@ function AssistantPage() {
     onError: () => toast.error("Nova couldn't prepare the briefing."),
   });
   const selectedTopic = availableTopics.find((item) => item.value === topic) ?? availableTopics[0];
+  function requestOperatorConfirmation() {
+    const bookingName = operatorOptions.data?.bookings.find((item: any) => item.id === bookingId)?.event_name ?? "Selected booking";
+    const incidentName = operatorOptions.data?.incidents.find((item: any) => item.id === incidentId)?.title ?? "Selected incident";
+    const summary = operatorAction === "booking_status"
+      ? `Update "${bookingName}" to status: ${bookingStatus}?`
+      : operatorAction === "incident_create"
+        ? `Create incident "${incidentTitle}" with severity ${incidentSeverity}?`
+        : `Change "${incidentName}" to status: ${incidentStatus}?`;
+    if (window.confirm(`${summary}\n\nThis updates the live SCCMU portal and records an audit entry. Continue?`)) operator.mutate();
+  }
+
   const modeCopy = {
     assistant: "Ask me about SCCMU, the portal, procedures or your responsibilities.",
     coordinator: "I can review available operational information and help you prioritise what needs attention.",
@@ -184,8 +195,8 @@ function AssistantPage() {
                     </div>}
                     <div className="flex flex-col gap-2 border-t border-border/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
                       <p className="text-[10px] leading-relaxed text-muted-foreground">Execution is immediate after confirmation. The action and approving account are audited.</p>
-                      <button type="button" disabled={operator.isPending || (operatorAction === "booking_status" && !operatorOptions.data?.canManageBookings) || ((operatorAction === "incident_create" || operatorAction === "incident_status") && !operatorOptions.data?.canWriteIncidents) || (operatorAction === "incident_create" && incidentTitle.trim().length < 3) || (operatorAction === "booking_status" && bookingStatus === "rejected" && !rejectionReason.trim())} onClick={() => { if (window.confirm("Confirm this SCCMU portal action? This will update the live record and create an audit entry.")) operator.mutate(); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground disabled:opacity-50">
-                        <ShieldCheck className="h-4 w-4" />{operator.isPending ? "Applying…" : "Review & confirm action"}
+                      <button type="button" disabled={operator.isPending || (operatorAction === "booking_status" && !operatorOptions.data?.canManageBookings) || ((operatorAction === "incident_create" || operatorAction === "incident_status") && !operatorOptions.data?.canWriteIncidents) || (operatorAction === "incident_create" && incidentTitle.trim().length < 3) || (operatorAction === "booking_status" && bookingStatus === "rejected" && !rejectionReason.trim())} onClick={requestOperatorConfirmation} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground disabled:opacity-50">
+                        <ShieldCheck className="h-4 w-4" />{operator.isPending ? "Applying…" : "Confirm & execute"}
                       </button>
                     </div>
                     {!operatorOptions.data?.canManageBookings && !operatorOptions.data?.canWriteIncidents && <p className="text-xs text-muted-foreground">Your account has no actions enabled in this workspace. You can still ask Nova to prepare plans and drafts.</p>}
