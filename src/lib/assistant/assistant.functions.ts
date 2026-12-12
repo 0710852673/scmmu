@@ -15,6 +15,7 @@ import { createLovableAiGatewayProvider } from "../ai-gateway.server";
 const AssistantInput = z.object({
   prompt: z.string().trim().min(1).max(2000),
   topic: z.enum(["procedures", "upcoming_events", "pending_content", "coverage_overview", "open_incidents", "leadership_status"]).default("procedures"),
+  mode: z.enum(["assistant", "coordinator", "operator"]).default("assistant"),
 });
 
 type LeadershipTermRow = {
@@ -205,7 +206,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
       entity: "assistant",
       entity_id: requestId,
       summary: "SCCMU assistant request started",
-      meta: { role, topic: data.topic, prompt_length: data.prompt.length },
+      meta: { role, topic: data.topic, mode: data.mode, prompt_length: data.prompt.length },
     });
     const gateway = createLovableAiGatewayProvider(key);
 
@@ -220,6 +221,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
           "Answer briefly and practically. Separate confirmed facts from suggestions.",
           "If the supplied context does not answer the question, say what is missing. Never infer or invent live status.",
           "You are read-only. Do not claim to have performed an action.",
+          data.mode === "assistant" ? "PERSONALITY: You are Nova, SCCMU’s capable, welcoming AI assistant. Introduce yourself naturally when appropriate. Be warm, clear, concise, practical and confident. Use first person as Nova, but never pretend to be human." : data.mode === "coordinator" ? "MODE: COORDINATOR. Act as an operations coordinator: identify priorities, dependencies, missing information and sensible next steps from verified context. Do not invent owners or deadlines." : "MODE: OPERATOR. Help turn the request into a precise, actionable task plan or message draft. Clearly list the proposed action, target module/person only if verified, and what human approval is required. You cannot execute mutations or send messages in this mode; never claim otherwise.",
         ].join("\n\n"),
         prompt: decision.safePrompt,
         maxOutputTokens: 700,
@@ -230,7 +232,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
         entity: "assistant",
         entity_id: requestId,
         summary: "SCCMU assistant query completed",
-        meta: { role, topic: data.topic, prompt_length: data.prompt.length, intent: "lookup" },
+        meta: { role, topic: data.topic, mode: data.mode, prompt_length: data.prompt.length, intent: data.mode },
       });
       return { ok: true as const, answer: result.text, requestId, asOf: String(verifiedContext.asOf) };
     } catch {
