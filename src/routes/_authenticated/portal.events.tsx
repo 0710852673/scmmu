@@ -7,6 +7,15 @@ import { PortalPage, Empty, Card, SectionTitle } from "@/components/portal/Porta
 import { Calendar, MapPin, CheckCircle2, XCircle, Trash2, Plus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/events")({
+  head: () => ({ meta: [
+    {"title": "Member Events \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Member Events."} ,
+    {"property": "og:title", "content": "Member Events \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Member Events."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   component: EventsPage,
 });
 

@@ -1,35 +1,64 @@
-# SCCMU 2.0 release-readiness
+# SCCMU 2.0 — Handover status
 
-## Implemented on the GitHub feature branch
-- [x] PDF release-letter designer foundation in the existing admin route: live A4 controls, browser-local presets, JSON import/export, and preservation of the official Word master.
-- [x] Annual leadership terms, assignments, handover records, historical board views, and server-function wiring.
-- [x] Content revision history with comparison and guarded restore-to-draft flow.
-- [x] Operational incident register and privacy-safe diagnostics contracts.
-- [x] Role-scoped CSV/PDF report exports with field allowlists and CSV formula-injection protection.
-- [x] Notification claim verification, idempotency, retryable failures, and portal-only delivery for content submissions.
-- [x] AI coordination request boundaries with human approval required for outbound actions.
-- [x] Dynamic booking-service contracts and validation foundations.
+## Selected security fixes — 12 December 2026
 
-## Reliability and security hardening advanced this run
-- [x] Centralized owner-only Super Admin constants and delegated-role guard helper.
-- [x] Permission-key normalization that rejects unknown keys, trims whitespace, removes duplicates, and sorts deterministically.
-- [x] Added focused Vitest coverage for the two authorization/data-integrity helpers.
+- [x] Verify sign-in privacy, member patch validation, rankings privacy, and booking/notification authorization fixes (101 tests passed; automatic preview build OK).
+- [ ] Apply selected access-policy fixes only after explicit production migration authorization (projects, bookings, participation, contributions, profile activation, role helpers).
+- [ ] Obtain confirmation before introducing independent approval for staff achievements and administrator contributions.
+- [ ] Attendance finding remains blocked by the standing instruction not to modify attendance.
 
-## Still required before release
-- [ ] Universal route-by-route authorization review for legacy server functions.
-- [ ] Isolated-database migration validation remains required before any production activation.
-- [ ] Booking UI integration with the new contracts.
-- [ ] AI provider gateway, audit log, and Telegram bot configuration UI; no credentials or messages enabled.
-- [ ] Lovable sync and role-by-role preview journeys.
-- [ ] UI integration pass: role-matched module navigation, responsive release-letter designer, consistent module states and feedback.
-- [ ] Visual polish and responsive verification in the existing Lovable project.
-- [ ] Google Drive backup/recovery and attendance/fingerprint remain explicitly out of scope.
+Details and the exact remaining selected issues: `docs/SELECTED_SECURITY_FIXES.md`.
+
+Last updated: 11 December 2026
+
+This tracker distinguishes code present in the repository from work that still requires real infrastructure, staging data, credentials, or human verification. A checked item means the implementation exists in the current handover branch; it does not mean production acceptance is complete.
+
+## Implemented in the current handover branch
+
+- [x] Public website and authenticated member/admin portal.
+- [x] Editorial public-site and portal visual refresh, responsive layout refinements, and shared navigation/components.
+- [x] Release-letter designer foundation, preview/generation, and browser-local layout presets.
+- [x] Leadership terms, assignments, handover records, and historical board views.
+- [x] Content revision history with guarded restore-to-draft flow.
+- [x] Operational incident register and diagnostics foundations.
+- [x] Role-scoped report exports with field allowlists and CSV formula-injection protection.
+- [x] Content-submission notification verification, idempotency, retryable claims, and portal notifications.
+- [x] Nova AI workspace with Assistant, Coordinator and Operator modes, role-scoped portal context, mode-specific personality and keyboard send.
+- [x] Nova Operator console for explicitly confirmed booking-status, incident and contribution-review actions with server-side permission checks and audit events.
+- [x] Nova access for Super Admin, Admin, Head, TIC and Member; operational topics and actions remain permission-scoped.
+- [x] Booking status/delete server mutations with validation, authorization checks, and audit events.
+- [x] Custom permission-role administration restricted to the configured Super Admin.
+- [x] Member performance/contribution mutations with server-side permission checks and audit events.
+- [x] GitHub Actions checks for dependency installation, unit tests, TypeScript, disposable PostgreSQL migration validation, and production build.
+- [x] Tracked environment file removed from the handover branch; environment files ignored by Git.
+- [x] Developer handover guide and repository README updated.
+- [x] Public-site footer has no individual developer credit.
+
+- [x] Disable public-form-triggered outbound email to unverified, user-supplied addresses; public contact/booking flows are portal-only pending a verified-email design.
+
+## Receiving developer must complete
+
+- [ ] Review current handover branch and consolidate only after inspecting all open/overlapping PRs.
+- [ ] Replace/configure Lovable-specific Vite/Nitro preset for the selected standalone server runtime.
+- [ ] Decide whether to retain managed Supabase or fully replace Supabase database/auth/storage dependencies.
+- [ ] Obtain authorized full database and storage backup; verify restore in staging.
+- [ ] Audit all migrations, live schema, auth users, storage, RLS, grants, triggers, functions, extensions, and scheduled jobs.
+- [ ] Complete route-by-route server-function authorization review and direct-call escalation tests.
+- [ ] Verify configured Super Admin owner ID securely.
+- [ ] Run end-to-end feature tests against isolated staging with role-specific accounts.
+- [ ] Configure production secrets, email/auth redirects, HTTPS, reverse proxy, logs, health checks, backups, and rollback.
+- [ ] Complete browser/device/accessibility verification.
+- [ ] Connect and test the new domain, then coordinate the production cutover.
+
+## Deferred integrations
+
+- [ ] WhatsApp provider integration and approved delivery workflow.
+- [ ] Telegram bot integration/configuration (optional).
+- [ ] Google Drive backup and recovery.
+- [ ] Attendance/fingerprint hardware integration.
 
 ## Safety boundary
-Migrations 0007–0011 are source-only and were validated in disposable CI PostgreSQL according to PR #13. They were not applied to production Supabase. No production data, user accounts, real roles, external integrations, deployment, or publish operations were changed.
 
-## Current visual polish pass
-- [ ] Review all non-attendance public and portal routes.
-- [ ] Refine shared surfaces, navigation, typography, controls, and media presentation.
-- [ ] Verify public desktop/mobile and authenticated portal; report access blockers.
-- [ ] Run available tests and inspect automatic build/type validation.
+The CI migration workflow uses disposable PostgreSQL only. No production migration, production data write, real account/role change, external notification, integration activation, deployment, or publication is authorized by this code handover. Production operations require a separate backup, staging validation, and approval from the authorized project owner.
+
+See [docs/DEVELOPER_HANDOVER.md](docs/DEVELOPER_HANDOVER.md) for the detailed architecture and migration instructions.

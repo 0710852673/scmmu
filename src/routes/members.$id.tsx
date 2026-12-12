@@ -15,7 +15,11 @@ export const Route = createFileRoute("/members/$id")({
     meta: [
       { title: `${loaderData?.profile?.full_name ?? "Member"} — SCCMU Portfolio` },
       { name: "description", content: `${loaderData?.profile?.full_name ?? "Member"} · ${loaderData?.profile?.primary_division ?? ""} · SCC Media Unit portfolio.` },
-    ],
+          { property: "og:title", content: `${loaderData?.profile?.full_name ?? "Member"} — SCCMU Portfolio` },
+      { property: "og:description", content: `${loaderData?.profile?.full_name ?? "Member"} · ${loaderData?.profile?.primary_division ?? ""} · SCC Media Unit portfolio.` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+],
   }),
   notFoundComponent: () => <SiteShell><div className="p-16 text-center">Member not found.</div></SiteShell>,
   errorComponent: ({ error }) => <SiteShell><div className="p-16 text-center text-destructive">{(error as Error).message}</div></SiteShell>,

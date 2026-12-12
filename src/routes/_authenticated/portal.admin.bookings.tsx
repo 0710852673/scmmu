@@ -7,8 +7,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { PortalPage, Card, Empty } from "@/components/portal/PortalUI";
 import { Trash2, Send, AlertCircle } from "lucide-react";
 import { notifyBookingStatus, notifyBookingSubmitted } from "@/lib/email.functions";
+import { deletePortalBooking, updatePortalBookingStatus } from "@/lib/bookings/booking.functions";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/bookings")({
+  head: () => ({ meta: [
+    {"title": "Bookings \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Bookings."} ,
+    {"property": "og:title", "content": "Bookings \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Bookings."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
     if (!access.roles.some((r) => ["administrator", "tic", "section_head", "executive_board"].includes(r)) && !hasAnyPermission(access, ["coverage.manage"]))
@@ -18,6 +28,12 @@ export const Route = createFileRoute("/_authenticated/portal/admin/bookings")({
 });
 
 function AdminBookings() {
+  const user = Route.useRouteContext().user;
+  const access = useQuery({
+    queryKey: ["portal-access", user.id],
+    queryFn: () => getPortalAccess(user.id),
+  });
+  const canDelete = access.data?.roles.some((role) => ["administrator", "super_admin"].includes(role)) ?? false;
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -52,10 +68,13 @@ function AdminBookings() {
   }
 
   async function setStatus(id: string, status: "confirmed" | "rejected" | "completed" | "contacted", reason?: string) {
-    const { error } = await supabase.from("bookings").update({ status, ...(reason ? { rejection_reason: reason } : {}) }).eq("id", id);
-    if (error) return toast.error(error.message);
+    try {
+      await updatePortalBookingStatus({ data: { id, status, reason } });
+    } catch (error: any) {
+      return toast.error(error?.message || "Could not update booking");
+    }
     qc.invalidateQueries({ queryKey: ["admin-bookings"] });
-    await runEmail(id, () => notifyBookingStatus({ data: { bookingId: id, status, reason } }), `Marked ${status} · requester notified`);
+    await runEmail(id, () => notifyBookingStatus({ data: { bookingId: id, status } }), `Marked ${status} · portal updated`);
   }
 
   function onReject(id: string) {
@@ -81,8 +100,11 @@ function AdminBookings() {
 
   async function del(id: string) {
     if (!confirm("Delete this booking permanently?")) return;
-    const { error } = await supabase.from("bookings").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    try {
+      await deletePortalBooking({ data: { id } });
+    } catch (error: any) {
+      return toast.error(error?.message || "Could not delete booking");
+    }
     toast.success("Booking deleted");
     qc.invalidateQueries({ queryKey: ["admin-bookings"] });
   }
@@ -101,10 +123,12 @@ function AdminBookings() {
                     className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-md p-1.5 disabled:opacity-40">
                     <Send className="h-3.5 w-3.5" />
                   </button>
-                  <button onClick={() => del(b.id)} aria-label="Delete booking"
-                    className="text-destructive hover:bg-destructive/10 rounded-md p-1.5">
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  {canDelete && (
+                    <button onClick={() => del(b.id)} aria-label="Delete booking"
+                      className="text-destructive hover:bg-destructive/10 rounded-md p-1.5">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
               <h3 className="font-display font-bold text-lg">{b.event_name}</h3>

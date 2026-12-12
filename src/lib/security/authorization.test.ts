@@ -24,12 +24,22 @@ describe("authorization policy", () => {
     expect(isSingleSuperAdminInvariant([{ userId: "legacy-admin", role: "administrator" }])).toBe(false);
   });
 
-  it("restricts AI assistant access to explicitly authorized staff roles", () => {
+  it("allows Nova access to every portal role while preserving action permissions", () => {
     expect(hasPermission(root, "assistant.use")).toBe(true);
     expect(hasPermission(admin, "assistant.use")).toBe(true);
     expect(hasPermission({ userId: "head", role: "head" }, "assistant.use")).toBe(true);
-    expect(hasPermission({ userId: "tic", role: "tic" }, "assistant.use")).toBe(false);
-    expect(hasPermission(member, "assistant.use")).toBe(false);
+    expect(hasPermission({ userId: "tic", role: "tic" }, "assistant.use")).toBe(true);
+    expect(hasPermission({ userId: "tic", role: "tic" }, "incidents.write")).toBe(false);
+    expect(hasPermission(member, "assistant.use")).toBe(true);
+    expect(hasPermission(member, "incidents.write")).toBe(false);
+  });
+
+  it("limits award writes to member writers and contribution review to reviewers", () => {
+    expect(hasPermission(admin, "members.write")).toBe(true);
+    expect(hasPermission({ userId: "head", role: "head" }, "members.write")).toBe(false);
+    expect(hasPermission({ userId: "head", role: "head" }, "content.review")).toBe(true);
+    expect(hasPermission({ userId: "tic", role: "tic" }, "content.review")).toBe(true);
+    expect(hasPermission(member, "content.review")).toBe(false);
   });
 
   it("protects administrator accounts and the single Super Admin account", () => {

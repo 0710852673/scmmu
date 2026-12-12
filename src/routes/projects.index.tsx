@@ -11,7 +11,9 @@ export const Route = createFileRoute("/projects/")({
       { name: "description", content: "Explore published photography, video and live broadcast productions by the Sivali Central College Media Unit." },
       { property: "og:title", content: "SCCMU Projects & Productions" },
       { property: "og:description", content: "Selected work from the student media team at Sivali Central College." },
-    ],
+          { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+],
   }),
   component: Projects,
 });

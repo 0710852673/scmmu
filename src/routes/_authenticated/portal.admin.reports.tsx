@@ -5,6 +5,8 @@ import { PortalPage, Card } from "@/components/portal/PortalUI";
 import { getPortalAccess } from "@/lib/access";
 import { canAccessPortalModule } from "@/lib/portal-modules";
 import { exportPortalReport } from "@/lib/reports/report.functions";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/reports")({
   beforeLoad: async ({ context }) => {
@@ -32,13 +34,42 @@ const REPORTS: Record<string, { label: string; fields: string[] }> = {
 
 function ReportsPage() {
   const [kind, setKind] = useState("members");
-  const [format, setFormat] = useState<"csv" | "json">("csv");
+  const [format, setFormat] = useState<"csv" | "json" | "pdf">("csv");
   const [fields, setFields] = useState<string[]>(REPORTS.members.fields);
   const [message, setMessage] = useState("");
   const exportMutation = useMutation({
-    mutationFn: () => exportPortalReport({ data: { kind, format, fields } }),
+    mutationFn: (request: { kind: string; format: "csv" | "json" | "pdf"; fields: string[] }) =>
+      exportPortalReport({ data: { kind: request.kind, format: request.format === "pdf" ? "json" : request.format, fields: request.fields } }),
     onMutate: () => setMessage(""),
-    onSuccess: (result) => {
+    onSuccess: (result, request) => {
+      if (request.format === "pdf") {
+        const rows = JSON.parse(result.content) as Record<string, unknown>[];
+        const document = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        const reportTitle = REPORTS[request.kind]?.label ?? "SCCMU report";
+        document.setProperties({ title: reportTitle, subject: "SCCMU portal report" });
+        document.setFontSize(15);
+        document.text(reportTitle, 14, 16);
+        document.setFontSize(8);
+        document.text(`Generated ${new Date().toLocaleString()} · ${rows.length} rows`, 14, 22);
+        autoTable(document, {
+          head: [request.fields],
+          body: rows.map((row) => request.fields.map((field) => {
+            const value = row[field];
+            return value === null || value === undefined ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+          })),
+          startY: 27,
+          margin: { left: 14, right: 14 },
+          styles: { fontSize: 7, cellPadding: 2, overflow: "linebreak" },
+          headStyles: { fontStyle: "bold" },
+          didDrawPage: (data) => {
+            document.setFontSize(7);
+            document.text(`SCCMU · Page ${data.pageNumber}`, 14, document.internal.pageSize.getHeight() - 7);
+          },
+        });
+        document.save(`sccmu-${request.kind}-${new Date().toISOString().slice(0, 10)}.pdf`);
+        setMessage(`Exported ${rows.length} rows as PDF.`);
+        return;
+      }
       const blob = new Blob([result.content], { type: result.mimeType });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -64,8 +95,8 @@ function ReportsPage() {
             </select>
           </label>
           <label className="text-xs font-semibold">Format
-            <select value={format} onChange={(e) => setFormat(e.target.value as "csv" | "json")} className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm">
-              <option value="csv">CSV spreadsheet</option><option value="json">JSON data</option>
+            <select value={format} onChange={(e) => setFormat(e.target.value as "csv" | "json" | "pdf")} className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm">
+              <option value="csv">CSV spreadsheet</option><option value="json">JSON data</option><option value="pdf">PDF report</option>
             </select>
           </label>
         </div>
@@ -78,7 +109,7 @@ function ReportsPage() {
           </label>)}
         </div>
         <button type="button" disabled={!fields.length || exportMutation.isPending}
-          onClick={() => exportMutation.mutate()} className="mt-6 h-11 rounded-lg bg-foreground px-5 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-50">
+          onClick={() => exportMutation.mutate({ kind, format, fields })} className="mt-6 h-11 rounded-lg bg-foreground px-5 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-50">
           {exportMutation.isPending ? "Preparing export…" : "Generate export"}
         </button>
         {message && <p role={exportMutation.isError ? "alert" : "status"} className="mt-3 text-sm text-muted-foreground">{message}</p>}

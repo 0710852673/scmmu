@@ -6,6 +6,15 @@ import { PortalPage, Card, SectionTitle } from "@/components/portal/PortalUI";
 import { KeyRound, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/password")({
+  head: () => ({ meta: [
+    {"title": "Change Password \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Change Password."} ,
+    {"property": "og:title", "content": "Change Password \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Change Password."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   component: PasswordPage,
 });
 

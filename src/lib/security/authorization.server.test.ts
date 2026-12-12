@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getPortalAuthorization } from "./authorization.server";
+import { getPortalAuthorization, requireSuperAdmin } from "./authorization.server";
 
 const originalOwnerId = process.env.SCCMU_SUPER_ADMIN_USER_ID;
 
@@ -63,6 +63,16 @@ describe("server authorization resolution", () => {
 
     expect(access.isSuperAdmin).toBe(false);
     expect(access.normalizedRoles).not.toContain("super_admin");
+  });
+
+  it("denies legacy administrators owner-only permission management", async () => {
+    process.env.SCCMU_SUPER_ADMIN_USER_ID = "actual-owner";
+    await expect(requireSuperAdmin(context([{ role: "administrator" }]))).rejects.toThrow();
+  });
+
+  it("allows owner-only permission management only for the configured owner", async () => {
+    process.env.SCCMU_SUPER_ADMIN_USER_ID = "signed-in-user";
+    await expect(requireSuperAdmin(context([{ role: "administrator" }]))).resolves.toBeDefined();
   });
 
   it("accepts only known server permission keys from custom roles", async () => {

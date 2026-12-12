@@ -29,3 +29,30 @@ export function canRestoreRevision(
   return Boolean(actor && actor.isActive !== false &&
     (actor.role === "super_admin" || actor.role === "admin"));
 }
+
+
+const RESTORABLE_CONTENT_FIELDS = [
+  "title", "description", "body", "caption", "image_url", "media_url",
+  "category", "published", "review_status", "review_note", "deleted_at",
+] as const;
+
+/** Restore historical content as a draft; history must never silently republish it. */
+export function buildDraftRestorePatch(
+  entityType: "projects" | "gallery_items" | "announcements",
+  snapshot: Record<string, unknown>,
+  operation: string,
+): Record<string, unknown> {
+  const fields = RESTORABLE_CONTENT_FIELDS.filter((key) =>
+    key !== "published" || entityType !== "announcements",
+  );
+  const patch = Object.fromEntries(
+    Object.entries(snapshot).filter(([key]) => fields.includes(key as (typeof fields)[number])),
+  );
+  if (operation === "delete") patch.deleted_at = null;
+  patch.review_status = "draft";
+  patch.review_note = null;
+  patch.reviewed_by = null;
+  patch.reviewed_at = null;
+  if (entityType !== "announcements") patch.published = false;
+  return patch;
+}

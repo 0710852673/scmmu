@@ -5,6 +5,15 @@ import { getMemberRankings } from "@/lib/rankings.functions";
 import { PortalPage, Empty } from "@/components/portal/PortalUI";
 
 export const Route = createFileRoute("/_authenticated/portal/rankings")({
+  head: () => ({ meta: [
+    {"title": "Rankings \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Rankings."} ,
+    {"property": "og:title", "content": "Rankings \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Rankings."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   component: Rankings,
 });
 

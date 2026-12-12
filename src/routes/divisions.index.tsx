@@ -10,7 +10,9 @@ export const Route = createFileRoute("/divisions/")({
       { name: "description", content: "Seven specialist divisions covering photography, video, streaming, technical, announcing and social media." },
       { property: "og:title", content: "SCCMU Divisions" },
       { property: "og:description", content: "Inside the seven specialist crews that make SCCMU." },
-    ],
+          { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+],
   }),
   component: Divisions,
 });

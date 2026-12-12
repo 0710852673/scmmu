@@ -5,6 +5,15 @@ import { PortalPage, Empty } from "@/components/portal/PortalUI";
 import { Bell, Check, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/notifications")({
+  head: () => ({ meta: [
+    {"title": "Notifications \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Notifications."} ,
+    {"property": "og:title", "content": "Notifications \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Notifications."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   component: Notifications,
 });
 

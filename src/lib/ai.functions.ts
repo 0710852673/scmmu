@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requirePortalPermission } from "@/lib/security/authorization.server";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
+import { isApprovedSccmuStorageImageUrl } from "./ai/approved-image-url";
 
 const CaptionInput = z.object({
   image_url: z.string().url(),
@@ -15,6 +16,9 @@ export const draftGalleryCaption = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => CaptionInput.parse(d))
   .handler(async ({ data, context }) => {
     await requirePortalPermission(context, "assistant.use");
+    if (!isApprovedSccmuStorageImageUrl(data.image_url, process.env.SUPABASE_URL)) {
+      throw new Error("Choose an image stored in the approved SCCMU media library.");
+    }
     const key = process.env.LOVABLE_API_KEY;
     if (!key) return { ok: false, error: "AI not configured" as const };
     const gateway = createLovableAiGatewayProvider(key);

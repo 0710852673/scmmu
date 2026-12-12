@@ -7,6 +7,15 @@ import { toast } from "sonner";
 import { CalendarDays, MapPin, CheckCircle2, XCircle } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/assignments")({
+  head: () => ({ meta: [
+    {"title": "Assignments \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Assignments."} ,
+    {"property": "og:title", "content": "Assignments \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Assignments."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   component: MyAssignments,
 });
 

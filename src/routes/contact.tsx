@@ -8,14 +8,15 @@ import { FacebookIcon, YoutubeIcon, WhatsappIcon, TiktokIcon } from "@/component
 import { supabase } from "@/integrations/supabase/client";
 import { getSiteSettings } from "@/lib/public-data.functions";
 import { notifyContactMessage } from "@/lib/email.functions";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact — Sivali Central College Media Unit" },
-      { name: "description", content: "Reach the SCC Media Unit on WhatsApp, Gmail and our official social channels." },
+      { name: "description", content: "Reach the SCC Media Unit on WhatsApp, email and our official social channels." },
       { property: "og:title", content: "Contact SCC Media Unit" },
-      { property: "og:description", content: "WhatsApp, Gmail and social channels for the Sivali Central College Media Unit." },
+      { property: "og:description", content: "WhatsApp, email and social channels for the Sivali Central College Media Unit." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -83,7 +84,7 @@ function Contact() {
     } catch (e: any) {
       setSending(false);
       setEmailError(e?.message || "Confirmation email failed");
-      toast.error("Message saved, but the confirmation email failed. You can retry.");
+      toast.error("Your message is saved. Please contact us through WhatsApp if the matter is urgent.");
     }
   }
 
@@ -97,14 +98,14 @@ function Contact() {
   return (
     <SiteShell>
       <PageHeader
-        eyebrow="REACH THE UNIT"
-        title="CONTACT."
-        intro={s?.contact_intro ?? "Quickest reply is on WhatsApp. Anything formal — send us a Gmail. We answer within 48 hours."}
+        eyebrow="Reach the unit"
+        title="Contact."
+        intro={s?.contact_intro ?? "For the quickest reply, contact us on WhatsApp. For formal enquiries, email us. We aim to respond within 48 hours."}
       />
-      <section className="mx-auto grid max-w-7xl gap-12 px-6 pb-24 md:grid-cols-2 md:px-8 lg:gap-16">
-        <div className="space-y-4">
+      <section className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-6 py-16 md:grid-cols-2 md:px-8 lg:gap-16">
+        <div className="min-w-0 space-y-4">
           <ContactRow icon={Phone} label="WhatsApp" value={whatsapp} href={whatsappUrl} accent />
-          <ContactRow icon={Mail} label="Gmail" value={gmail} href={`mailto:${gmail}`} />
+          <ContactRow icon={Mail} label="Email" value={gmail} href={`mailto:${gmail}`} />
           <ContactRow icon={MapPin} label="Address" value={address} />
 
           <div className="pt-6">
@@ -120,32 +121,32 @@ function Contact() {
           </div>
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <h2 className="text-2xl font-extrabold uppercase tracking-tight">Send a message</h2>
+        <form onSubmit={onSubmit} className="min-w-0 space-y-4 rounded-lg border border-border bg-card p-5 sm:p-8">
+          <h2 className="text-2xl font-bold">Send a message</h2>
           <p className="-mt-2 mb-4 text-sm text-muted-foreground">We reply within 48 hours.</p>
           <Field name="name" label="Your name" required />
-          <Field name="email" label="Gmail" type="email" required />
+          <Field name="email" label="Email address" type="email" required />
           <Field name="whatsapp" label="WhatsApp" />
           <Field name="subject" label="Subject" />
           <div>
-            <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Message</label>
-            <textarea name="message" required rows={5}
+            <label htmlFor="contact-message" className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Message</label>
+            <textarea id="contact-message" name="message" required rows={5}
               className="w-full rounded-lg border border-border bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
           </div>
-          <button disabled={sending}
-            className="w-full rounded-full brand-gradient py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-50">
+          <Button type="submit" variant="brand" disabled={sending}
+            className="w-full brand-gradient">
             {sending ? "Sending…" : "Send message"}
-          </button>
+          </Button>
           {sent && !emailError && (
-            <div className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-600">
-              <CheckCircle2 className="h-4 w-4" /> Message sent — confirmation Gmail on its way.
+            <div role="status" className="flex items-center justify-center gap-2 text-sm font-semibold text-success">
+              <CheckCircle2 className="h-4 w-4" /> Message saved. We'll be in touch soon.
             </div>
           )}
           {emailError && (
-            <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              <div className="font-semibold">Failed to send the confirmation Gmail.</div>
+            <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <div className="font-semibold">We couldn't confirm the submission.</div>
               <div className="mt-1 text-xs">Your message has been saved. {emailError}</div>
-              <button type="button" onClick={retryEmail} className="mt-2 text-xs font-bold underline">Retry</button>
+              <Button variant="link" type="button" onClick={retryEmail} className="mt-2 px-0 text-xs font-bold">Retry</Button>
             </div>
           )}
         </form>
@@ -159,12 +160,12 @@ function ContactRow({ icon: Icon, label, value, href, accent }: {
 }) {
   const inner = (
     <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
-      <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${accent ? "brand-gradient text-white" : "bg-muted text-foreground"}`}>
+      <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg ${accent ? "brand-gradient text-brand-foreground" : "bg-muted text-foreground"}`}>
         <Icon className="h-5 w-5" />
       </div>
       <div className="min-w-0">
         <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">{label}</div>
-        <div className="mt-0.5 break-words text-base font-semibold leading-snug sm:text-lg">{value}</div>
+        <div className="mt-0.5 [overflow-wrap:anywhere] text-base font-semibold leading-snug sm:text-lg">{value}</div>
       </div>
     </div>
   );
@@ -176,8 +177,8 @@ function ContactRow({ icon: Icon, label, value, href, accent }: {
 function Field({ name, label, type = "text", required }: { name: string; label: string; type?: string; required?: boolean }) {
   return (
     <div>
-      <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{label}</label>
-      <input name={name} type={type} required={required}
+      <label htmlFor={`contact-${name}`} className="mb-2 block text-xs font-semibold text-muted-foreground">{label}</label>
+      <input id={`contact-${name}`} name={name} type={type} required={required}
         className="w-full rounded-lg border border-border bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
     </div>
   );

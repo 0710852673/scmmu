@@ -20,6 +20,15 @@ const KINDS = [
 ] as const;
 
 export const Route = createFileRoute("/_authenticated/portal/contributions")({
+  head: () => ({ meta: [
+    {"title": "Contribution Requests \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Contribution Requests."} ,
+    {"property": "og:title", "content": "Contribution Requests \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Contribution Requests."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   component: ContributionsPage,
 });
 

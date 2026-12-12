@@ -9,6 +9,15 @@ import { Mail, Check, Trash2, Send, AlertCircle } from "lucide-react";
 import { notifyContactMessage } from "@/lib/email.functions";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/messages")({
+  head: () => ({ meta: [
+    {"title": "Messages \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Messages."} ,
+    {"property": "og:title", "content": "Messages \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Messages."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
     if (!access.roles.some((r) => ["administrator", "tic", "section_head", "executive_board"].includes(r)))

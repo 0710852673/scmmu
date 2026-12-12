@@ -14,3 +14,7 @@
 - Keep visual refinements in shared semantic tokens and public/portal UI primitives so legacy modules remain consistent without changing workflow authorization.
 
 - Keep source-only release-letter RPC contracts as a narrow application type extension when generated Cloud types lag; preserve runtime error handling and never edit generated clients or imply a migration was applied.
+
+- Privileged member profile edits use a strict field schema so undeclared columns cannot reach account updates.
+- Ranking reads use the authenticated client so existing row policies remain the privacy boundary.
+- Public booking routing requires verified staff, and general notification email requires administrator authorization, to prevent untrusted assignment and mail dispatch.

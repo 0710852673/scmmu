@@ -5,6 +5,7 @@ import ts from "typescript";
 const source = readFileSync(new URL("../notify.functions.ts", import.meta.url), "utf8")
   .replace(/^import .*;$/gm, "")
   .replace(/await import\("@\/lib\/caller.server"\)/g, "callerModule")
+  .replace(/await import\("@\/lib\/security\/authorization.server"\)/g, "authorizationModule")
   .replace(/await import\("@\/integrations\/supabase\/client.server"\)/g, "({ supabaseAdmin: client })")
   .replace(/await import\("@\/lib\/mail.server"\)/g, "mailModule");
 const compiled = ts.transpileModule(source, {
@@ -21,6 +22,7 @@ function setup(options: {
   readResults?: Record<string, unknown>;
   insertResult?: { error?: { message: string } | null };
   finishResult?: { data?: boolean; error?: { message: string } | null };
+  administrator?: boolean;
 } = {}) {
   const calls: { type: string; table?: string; rows?: unknown[]; name?: string; args?: Record<string, unknown> }[] = [];
   const caller = options.caller ?? { userId: "member-1", staff: false };
@@ -58,6 +60,7 @@ function setup(options: {
   const createServerFn = () => {
     let validator = (value: unknown) => value;
     const chain: any = {
+      middleware() { return chain; },
       inputValidator(fn: (value: any) => any) {
         validator = fn;
         return chain;
@@ -76,8 +79,12 @@ function setup(options: {
     "callerModule",
     "client",
     "mailModule",
+    "requireSupabaseAuth",
+    "authorizationModule",
     compiled,
-  )(exports, createServerFn, triggers, callerModule, client, mailModule);
+  )(exports, createServerFn, triggers, callerModule, client, mailModule, {}, {
+    getPortalAuthorization: async () => ({ isSuperAdmin: false, roles: options.administrator ? ["administrator"] : ["section_head"] }),
+  });
 
   return {
     calls,
@@ -87,6 +94,31 @@ function setup(options: {
 }
 
 describe("content-submission notification authorization", () => {
+  it("keeps staff portal delivery but prevents staff-authored email", async () => {
+    const app = setup({
+      caller: { userId: "staff-1", staff: true },
+      readResults: {
+        notification_rules: { data: [{ conditions: {}, recipient_user_ids: ["member-2"], recipient_roles: [], deliver_portal: true, deliver_email: true }] },
+        profiles: { data: [{ email: "member@example.org", full_name: "Member" }] },
+      },
+    });
+    await expect(app.invoke("dispatchNotification", { trigger: "booking.status_changed", title: "Status" }))
+      .resolves.toMatchObject({ delivered: 1, emails: 0 });
+    expect(app.mailModule.sendMail).not.toHaveBeenCalled();
+  });
+
+  it("preserves administrator-authorized notification email", async () => {
+    const app = setup({
+      caller: { userId: "admin-1", staff: true }, administrator: true,
+      readResults: {
+        notification_rules: { data: [{ conditions: {}, recipient_user_ids: ["member-2"], recipient_roles: [], deliver_portal: false, deliver_email: true }] },
+        profiles: { data: [{ email: "member@example.org", full_name: "Member" }] },
+      },
+    });
+    await expect(app.invoke("dispatchNotification", { trigger: "booking.status_changed", title: "Status" }))
+      .resolves.toMatchObject({ emails: 1 });
+    expect(app.mailModule.sendMail).toHaveBeenCalledOnce();
+  });
   it("rejects the generic content.submitted trigger even for staff", async () => {
     const app = setup({ caller: { userId: "staff-1", staff: true } });
     await expect(app.invoke("dispatchNotification", {

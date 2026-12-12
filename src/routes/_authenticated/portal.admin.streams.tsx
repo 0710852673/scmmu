@@ -5,6 +5,15 @@ import { AdminEditor, useTable, type FieldDef } from "@/components/portal/AdminE
 import { STREAM_STATES } from "@/lib/coverage";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/streams")({
+  head: () => ({ meta: [
+    {"title": "Streams \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Streams."} ,
+    {"property": "og:title", "content": "Streams \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Streams."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id);
     if (!(data ?? []).some((r) => ["administrator", "tic", "section_head", "executive_board"].includes(r.role)))

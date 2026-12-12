@@ -8,6 +8,15 @@ import { PortalPage, Card, SectionTitle, Stat, Empty } from "@/components/portal
 import { exportSectionsPdf } from "@/lib/pdf";
 
 export const Route = createFileRoute("/_authenticated/portal/performance")({
+  head: () => ({ meta: [
+    {"title": "My Performance \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: My Performance."} ,
+    {"property": "og:title", "content": "My Performance \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: My Performance."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   component: MyPerformance,
 });
 

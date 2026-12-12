@@ -9,6 +9,15 @@ import { Check, X, MessageSquare, Inbox } from "lucide-react";
 import { getPortalAccess } from "@/lib/access";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/review-queue")({
+  head: () => ({ meta: [
+    {"title": "Review Queue \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Review Queue."} ,
+    {"property": "og:title", "content": "Review Queue \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Review Queue."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
     if (!access.roles.some((role) => ["administrator", "tic", "executive_board"].includes(role)) && !access.permissions.includes("content.review"))

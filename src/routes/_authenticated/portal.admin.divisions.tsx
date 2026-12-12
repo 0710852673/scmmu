@@ -4,6 +4,15 @@ import { PortalPage } from "@/components/portal/PortalUI";
 import { AdminEditor, useTable, type FieldDef } from "@/components/portal/AdminEditor";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/divisions")({
+  head: () => ({ meta: [
+    {"title": "Division Management \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Division Management."} ,
+    {"property": "og:title", "content": "Division Management \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Division Management."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id);
     if (!(data ?? []).some((r) => r.role === "administrator"))

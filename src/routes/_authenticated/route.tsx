@@ -7,7 +7,7 @@ import {
   Trophy, Megaphone, Users, BookmarkCheck, FolderKanban, Mail, ImagePlus,
   LogOut, Settings, Shield, ChevronRight, Menu, X, CheckSquare, MailPlus, KeyRound,
   Bell, Radio, Briefcase, BadgeCheck, History, Trash2, Activity,
-  Wallet, FileSpreadsheet, ShieldAlert, UsersRound, ChevronDown, Search,
+  Wallet, FileSpreadsheet, ShieldAlert, UsersRound, ChevronDown, Search, Bot,
 } from "lucide-react";
 import { ThemeToggle } from "@/lib/theme";
 import { getSiteSettings } from "@/lib/public-data.functions";
@@ -16,6 +16,8 @@ import { getPortalAccess, hasAnyPermission } from "@/lib/access";
 import { canAccessPortalModule, type PortalModulePath } from "@/lib/portal-modules";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { getPermissionAdminAccess } from "@/lib/security/permissions.functions";
+import { getAssistantWorkspaceAccess } from "@/lib/assistant/assistant.functions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -72,7 +74,7 @@ const HEAD_NAV: NavItem[] = [
   { to: "/portal/admin/bookings", label: "Coverage Bookings", icon: BookmarkCheck },
   { to: "/portal/admin/messages", label: "Messages", icon: Mail },
   { to: "/portal/admin/release-letters", label: "Release Letter Designer", icon: FileText },
-  { to: "/portal/admin/trash", label: "Bin", icon: Trash2 },
+  { to: "/portal/admin/trash", label: "Trash", icon: Trash2 },
   { to: "/portal/announcements", label: "Announcements", icon: Megaphone },
 ];
 
@@ -115,9 +117,8 @@ const ADMIN_NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     { to: "/portal/admin/verification", label: "Verify Contributions", icon: BadgeCheck },
   ] },
   { label: "GOVERNANCE & SYSTEM", items: [
-    { to: "/portal/admin/permissions", label: "Roles & Permissions", icon: Shield },
     { to: "/portal/admin/activity", label: "Activity Log", icon: History },
-    { to: "/portal/admin/trash", label: "Bin", icon: Trash2 },
+    { to: "/portal/admin/trash", label: "Trash", icon: Trash2 },
     { to: "/portal/admin/health", label: "Health & Analytics", icon: Activity },
     { to: "/portal/admin/site", label: "Site Settings", icon: Settings },
     MODULE_NAV[2],
@@ -140,6 +141,18 @@ function PortalLayout() {
   });
   const access = useQuery({ queryKey: ["portal-access", user.id], queryFn: () => getPortalAccess(user.id) });
   const settings = useQuery({ queryKey: ["site-settings"], queryFn: () => getSiteSettings() });
+  const permissionAdminAccess = useQuery({
+    queryKey: ["permission-admin-access", user.id],
+    queryFn: () => getPermissionAdminAccess(),
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
+  const assistantWorkspaceAccess = useQuery({
+    queryKey: ["assistant-workspace-access", user.id],
+    queryFn: () => getAssistantWorkspaceAccess(),
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
 
   const unread = useQuery({
     queryKey: ["notifications-unread", user.id],
@@ -154,7 +167,7 @@ function PortalLayout() {
     refetchInterval: 60_000,
   });
 
-  const isAdmin = roles?.includes("administrator");
+  const isAdmin = roles?.includes("administrator") || permissionAdminAccess.data?.ok === true;
   const isTic = roles?.includes("tic") && !isAdmin;
   const isHead = !isTic && !isAdmin && roles?.some((r) => ["section_head", "executive_board"].includes(r));
   const tier = isAdmin ? "Administrator" : isTic ? "TIC" : isHead ? "Head / Board" : "Member";
@@ -181,7 +194,7 @@ function PortalLayout() {
   const moduleItems = MODULE_NAV.filter((item) => canAccessPortalModule(roles, item.to));
 
   if (isAdmin) {
-    groups.push({ label: "OVERVIEW", items: [MEMBER_NAV[0]] });
+    groups.push({ label: "OVERVIEW", items: [MEMBER_NAV[0], ...(assistantWorkspaceAccess.data?.allowed ? [{ to: "/portal/assistant", label: "AI Coordinator", icon: Bot }] : [])] });
     groups.push({ label: "MY SCCMU", items: MEMBER_NAV.slice(1) });
     ADMIN_NAV_GROUPS.forEach((group) => groups.push({
       ...group,
@@ -192,10 +205,13 @@ function PortalLayout() {
       ),
     }));
   } else if (isTic) {
-    groups.push({ label: "TIC WORKSPACE", items: TIC_NAV, accent: true });
+    groups.push({ label: "OVERVIEW", items: TIC_NAV.slice(0, 3) });
+    groups.push({ label: "OPERATIONS", items: TIC_NAV.slice(3, 9), accent: true });
+    groups.push({ label: "CONTENT & GOVERNANCE", items: TIC_NAV.slice(9), accent: true });
   } else if (isHead) {
     groups.push({ label: "MY SCCMU", items: MEMBER_NAV });
-    groups.push({ label: "HEAD / BOARD", items: HEAD_NAV, accent: true });
+    groups.push({ label: "TEAM OPERATIONS", items: HEAD_NAV.slice(0, 7), accent: true });
+    groups.push({ label: "CONTENT & GOVERNANCE", items: HEAD_NAV.slice(7), accent: true });
   } else {
     groups.push({ label: "MY SCCMU", items: MEMBER_NAV });
   }
@@ -203,6 +219,9 @@ function PortalLayout() {
   if (!isAdmin && moduleItems.length) groups.push({ label: "MANAGEMENT", items: moduleItems, accent: true });
 
   const customItems: NavItem[] = [];
+  if (permissionAdminAccess.data?.ok) {
+    customItems.push({ to: "/portal/admin/permissions", label: "Roles & Permissions", icon: Shield });
+  }
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["gallery.create", "gallery.edit", "gallery.publish", "gallery.delete"])) customItems.push({ to: "/portal/admin/gallery", label: "Gallery workspace", icon: ImagePlus });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["projects.create", "projects.edit", "projects.publish", "projects.delete"])) customItems.push({ to: "/portal/admin/projects", label: "Projects workspace", icon: FolderKanban });
   if (hasAnyPermission(access.data ?? { roles: [], permissions: [] }, ["announcements.create", "announcements.publish"])) customItems.push({ to: "/portal/announcements", label: "Announcements workspace", icon: Megaphone });
@@ -284,12 +303,13 @@ function PortalLayout() {
   );
 
   return (
-    <div className="portal-app-shell min-h-screen md:grid md:grid-cols-[288px_1fr]">
-      <header className="portal-mobile-header md:hidden sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b px-4 py-3">
+    <div className="portal-app-shell min-h-screen lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
+      <header className="portal-mobile-header sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2 border-b px-3 py-2.5 sm:px-4 sm:py-3 lg:hidden">
         <Link to="/" className="flex items-center gap-2">
           <LogoMark size={26} />
           <span className="font-display text-sm font-extrabold tracking-tight">SCCMU PORTAL</span>
         </Link>
+        <ThemeToggle />
         <Link to="/portal/notifications" aria-label="Notifications" className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border">
           <Bell className="h-4 w-4" />
           {(unread.data ?? 0) > 0 && (
@@ -301,7 +321,7 @@ function PortalLayout() {
         </Button>
       </header>
 
-      <div className="hidden md:block sticky top-0 h-screen">{sidebar}</div>
+      <div className="sticky top-0 hidden h-screen lg:block">{sidebar}</div>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-[min(336px,100vw)] max-w-none p-0 pr-12">
@@ -310,8 +330,18 @@ function PortalLayout() {
         </SheetContent>
       </Sheet>
 
-      <main className="overflow-x-hidden min-w-0">
+      <main className="relative overflow-x-hidden min-w-0">
         <Outlet />
+        {assistantWorkspaceAccess.data?.allowed && loc.pathname !== "/portal/assistant" && (
+          <Link
+            to="/portal/assistant"
+            aria-label="Open AI Coordinator"
+            className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/95 px-4 py-2.5 text-xs font-semibold text-foreground shadow-lg shadow-black/10 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:right-6"
+          >
+            <Bot className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">AI Coordinator</span>
+          </Link>
+        )}
       </main>
     </div>
   );

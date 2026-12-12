@@ -9,7 +9,11 @@ export const Route = createFileRoute("/recap/$year")({
     meta: [
       { title: `SCCMU ${params.year} — Recap` },
       { name: "description", content: `A visual recap of Sivali Central College Media Unit's ${params.year}.` },
-    ],
+          { property: "og:title", content: `SCCMU ${params.year} — Recap` },
+      { property: "og:description", content: `A visual recap of Sivali Central College Media Unit's ${params.year}.` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+],
   }),
   errorComponent: ({ error }) => <SiteShell><div className="p-16 text-center text-destructive">{(error as Error).message}</div></SiteShell>,
   component: Recap,

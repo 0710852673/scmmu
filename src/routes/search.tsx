@@ -14,7 +14,11 @@ export const Route = createFileRoute("/search")({
   head: () => ({ meta: [
     { title: "Search — SCCMU" },
     { name: "description", content: "Search photos, projects, announcements and events across SCC Media Unit." },
-  ] }),
+        { property: "og:title", content: "Search — SCCMU" },
+      { property: "og:description", content: "Search photos, projects, announcements and events across SCC Media Unit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+] }),
   component: SearchPage,
 });
 
@@ -45,6 +49,7 @@ function SearchPage() {
           <SearchIcon className="h-5 w-5 text-muted-foreground shrink-0" />
           <input
             autoFocus
+            aria-label="Search published SCCMU content"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Try “sports meet”, “drama”, “photography”…"

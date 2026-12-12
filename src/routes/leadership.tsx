@@ -25,9 +25,13 @@ const getAllMembers = createServerFn({ method: "GET" }).handler(async () => {
 export const Route = createFileRoute("/leadership")({
   head: () => ({
     meta: [
-      { title: "MEMBERS — SCCMU" },
+      { title: "Members — SCCMU" },
       { name: "description", content: "Board, leadership and members of the Sivali Central College Media Unit." },
-    ],
+          { property: "og:title", content: "Members — SCCMU" },
+      { property: "og:description", content: "Board, leadership and members of the Sivali Central College Media Unit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+],
   }),
   component: Leadership,
 });
@@ -52,7 +56,7 @@ function Leadership() {
 
   return (
     <SiteShell>
-      <PageHeader eyebrow="THE UNIT" title="MEMBERS."
+      <PageHeader eyebrow="THE UNIT" title="Members."
         intro={settings.data?.leadership_intro ?? "Teachers in charge, executive board, section heads, and every active member."} />
 
       <div className="mx-auto max-w-7xl px-6 py-16 md:px-8 space-y-16">

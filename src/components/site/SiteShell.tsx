@@ -14,25 +14,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHeader({
-  eyebrow,
-  title,
-  intro,
-}: {
-  eyebrow?: string;
-  title: string;
-  intro?: string;
-}) {
+export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: string }) {
   return (
-    <section className="site-page-heading relative overflow-hidden border-b border-border bg-surface">
-      <div className="relative mx-auto max-w-7xl px-6 py-14 md:px-8 md:py-20">
-        {eyebrow ? (
-          <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand">{eyebrow}</span>
-        ) : null}
-        <h1 className="mt-4 text-4xl font-extrabold leading-tight md:text-6xl">{title}</h1>
-        {intro ? (
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">{intro}</p>
-        ) : null}
+    <section className="site-page-heading border-b border-border">
+      <div className="relative mx-auto max-w-[88rem] px-8 py-16 md:px-12 md:py-20 lg:px-16">
+        {eyebrow ? <span className="site-eyebrow">{eyebrow}</span> : null}
+        <h1 className="mt-5 font-display text-5xl font-bold leading-[1.02] tracking-[-.05em] md:text-6xl">{title}</h1>
+        {intro ? <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground">{intro}</p> : null}
       </div>
     </section>
   );

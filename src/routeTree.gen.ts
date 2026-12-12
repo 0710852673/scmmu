@@ -31,6 +31,7 @@ import { Route as RecapYearRouteImport } from './routes/recap.$year'
 import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal.index'
 import { Route as AuthenticatedPortalAnnouncementsRouteImport } from './routes/_authenticated/portal.announcements'
 import { Route as AuthenticatedPortalAssignmentsRouteImport } from './routes/_authenticated/portal.assignments'
+import { Route as AuthenticatedPortalAssistantRouteImport } from './routes/_authenticated/portal.assistant'
 import { Route as AuthenticatedPortalAttendanceRouteImport } from './routes/_authenticated/portal.attendance'
 import { Route as AuthenticatedPortalContributionsRouteImport } from './routes/_authenticated/portal.contributions'
 import { Route as AuthenticatedPortalEventsRouteImport } from './routes/_authenticated/portal.events'
@@ -179,6 +180,12 @@ const AuthenticatedPortalAssignmentsRoute =
   AuthenticatedPortalAssignmentsRouteImport.update({
     id: '/portal/assignments',
     path: '/portal/assignments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPortalAssistantRoute =
+  AuthenticatedPortalAssistantRouteImport.update({
+    id: '/portal/assistant',
+    path: '/portal/assistant',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPortalAttendanceRoute =
@@ -425,6 +432,7 @@ export interface FileRoutesByFullPath {
   '/projects/': typeof ProjectsIndexRoute
   '/portal/announcements': typeof AuthenticatedPortalAnnouncementsRoute
   '/portal/assignments': typeof AuthenticatedPortalAssignmentsRoute
+  '/portal/assistant': typeof AuthenticatedPortalAssistantRoute
   '/portal/attendance': typeof AuthenticatedPortalAttendanceRoute
   '/portal/contributions': typeof AuthenticatedPortalContributionsRoute
   '/portal/events': typeof AuthenticatedPortalEventsRoute
@@ -485,6 +493,7 @@ export interface FileRoutesByTo {
   '/projects': typeof ProjectsIndexRoute
   '/portal/announcements': typeof AuthenticatedPortalAnnouncementsRoute
   '/portal/assignments': typeof AuthenticatedPortalAssignmentsRoute
+  '/portal/assistant': typeof AuthenticatedPortalAssistantRoute
   '/portal/attendance': typeof AuthenticatedPortalAttendanceRoute
   '/portal/contributions': typeof AuthenticatedPortalContributionsRoute
   '/portal/events': typeof AuthenticatedPortalEventsRoute
@@ -547,6 +556,7 @@ export interface FileRoutesById {
   '/projects/': typeof ProjectsIndexRoute
   '/_authenticated/portal/announcements': typeof AuthenticatedPortalAnnouncementsRoute
   '/_authenticated/portal/assignments': typeof AuthenticatedPortalAssignmentsRoute
+  '/_authenticated/portal/assistant': typeof AuthenticatedPortalAssistantRoute
   '/_authenticated/portal/attendance': typeof AuthenticatedPortalAttendanceRoute
   '/_authenticated/portal/contributions': typeof AuthenticatedPortalContributionsRoute
   '/_authenticated/portal/events': typeof AuthenticatedPortalEventsRoute
@@ -609,6 +619,7 @@ export interface FileRouteTypes {
     | '/projects/'
     | '/portal/announcements'
     | '/portal/assignments'
+    | '/portal/assistant'
     | '/portal/attendance'
     | '/portal/contributions'
     | '/portal/events'
@@ -669,6 +680,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/portal/announcements'
     | '/portal/assignments'
+    | '/portal/assistant'
     | '/portal/attendance'
     | '/portal/contributions'
     | '/portal/events'
@@ -730,6 +742,7 @@ export interface FileRouteTypes {
     | '/projects/'
     | '/_authenticated/portal/announcements'
     | '/_authenticated/portal/assignments'
+    | '/_authenticated/portal/assistant'
     | '/_authenticated/portal/attendance'
     | '/_authenticated/portal/contributions'
     | '/_authenticated/portal/events'
@@ -946,6 +959,13 @@ declare module '@tanstack/react-router' {
       path: '/portal/assignments'
       fullPath: '/portal/assignments'
       preLoaderRoute: typeof AuthenticatedPortalAssignmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/portal/assistant': {
+      id: '/_authenticated/portal/assistant'
+      path: '/portal/assistant'
+      fullPath: '/portal/assistant'
+      preLoaderRoute: typeof AuthenticatedPortalAssistantRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/portal/attendance': {
@@ -1213,6 +1233,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedPortalAnnouncementsRoute: typeof AuthenticatedPortalAnnouncementsRoute
   AuthenticatedPortalAssignmentsRoute: typeof AuthenticatedPortalAssignmentsRoute
+  AuthenticatedPortalAssistantRoute: typeof AuthenticatedPortalAssistantRoute
   AuthenticatedPortalAttendanceRoute: typeof AuthenticatedPortalAttendanceRoute
   AuthenticatedPortalContributionsRoute: typeof AuthenticatedPortalContributionsRoute
   AuthenticatedPortalEventsRoute: typeof AuthenticatedPortalEventsRoute
@@ -1256,6 +1277,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortalAnnouncementsRoute: AuthenticatedPortalAnnouncementsRoute,
   AuthenticatedPortalAssignmentsRoute: AuthenticatedPortalAssignmentsRoute,
+  AuthenticatedPortalAssistantRoute: AuthenticatedPortalAssistantRoute,
   AuthenticatedPortalAttendanceRoute: AuthenticatedPortalAttendanceRoute,
   AuthenticatedPortalContributionsRoute: AuthenticatedPortalContributionsRoute,
   AuthenticatedPortalEventsRoute: AuthenticatedPortalEventsRoute,

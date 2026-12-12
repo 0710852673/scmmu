@@ -15,6 +15,15 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/coverage")({
+  head: () => ({ meta: [
+    {"title": "Coverage \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Coverage."} ,
+    {"property": "og:title", "content": "Coverage \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Coverage."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id);
     if (!(data ?? []).some((r) => ["administrator", "tic", "section_head", "executive_board"].includes(r.role)))
@@ -113,7 +122,7 @@ function CoverageOps() {
     toast.success(`Moved to ${STAGE_LABEL[to] ?? to}`);
     if (CLIENT_EMAIL_STAGES.includes(to) && b.email) {
       try {
-        await notifyBookingStatus({ data: { bookingId: b.id, status: to, reason: extra?.reason } });
+        await notifyBookingStatus({ data: { bookingId: b.id, status: to } });
         toast.success("Client notified by email");
       } catch {
         toast.error("Stage saved, but the client email failed to send");

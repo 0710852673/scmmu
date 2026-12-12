@@ -4,13 +4,22 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PortalPage } from "@/components/portal/PortalUI";
 import { PERMISSION_GROUPS, PERMISSION_LABEL } from "@/lib/permissions";
-import { savePermissionRole, deletePermissionRole, assignPermissionRole, unassignPermissionRole } from "@/lib/security/permissions.functions";
+import { getPermissionAdminAccess, savePermissionRole, deletePermissionRole, assignPermissionRole, unassignPermissionRole } from "@/lib/security/permissions.functions";
 import { Plus, Save, Trash2, ShieldCheck, UserPlus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/permissions")({
-  beforeLoad: async ({ context }) => {
-    const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id);
-    if (!(data ?? []).some((r) => r.role === "administrator")) throw redirect({ to: "/portal" });
+  head: () => ({ meta: [
+    {"title": "Permissions \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Permissions."} ,
+    {"property": "og:title", "content": "Permissions \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Permissions."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
+  beforeLoad: async () => {
+    const access = await getPermissionAdminAccess();
+    if (!access.ok) throw redirect({ to: "/portal" });
   },
   component: PermissionsPage,
 });

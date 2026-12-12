@@ -7,6 +7,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { PortalPage, Card } from "@/components/portal/PortalUI";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/email-templates")({
+  head: () => ({ meta: [
+    {"title": "Email Templates \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Email Templates."} ,
+    {"property": "og:title", "content": "Email Templates \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Email Templates."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const access = await getPortalAccess(context.user.id);
     if (!access.roles.some((r) => ["administrator", "tic", "section_head", "executive_board"].includes(r)))

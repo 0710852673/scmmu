@@ -4,19 +4,18 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const ELITE = ["administrator", "tic", "section_head", "executive_board"];
 
 /**
- * Member-only leaderboard. Runs server-side so the browser never needs to read
- * every profile row or enumerate the full role table — it returns only
- * ranking-safe fields (name, photo, division, points).
+ * Reads as the authenticated caller: members see only rows allowed by their
+ * existing policies, while staff retain their authorized leaderboard access.
  */
 export const getMemberRankings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  .handler(async ({ context }) => {
     const [profiles, points, roles] = await Promise.all([
-      supabaseAdmin.from("profiles").select("id,full_name,photo_url,primary_division"),
-      supabaseAdmin.from("points_log").select("user_id,points"),
-      supabaseAdmin.from("user_roles").select("user_id,role"),
+      context.supabase.from("profiles").select("id,full_name,photo_url,primary_division"),
+      context.supabase.from("points_log").select("user_id,points"),
+      context.supabase.from("user_roles").select("user_id,role"),
     ]);
+    if (profiles.error || points.error || roles.error) throw new Error("Could not load authorized rankings.");
 
     const elite = new Set(
       (roles.data ?? []).filter((r) => ELITE.includes(r.role as string)).map((r) => r.user_id),

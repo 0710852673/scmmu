@@ -1,12 +1,22 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PortalPage, Card, SectionTitle } from "@/components/portal/PortalUI";
 import { Save } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/portal/admin/site")({
+  head: () => ({ meta: [
+    {"title": "Site Settings \u00b7 SCCMU Portal"} ,
+    {"name": "description", "content": "SCCMU portal: Site Settings."} ,
+    {"property": "og:title", "content": "Site Settings \u00b7 SCCMU Portal"} ,
+    {"property": "og:description", "content": "SCCMU portal: Site Settings."} ,
+    {"property": "og:type", "content": "website"} ,
+    {"name": "twitter:card", "content": "summary"} ,
+  ] }),
+
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id);
     if (!(data ?? []).some((r) => r.role === "administrator")) throw redirect({ to: "/portal" });
@@ -19,38 +29,55 @@ const inputCls =
 const labelCls = "text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground";
 
 function AdminSite() {
+  const queryClient = useQueryClient();
   const settings = useQuery({
     queryKey: ["admin-site-settings"],
-    queryFn: async () => (await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle()).data,
+    queryFn: async () => { const { data, error } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle(); if (error) throw error; return data; },
   });
   const stats = useQuery({
     queryKey: ["admin-site-stats"],
-    queryFn: async () => (await supabase.from("site_stats").select("*").eq("id", 1).maybeSingle()).data,
+    queryFn: async () => { const { data, error } = await supabase.from("site_stats").select("*").eq("id", 1).maybeSingle(); if (error) throw error; return data; },
   });
 
   const [s, setS] = useState<Record<string, any>>({});
   const [st, setSt] = useState<Record<string, any>>({});
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => { if (settings.data) setS(settings.data); }, [settings.data]);
   useEffect(() => { if (stats.data) setSt(stats.data); }, [stats.data]);
 
   async function save() {
+    if (savingRef.current || !settings.data || !stats.data) return;
+    savingRef.current = true;
     setSaving(true);
+    setSaveError(null);
+    try {
     const payload: Record<string, any> = { ...s, id: 1 };
     for (const key of ["about_timeline", "about_milestones"]) {
       if (typeof payload[key] === "string") {
         try { payload[key] = JSON.parse(payload[key] as string); }
-        catch { setSaving(false); return toast.error(`${key.replace("_", " ")} is not valid JSON.`); }
+        catch { throw new Error(`${key.replaceAll("_", " ")} is not valid JSON.`); }
       }
     }
     const [a, b] = await Promise.all([
-      supabase.from("site_settings").upsert(payload as any),
-      supabase.from("site_stats").upsert({ ...st, id: 1 } as any),
+      supabase.from("site_settings").upsert(payload as any).select("id").single(),
+      supabase.from("site_stats").upsert({ ...st, id: 1 } as any).select("id").single(),
     ]);
-    setSaving(false);
-    if (a.error || b.error) return toast.error((a.error ?? b.error)!.message);
+    const error = a.error ?? b.error;
+    if (error) throw new Error(`Some changes may have saved. ${error.message}`);
+    if (a.data?.id !== 1 || b.data?.id !== 1) throw new Error("The saved settings could not be confirmed. Reload before retrying.");
+    await Promise.all(["admin-site-settings", "admin-site-stats", "site-settings", "site-stats"].map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
     toast.success("Site updated.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Changes could not be saved. Please try again.";
+      setSaveError(message);
+      toast.error(message);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
   const T = (k: string, label: string, ph?: string) => (
@@ -76,15 +103,17 @@ function AdminSite() {
   return (
     <PortalPage
       eyebrow="ADMINISTRATOR"
-      title="SITE SETTINGS"
+      title="Site settings"
       action={
-        <button onClick={save} disabled={saving}
-          className="inline-flex items-center gap-2 rounded-full brand-gradient px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+        <Button variant="brand" onClick={save} disabled={saving || !settings.data || !stats.data}
+          className="brand-gradient">
           <Save className="h-4 w-4" /> {saving ? "Saving…" : "Save changes"}
-        </button>
+        </Button>
       }
     >
-      <div className="max-w-4xl space-y-8">
+      <div className="max-w-4xl space-y-8" aria-busy={settings.isLoading || stats.isLoading || saving}>
+        {settings.isLoading || stats.isLoading ? <p role="status" className="text-sm text-muted-foreground">Loading site settings…</p> : settings.isError || stats.isError || !settings.data || !stats.data ? <div role="alert" className="text-sm text-destructive">Site settings could not be loaded. <Button variant="link" onClick={() => { void settings.refetch(); void stats.refetch(); }}>Try again</Button></div> : null}
+        {saveError && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">{saveError}</p>}
         <Card>
           <SectionTitle sub="The first thing visitors read on the homepage.">Hero</SectionTitle>
           <div className="grid gap-4 sm:grid-cols-2">
