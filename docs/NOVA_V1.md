@@ -6,7 +6,7 @@ Nova is the SCCMU portal's AI assistant. It is designed to work with the existin
 
 - **Assistant:** answers SCCMU procedure and portal questions using built-in operating principles and permission-filtered portal context.
 - **Coordinator:** reviews verified, permission-scoped portal information, identifies priorities and gaps, and prepares practical next steps. Administrators can generate the daily operations briefing.
-- **Operator:** prepares plans and drafts, and exposes a small set of real portal actions in a separate operator console. Current actions are booking status updates, incident creation and incident status updates.
+- **Operator:** prepares plans and drafts, and exposes a small set of real portal actions in a separate operator console. Current actions are booking status updates, incident creation and incident status updates, and contribution review decisions (approve, reject or reopen).
 
 ## Operator execution boundary
 
@@ -15,6 +15,7 @@ Operator actions are not executed by interpreting free-form AI text. The user se
 Current action permissions:
 - Booking status update: `coverage.manage`.
 - Create or update an incident: `incidents.write`.
+- Review a contribution: `content.review`; the member receives an in-portal notification and the action is audited.
 
 The Operator does not currently send external messages, assign members, alter permissions, approve content, delete records, or perform arbitrary database operations. Those workflows must be added individually with the same validation, permission, confirmation and audit requirements.
 
