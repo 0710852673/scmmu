@@ -18,6 +18,7 @@ const AssistantInput = z.object({
   prompt: z.string().trim().min(1).max(2000),
   topic: z.enum(["procedures", "upcoming_events", "pending_content", "coverage_overview", "open_incidents", "leadership_status"]).default("procedures"),
   mode: z.enum(["assistant", "coordinator", "operator"]).default("assistant"),
+  history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) })).max(8).default([]),
 });
 
 type LeadershipTermRow = {
