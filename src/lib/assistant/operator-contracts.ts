@@ -19,6 +19,13 @@ export const NovaOperatorActionSchema = z.discriminatedUnion("type", [
     confirmed: z.literal(true),
   }),
   z.object({
+    type: z.literal("contribution_review"),
+    id: z.string().uuid(),
+    status: z.enum(["approved", "rejected", "pending"]),
+    review_note: z.string().max(500).optional(),
+    confirmed: z.literal(true),
+  }),
+  z.object({
     type: z.literal("incident_status"),
     id: z.string().uuid(),
     status: z.enum(INCIDENT_STATUSES),
