@@ -11,8 +11,9 @@ import { hasPermission } from "@/lib/security/authorization";
 import { recordActivity } from "@/lib/audit.server";
 import { authorizeAssistantRequest, buildAssistantSystemBoundary } from "./coordination-contracts";
 import { createLovableAiGatewayProvider } from "../ai-gateway.server";
-import { createSafeIncident, INCIDENT_SEVERITIES, INCIDENT_STATUSES } from "../incident/contracts";
-import { BOOKING_STATUSES, validateBookingId, validateBookingStatusInput } from "../bookings/booking-validation";
+import { createSafeIncident } from "../incident/contracts";
+import { validateBookingId, validateBookingStatusInput } from "../bookings/booking-validation";
+import { NovaOperatorActionSchema } from "./operator-contracts";
 
 const AssistantInput = z.object({
   prompt: z.string().trim().min(1).max(2000),
@@ -355,29 +356,6 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
   });
 
 
-const NovaOperatorAction = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("booking_status"),
-    id: z.string().uuid(),
-    status: z.enum(BOOKING_STATUSES),
-    reason: z.string().max(500).optional(),
-    confirmed: z.literal(true),
-  }),
-  z.object({
-    type: z.literal("incident_create"),
-    title: z.string().trim().min(3).max(160),
-    description: z.string().max(1000).default(""),
-    severity: z.enum(INCIDENT_SEVERITIES),
-    confirmed: z.literal(true),
-  }),
-  z.object({
-    type: z.literal("incident_status"),
-    id: z.string().uuid(),
-    status: z.enum(INCIDENT_STATUSES),
-    confirmed: z.literal(true),
-  }),
-]);
-
 /** Return only action targets the signed-in user is permitted to operate. */
 export const getNovaOperatorOptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -407,7 +385,7 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
 /** Execute only a narrow, explicitly confirmed action; permissions are rechecked server-side. */
 export const executeNovaOperatorAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => NovaOperatorAction.parse(input))
+  .inputValidator((input: unknown) => NovaOperatorActionSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
