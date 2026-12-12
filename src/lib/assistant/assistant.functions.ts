@@ -382,12 +382,18 @@ export const generateSccmuDailyBriefing = createServerFn({ method: "POST" })
 export const getNovaOperatorOptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const access = await getPortalAuthorization(context);
+    const access = await requirePortalPermission(context, "assistant.use");
+    const isUnitAdmin = access.isSuperAdmin || access.normalizedRoles.includes("admin");
     const can = (permission: "coverage.manage" | "incidents.read" | "incidents.write" | "content.review") =>
       access.normalizedRoles.some((role) => hasPermission({ userId: context.userId, role }, permission)) ||
       access.customPermissions.includes(permission);
+    // Unit-wide operational queues are restricted to administrators or users
+    // explicitly granted the corresponding custom permission. Heads retain
+    // only their own assigned booking targets; members receive no targets.
+    const canReadIncidents = can("incidents.read") && (isUnitAdmin || access.customPermissions.includes("incidents.read"));
+    const canReviewContributions = can("content.review") && (isUnitAdmin || access.customPermissions.includes("content.review"));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const incidentsPromise = can("incidents.read")
+    const incidentsPromise = canReadIncidents
       ? (supabaseAdmin as any).from("operational_incidents").select("id,title,severity,status,created_at").in("status", ["open", "acknowledged"]).order("created_at", { ascending: false }).limit(50)
       : Promise.resolve({ data: [], error: null });
     let bookingRows: any[] = [];
@@ -412,7 +418,7 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
     }
     const [incidents, contributions] = await Promise.all([
       incidentsPromise,
-      can("content.review")
+      canReviewContributions
         ? supabaseAdmin.from("contributions").select("id,user_id,kind,status,created_at,division").order("created_at", { ascending: false }).limit(50)
         : Promise.resolve({ data: [], error: null }),
     ]);
@@ -425,8 +431,8 @@ export const getNovaOperatorOptions = createServerFn({ method: "GET" })
     const memberNames = new Map((profiles.data ?? []).map((profile: any) => [profile.id, profile.full_name ?? "Member"]));
     return {
       canManageBookings: can("coverage.manage"),
-      canWriteIncidents: can("incidents.write"),
-      canReviewContributions: can("content.review"),
+      canWriteIncidents: can("incidents.write") && canReadIncidents,
+      canReviewContributions,
       bookings: bookingRows,
       incidents: incidents.data ?? [],
       contributions: (contributions.data ?? []).map((item: any) => ({
