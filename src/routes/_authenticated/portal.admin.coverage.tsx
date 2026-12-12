@@ -122,7 +122,7 @@ function CoverageOps() {
     toast.success(`Moved to ${STAGE_LABEL[to] ?? to}`);
     if (CLIENT_EMAIL_STAGES.includes(to) && b.email) {
       try {
-        await notifyBookingStatus({ data: { bookingId: b.id, status: to, reason: extra?.reason } });
+        await notifyBookingStatus({ data: { bookingId: b.id, status: to } });
         toast.success("Client notified by email");
       } catch {
         toast.error("Stage saved, but the client email failed to send");
