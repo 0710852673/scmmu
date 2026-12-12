@@ -29,12 +29,12 @@ export function SiteHeader() {
   return (
     <header className={`site-header sticky top-0 z-50 w-full ${scrolled ? "is-scrolled" : ""}`}>
       <a href="#site-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-3">Skip to content</a>
-      <div className="mx-auto grid max-w-[88rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 md:px-8 xl:flex lg:justify-between">
+      <div className="mx-auto grid max-w-[88rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 md:px-8 lg:flex lg:justify-between">
         <Link to="/" className="flex min-w-0 items-center" aria-label="SCCMU home">
           <LogoWordmark />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 xl:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex">
           {nav.map((item) => (
             <Link key={item.to} to={item.to} className="site-nav-link px-3 py-2.5" activeProps={{ className: "site-nav-link is-active px-3 py-2.5" }}>
               {item.label}
@@ -43,16 +43,16 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Link to="/search" aria-label="Search the website" className="hidden h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground xl:inline-flex">
+          <Link to="/search" aria-label="Search the website" className="hidden h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex">
             <Search className="h-4 w-4" />
           </Link>
-          <Link to="/auth" className="hidden min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted xl:inline-flex">
+          <Link to="/auth" className="hidden min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted lg:inline-flex">
             Member sign in
           </Link>
-          <Link to="/book" className="hidden min-h-11 items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90 xl:inline-flex">
+          <Link to="/book" className="hidden min-h-11 items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90 lg:inline-flex">
             Book coverage <ArrowUpRight className="h-4 w-4" />
           </Link>
-          <Button variant="ghost" size="icon" type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} className="xl:hidden">
+          <Button variant="ghost" size="icon" type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} className="lg:hidden">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
