@@ -44,7 +44,17 @@ function AssistantPage() {
   const [answerAsOf, setAnswerAsOf] = useState<string | null>(null);
   const [briefing, setBriefing] = useState("");
   const [briefingDate, setBriefingDate] = useState("");
-  const [briefingCounts, setBriefingCounts] = useState<Record<string, number> | null>(null);\n  const [operatorAction, setOperatorAction] = useState<"booking_status" | "incident_create" | "incident_status">("booking_status");\n  const [bookingId, setBookingId] = useState("");\n  const [bookingStatus, setBookingStatus] = useState<"contacted" | "confirmed" | "completed" | "rejected">("confirmed");\n  const [rejectionReason, setRejectionReason] = useState("");\n  const [incidentId, setIncidentId] = useState("");\n  const [incidentStatus, setIncidentStatus] = useState<"open" | "acknowledged" | "resolved">("acknowledged");\n  const [incidentTitle, setIncidentTitle] = useState("");\n  const [incidentDescription, setIncidentDescription] = useState("");\n  const [incidentSeverity, setIncidentSeverity] = useState<"low" | "medium" | "high" | "critical">("medium");\n  const operatorOptions = useQuery({ queryKey: ["nova-operator-options"], queryFn: () => getNovaOperatorOptions(), enabled: mode === "operator" });
+  const [briefingCounts, setBriefingCounts] = useState<Record<string, number> | null>(null);
+  const [operatorAction, setOperatorAction] = useState<"booking_status" | "incident_create" | "incident_status">("booking_status");
+  const [bookingId, setBookingId] = useState("");
+  const [bookingStatus, setBookingStatus] = useState<"contacted" | "confirmed" | "completed" | "rejected">("confirmed");
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [incidentId, setIncidentId] = useState("");
+  const [incidentStatus, setIncidentStatus] = useState<"open" | "acknowledged" | "resolved">("acknowledged");
+  const [incidentTitle, setIncidentTitle] = useState("");
+  const [incidentDescription, setIncidentDescription] = useState("");
+  const [incidentSeverity, setIncidentSeverity] = useState<"low" | "medium" | "high" | "critical">("medium");
+  const operatorOptions = useQuery({ queryKey: ["nova-operator-options"], queryFn: () => getNovaOperatorOptions(), enabled: mode === "operator" });
   const { assistantAccess } = Route.useRouteContext();
   const roles = assistantAccess.roles;
   const isAdministrator = roles.includes("administrator") || assistantAccess.isSuperAdmin;
