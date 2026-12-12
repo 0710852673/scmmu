@@ -101,7 +101,7 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
 
     if (data.topic === "upcoming_events") {
       if (!allowedTopics.includes("upcoming events")) throw new Error("FORBIDDEN");
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
       const { data: events, error } = await supabaseAdmin.from("events")
         .select("name,event_date,location,category")
         .gte("event_date", today).order("event_date", { ascending: true }).limit(20);
