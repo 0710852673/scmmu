@@ -97,12 +97,15 @@ export const askSccmuAssistant = createServerFn({ method: "POST" })
           : role === "head"
             ? "Use the Head's supplied name or title when available; otherwise remain neutral."
             : "Use the Member's first name only when it is supplied in the verified context; otherwise remain neutral.";
+    const can = (permission: "content.review" | "coverage.manage" | "incidents.read" | "board.read") =>
+      access.normalizedRoles.some((assignedRole) => hasPermission({ userId: context.userId, role: assignedRole }, permission)) ||
+      access.customPermissions.includes(permission);
     const allowedTopics = [
       ...ROLE_TOPICS[role],
-      ...(access.customPermissions.includes("content.review") ? ["content review"] : []),
-      ...(access.customPermissions.includes("coverage.manage") ? ["coverage overview"] : []),
-      ...(access.customPermissions.includes("incidents.read") ? ["open incidents"] : []),
-      ...(access.customPermissions.includes("board.read") ? ["leadership status"] : []),
+      ...(can("content.review") ? ["content review"] : []),
+      ...(can("coverage.manage") ? ["coverage overview"] : []),
+      ...(can("incidents.read") ? ["open incidents"] : []),
+      ...(can("board.read") ? ["leadership status"] : []),
     ];
     const requestId = crypto.randomUUID();
     const decision = authorizeAssistantRequest({
